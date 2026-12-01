@@ -9,4 +9,11 @@ export default {
   5: ['A fixed set of values is an enum, and a `match` on it must handle every case; avoid `_` when the cases are known.', 'A value that may be missing is an `Option`: handle it with `match`, `if let`, `let … else`, or pass it on with `?`.'],
   6: ['Read big files line by line with `BufReader`, never all at once.', 'A tool reports every failure on stderr with a non-zero exit code; it never skips a problem silently.'],
   7: ['Fix the design the error points at, not the error: no `.clone()` or `.unwrap()` to make it go away.'],
+  8: ['Only what a `mod` line declares is compiled; everything is private until marked `pub`.', 'Put the logic in `lib.rs` and keep `main.rs` to reading input and printing output.'],
+  9: ['`Vec` for lists, `HashMap` for lookups, `BTreeMap` when the order of keys matters.', 'Every “maybe missing” lookup returns an `Option`: `get`, `split_once`, `find`.', 'Count with `*map.entry(key).or_insert(0) += 1`.'],
+  10: ['A function that can fail returns a `Result`, and `?` passes the error up visibly.', 'Low-level functions return errors; only `main` decides how to report them and with which exit code.', '`unwrap()` is for tests; a tool never panics on input or I/O.'],
+  11: ['A bound like `T: PartialOrd` says what a generic type must be able to do; the compiler tells you which one is missing.', 'Implement `Display` for anything a person reads; `derive` the mechanical traits (`Debug`, `PartialEq`, `Hash`…).'],
+  12: ['Write a lifetime only when the compiler asks, and then it is the `\'a` in its `help:` line.', 'Tests live in a `#[cfg(test)] mod tests` at the bottom of the file they test; test the edges, not only the happy path.'],
+  13: ['A CLI is a struct of flags for clap, a library that returns a `Result`, and a `main` that maps it to output and an exit code.', 'Pass `impl BufRead` instead of a file, and the same function is testable with plain text.'],
+  14: ['A compiler error means the code is wrong; a passing build does not mean it is right: tests and clippy cover the rest.'],
 };

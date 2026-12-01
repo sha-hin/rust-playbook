@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Result and the ? operator: Rust for PHP developers, week 2 day 3 | Rust Playbook</title>
+<meta name="description" content="Week 2, Day 3 of Rust for PHP developers: errors as values with Result, the ? operator, converting errors with map_err, main returning Result, your own error enum, when panic and unwrap are acceptable, and ok_or, compared with PHP exceptions.">
+<link rel="canonical" href="https://sha-hin.github.io/rust-playbook/10-errors/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Mohamed Shahin">
+<meta name="theme-color" content="#f1f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1218" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Rust Playbook">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Result and the ? operator: Rust for PHP developers, week 2 day 3 | Rust Playbook">
+<meta property="og:description" content="Week 2, Day 3 of Rust for PHP developers: errors as values with Result, the ? operator, converting errors with map_err, main returning Result, your own error enum, when panic and unwrap are acceptable, and ok_or, compared with PHP exceptions.">
+<meta property="og:url" content="https://sha-hin.github.io/rust-playbook/10-errors/">
+<meta property="og:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rust Playbook: Rust for Laravel developers in 5 weeks">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Result and the ? operator: Rust for PHP developers, week 2 day 3 | Rust Playbook">
+<meta name="twitter:description" content="Week 2, Day 3 of Rust for PHP developers: errors as values with Result, the ? operator, converting errors with map_err, main returning Result, your own error enum, when panic and unwrap are acceptable, and ok_or, compared with PHP exceptions.">
+<meta name="twitter:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg?v=e2c88b3775" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=66af98b80c">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="37b7903a-c779-475f-b20f-18fe98cd4d70" data-domains="sha-hin.github.io"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 2, Day 3: Result and the ? operator","description":"Week 2, Day 3 of Rust for PHP developers: errors as values with Result, the ? operator, converting errors with map_err, main returning Result, your own error enum, when panic and unwrap are acceptable, and ok_or, compared with PHP exceptions.","url":"https://sha-hin.github.io/rust-playbook/10-errors/","mainEntityOfPage":"https://sha-hin.github.io/rust-playbook/10-errors/","image":"https://sha-hin.github.io/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"isPartOf":{"@id":"https://sha-hin.github.io/rust-playbook/#website"},"about":["Result","?","panic!","unwrap","error types","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.github.io/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 2, Day 3: Result and the ? operator","item":"https://sha-hin.github.io/rust-playbook/10-errors/"}]}]}</script>
+</head>
+<body data-page="10-errors" data-prefix="../">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#8a94a3"/></marker>
+<marker id="arx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#d1453b"/></marker>
+</defs></svg>
+<div class="wrap">
+<div class="topbar">
+<a class="brand" href="../">Rust Playbook</a>
+<div class="tools">
+<button type="button" class="searchbtn" aria-label="Search lessons and concepts (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><span class="keys" aria-hidden="true"><kbd class="k-mod">Ctrl</kbd><kbd>K</kbd></span></button>
+<button type="button" class="iconbtn theme-toggle" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</div>
+<main>
+<article class="chapter"><header class="chead">
+<p class="crumbs"><a href="../">Course</a> › Week 2 · Errors, collections, traits › Day 3 · lesson 10 of 35 · 20 min reading + 60–90 min practice</p>
+<h1>Result and the ? operator</h1>
+<p class="subtitle">Errors are values: return them, pass them up with ?, and keep panic! for bugs.</p>
+<p class="tags"><span class="ptag">Result</span><span class="ptag">?</span><span class="ptag">panic!</span><span class="ptag">unwrap</span><span class="ptag">error types</span></p>
+</header>
+<details class="toc scene-toc"><summary>On this page</summary><ol><li><a href="#1-parsing-returns-a-result">1. Parsing returns a Result</a></li><li><a href="#2-returning-a-result-from-your-own-function">2. Returning a Result from your own function</a></li><li><a href="#3-passes-the-error-up">3. ? passes the error up</a></li><li><a href="#4-needs-matching-error-types">4. ? needs matching error types</a></li><li><a href="#5-main-can-return-a-result">5. main can return a Result</a></li><li><a href="#6-your-own-error-type">6. Your own error type</a></li><li><a href="#7-panic-or-result">7. panic or Result?</a></li><li><a href="#8-from-option-to-result">8. From Option to Result</a></li><li><a href="#php">Coming from PHP</a></li><li><a href="#practice">Practice</a></li><li><a href="#remember">Remember</a></li></ol></details>
+<section class="lead"><p>PHP signals failure by throwing an exception, and nothing in a function’s signature tells you it can throw. Rust has no exceptions. A function that can fail says so in its return type, <code>Result&lt;T, E&gt;</code>, and the caller has to deal with it, exactly like <code>Option</code> on Day 5.</p><p>You already met <code>Result</code> on Day 6, handled with <code>match</code>. Today: making your own, passing errors up with <code>?</code>, and the one error type logstat will use.</p></section>
+<section id="1-parsing-returns-a-result"><h2>1. Parsing returns a Result</h2><div class="blocks"><div class="block"><p><code>Result&lt;T, E&gt;</code> is an enum with two variants: <code>Ok(T)</code> holds the value, <code>Err(E)</code> holds the reason. Turning text into a number can fail, so <code>parse</code> returns a <code>Result</code>. The type you want goes on the variable, and <code>parse</code> reads it from there.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">for</span> input <span class="k">in</span> [<span class="s">&quot;3&quot;</span>, <span class="s">&quot;three&quot;</span>, <span class="s">&quot;-2&quot;</span>] {
+        <span class="k">let</span> parsed: <span class="t">Result</span>&lt;<span class="k">u32</span>, _&gt; = input.<span class="f">parse</span>();
+        <span class="k">match</span> parsed {
+            <span class="t">Ok</span>(nights) =&gt; <span class="f">println!</span>(<span class="s">&quot;{input}: {nights} nights&quot;</span>),
+            <span class="t">Err</span>(error) =&gt; <span class="f">println!</span>(<span class="s">&quot;{input}: {error}&quot;</span>),
+        }
+    }
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>3: 3 nights
+three: invalid digit found in string
+-2: invalid digit found in string</code></pre></div><p><code>_</code> in <code>Result&lt;u32, _&gt;</code> asks the compiler to fill in the error type itself (it is <code>ParseIntError</code>). Printing an error with <code>{}</code> gives its message, written for people.</p><p>In PHP, <code>(int) &quot;three&quot;</code> is silently <code>0</code>. Here it is an <code>Err</code>, and you cannot get a number out without handling it.</p></div></div></section>
+<section id="2-returning-a-result-from-your-own-function"><h2>2. Returning a Result from your own function</h2><div class="blocks"><div class="block"><p>Return <code>Ok(value)</code> on success and <code>Err(reason)</code> on failure. Here the reason is a <code>String</code>, the simplest error type there is:</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">parse_nights</span>(input: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="k">u32</span>, <span class="t">String</span>&gt; {
+    <span class="k">let</span> nights: <span class="k">u32</span> = <span class="k">match</span> input.<span class="f">trim</span>().<span class="f">parse</span>() {
+        <span class="t">Ok</span>(n) =&gt; n,
+        <span class="t">Err</span>(_) =&gt; <span class="k">return</span> <span class="t">Err</span>(<span class="f">format!</span>(<span class="s">&quot;'{input}' is not a number of nights&quot;</span>)),
+    };
+    <span class="k">if</span> nights == <span class="n">0</span> || nights &gt; <span class="n">365</span> {
+        <span class="k">return</span> <span class="t">Err</span>(<span class="f">format!</span>(<span class="s">&quot;{nights} nights is outside 1 to 365&quot;</span>));
+    }
+    <span class="t">Ok</span>(nights)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">for</span> input <span class="k">in</span> [<span class="s">&quot;3&quot;</span>, <span class="s">&quot; 14 &quot;</span>, <span class="s">&quot;0&quot;</span>, <span class="s">&quot;a week&quot;</span>] {
+        <span class="k">match</span> <span class="f">parse_nights</span>(input) {
+            <span class="t">Ok</span>(nights) =&gt; <span class="f">println!</span>(<span class="s">&quot;ok: {nights}&quot;</span>),
+            <span class="t">Err</span>(reason) =&gt; <span class="f">println!</span>(<span class="s">&quot;rejected: {reason}&quot;</span>),
+        }
+    }
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>ok: 3
+ok: 14
+rejected: 0 nights is outside 1 to 365
+rejected: 'a week' is not a number of nights</code></pre></div><p>This is a Laravel validation rule written as a function: the signature itself says “gives you a <code>u32</code> or tells you why not”.</p></div></div></section>
+<section id="3-passes-the-error-up"><h2>3. ? passes the error up</h2><div class="blocks"><div class="block"><p class="rule"><span>Rule</span>Inside a function that returns a Result, <code>value?</code> means: if it is Err, return that Err right now; otherwise, take what is inside Ok.</p><p>It is Day 5’s <code>?</code> for <code>Option</code>, applied to <code>Result</code>. Each <code>?</code> is a point where the function may stop, and you can see every one of them. PHP’s exceptions also stop the function, but invisibly, from any line.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">use</span> std::fs;
+<span class="k">use</span> std::io;
+
+<span class="k">fn</span> <span class="f">first_line</span>(path: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">String</span>, io::<span class="t">Error</span>&gt; {
+    <span class="k">let</span> text = fs::<span class="f">read_to_string</span>(path)?; <span class="c">// a missing file stops here, with its io::Error</span>
+    <span class="k">let</span> first = text.<span class="f">lines</span>().<span class="f">next</span>().<span class="f">unwrap_or</span>(<span class="s">&quot;&quot;</span>);
+    <span class="t">Ok</span>(first.<span class="f">to_string</span>())
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">match</span> <span class="f">first_line</span>(<span class="s">&quot;laravel.log&quot;</span>) {
+        <span class="t">Ok</span>(line) =&gt; <span class="f">println!</span>(<span class="s">&quot;first line: {line}&quot;</span>),
+        <span class="t">Err</span>(error) =&gt; <span class="f">println!</span>(<span class="s">&quot;cannot read laravel.log: {error}&quot;</span>),
+    }
+    <span class="k">match</span> <span class="f">first_line</span>(<span class="s">&quot;missing.log&quot;</span>) {
+        <span class="t">Ok</span>(line) =&gt; <span class="f">println!</span>(<span class="s">&quot;first line: {line}&quot;</span>),
+        <span class="t">Err</span>(error) =&gt; <span class="f">println!</span>(<span class="s">&quot;cannot read missing.log: {error}&quot;</span>),
+    }
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>first line: [2026-11-30 08:00:01] production.INFO: Scheduled command started
+cannot read missing.log: No such file or directory (os error 2)</code></pre></div><p><code>unwrap_or(&quot;&quot;)</code> takes the value out of an <code>Option</code>, or uses the default you give it when it is <code>None</code>: an empty file has no first line. Unlike <code>unwrap</code>, it can never panic.</p><p><code>fs::read_to_string</code> reads a whole file at once. It is fine here, for one line of a small file; Day 6 of last week explained why logstat streams instead.</p></div></div></section>
+<section id="4-needs-matching-error-types"><h2>4. ? needs matching error types</h2><div class="blocks"><div class="block"><p><code>?</code> returns the error as it is. If the function promises a different error type, it does not compile:</p><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">fn</span> <span class="f">parse_nights</span>(input: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="k">u32</span>, <span class="t">String</span>&gt; {
+    <span class="k">let</span> nights: <span class="k">u32</span> = input.<span class="f">trim</span>().<span class="f">parse</span>()?;
+    <span class="t">Ok</span>(nights)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">&quot;{:?}&quot;</span>, <span class="f">parse_nights</span>(<span class="s">&quot;3&quot;</span>));
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="e">error[E0277]: `?` couldn't convert the error to `String`</span>
+<span class="c"> --&gt; src/main.rs:2:43</span>
+<span class="c">  |</span>
+<span class="c">1 |</span> fn parse_nights(input: &amp;str) -&gt; Result&lt;u32, String&gt; {
+<span class="c">  |</span>                                 <span class="e">------------------- expected `String` because of this</span>
+<span class="c">2 |</span>     let nights: u32 = input.trim().parse()?;
+<span class="c">  |</span>                                    <span class="e">-------^ the trait `From&lt;ParseIntError&gt;` is not implemented for `String`</span>
+<span class="c">  |</span>                                    |
+<span class="c">  |</span>                                    this can't be annotated with `?` because it has type `Result&lt;_, ParseIntError&gt;`
+<span class="c">  |</span>
+<span class="t">  = note</span>: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+<span class="t">  = help</span>: `String` implements trait `From&lt;T&gt;`:
+            From&lt;&amp;String&gt;
+            From&lt;&amp;mut str&gt;
+            From&lt;&amp;str&gt;
+            From&lt;Box&lt;str&gt;&gt;
+            From&lt;Cow&lt;'_, str&gt;&gt;
+            From&lt;char&gt;
+
+For more information about this error, try `rustc --explain E0277`.
+<span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 1 previous error</span></code></pre></div><p>The <code>note:</code> says how <code>?</code> converts errors: through a trait called <code>From</code>. If a conversion from <code>ParseIntError</code> to your error type existed, <code>?</code> would use it automatically. The Week 2 checkpoint shows how to get one with a single attribute. Until then, convert by hand.</p></div><div class="block"><h3>map_err converts the error</h3><p><code>map_err</code> turns one error into another before <code>?</code> passes it on. It takes a closure, the same <code>|…| …</code> inline function you saw with <code>sort_by</code>: here, “given the original error, build this <code>String</code>”.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">parse_nights</span>(input: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="k">u32</span>, <span class="t">String</span>&gt; {
+    <span class="k">let</span> nights: <span class="k">u32</span> = input
+        .<span class="f">trim</span>()
+        .<span class="f">parse</span>()
+        .<span class="f">map_err</span>(|error| <span class="f">format!</span>(<span class="s">&quot;'{input}' is not a number of nights: {error}&quot;</span>))?;
+    <span class="t">Ok</span>(nights)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">&quot;{:?}&quot;</span>, <span class="f">parse_nights</span>(<span class="s">&quot;3&quot;</span>));
+    <span class="f">println!</span>(<span class="s">&quot;{:?}&quot;</span>, <span class="f">parse_nights</span>(<span class="s">&quot;three&quot;</span>));
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>Ok(3)
+Err(&quot;'three' is not a number of nights: invalid digit found in string&quot;)</code></pre></div><p><code>{:?}</code> shows the variant: <code>Ok(3)</code>, <code>Err(&quot;…&quot;)</code>. Handy while learning; a tool prints the message, never this.</p></div></div></section>
+<section id="5-main-can-return-a-result"><h2>5. main can return a Result</h2><div class="blocks"><div class="block"><p>If <code>main</code> returns <code>Result&lt;(), E&gt;</code>, you can use <code>?</code> in it. When it returns an <code>Err</code>, Rust prints the error and exits with code 1:</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">use</span> std::fs;
+<span class="k">use</span> std::io;
+
+<span class="k">fn</span> <span class="f">main</span>() -&gt; <span class="t">Result</span>&lt;(), io::<span class="t">Error</span>&gt; {
+    <span class="k">let</span> text = fs::<span class="f">read_to_string</span>(<span class="s">&quot;missing.log&quot;</span>)?;
+    <span class="f">println!</span>(<span class="s">&quot;{} bytes&quot;</span>, text.<span class="f">len</span>());
+    <span class="t">Ok</span>(())
+}</code></pre>
+</div><div class="output failed"><span>$ cargo run</span><pre><code>Error: Os { code: 2, kind: NotFound, message: &quot;No such file or directory&quot; }
+<span class="exit">exit code 1</span></code></pre></div><p>Notice how it prints: the <b>debug</b> form, <code>Os { code: 2, kind: NotFound, … }</code>, which is written for programmers, and no file name. Fine for a quick script. A tool your teammates use handles the error itself and prints a sentence, as logstat does. <code>Ok(())</code> is “success, with nothing to return”.</p></div></div></section>
+<section id="6-your-own-error-type"><h2>6. Your own error type</h2><div class="blocks"><div class="block"><p>A <code>String</code> loses information: the caller cannot tell a missing file from a bad line except by reading the text. An <b>enum</b> of errors keeps each case, with the data it needs. This is the shape of logstat’s error type. Tomorrow it gets a standard way to print itself; for now, a method.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">use</span> std::fs::<span class="t">File</span>;
+<span class="k">use</span> std::io::{<span class="k">self</span>, <span class="t">BufRead</span>, <span class="t">BufReader</span>};
+<span class="k">use</span> std::process;
+
+<span class="k">enum</span> <span class="t">LogError</span> {
+    <span class="t">Open</span> { path: <span class="t">String</span>, source: io::<span class="t">Error</span> },
+    <span class="t">Read</span> { line: <span class="k">u64</span>, source: io::<span class="t">Error</span> },
+}
+
+<span class="k">impl</span> <span class="t">LogError</span> {
+    <span class="k">fn</span> <span class="f">message</span>(&amp;<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">LogError</span>::<span class="t">Open</span> { path, source } =&gt; <span class="f">format!</span>(<span class="s">&quot;cannot open {path}: {source}&quot;</span>),
+            <span class="t">LogError</span>::<span class="t">Read</span> { line, source } =&gt; <span class="f">format!</span>(<span class="s">&quot;line {line}: {source}&quot;</span>),
+        }
+    }
+}
+
+<span class="k">fn</span> <span class="f">count_lines</span>(path: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="k">u64</span>, <span class="t">LogError</span>&gt; {
+    <span class="k">let</span> file = <span class="t">File</span>::<span class="f">open</span>(path).<span class="f">map_err</span>(|source| <span class="t">LogError</span>::<span class="t">Open</span> {
+        path: path.<span class="f">to_string</span>(),
+        source,
+    })?;
+
+    <span class="k">let</span> <span class="k">mut</span> count: <span class="k">u64</span> = <span class="n">0</span>;
+    <span class="k">for</span> line <span class="k">in</span> <span class="t">BufReader</span>::<span class="f">new</span>(file).<span class="f">lines</span>() {
+        count += <span class="n">1</span>;
+        line.<span class="f">map_err</span>(|source| <span class="t">LogError</span>::<span class="t">Read</span> {
+            line: count,
+            source,
+        })?;
+    }
+    <span class="t">Ok</span>(count)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">match</span> <span class="f">count_lines</span>(<span class="s">&quot;storage/logs/laravel.log&quot;</span>) {
+        <span class="t">Ok</span>(count) =&gt; <span class="f">println!</span>(<span class="s">&quot;{count} lines&quot;</span>),
+        <span class="t">Err</span>(error) =&gt; {
+            <span class="f">eprintln!</span>(<span class="s">&quot;logstat: {}&quot;</span>, error.<span class="f">message</span>());
+            process::<span class="f">exit</span>(<span class="n">1</span>);
+        }
+    }
+}</code></pre>
+</div><div class="output failed"><span>$ cargo run</span><pre><code>logstat: cannot open storage/logs/laravel.log: No such file or directory (os error 2)
+<span class="exit">exit code 1</span></code></pre></div><p>Compare with Day 6: <code>count_lines</code> no longer calls <code>process::exit</code> from deep inside. It returns what went wrong, and only <code>main</code> decides how to report it and which exit code to use. That is what makes the function testable on Day 5.</p><p><code>use std::io::{self, …}</code> imports the module <code>io</code> itself as well as names from inside it. <code>source,</code> alone is the field shorthand from Day 5: the field <code>source</code> gets the variable <code>source</code>.</p></div></div></section>
+<section id="7-panic-or-result"><h2>7. panic or Result?</h2><div class="blocks"><div class="block"><div class="tablewrap"><table><thead><tr><th scope="col">Situation</th><th scope="col">Use</th><th scope="col">Why</th></tr></thead>
+<tbody><tr><th scope="row">A file is missing, input is malformed, a server is down</th><td><code>Result</code></td><td>It will happen in production; the caller decides what to do</td></tr><tr><th scope="row">A value that the code itself guarantees, e.g. <code>[0]</code> right after checking the list is not empty</th><td><code>[0]</code>, or <code>expect(&quot;…&quot;)</code> with the reason</td><td>If it fails, the program has a bug; stopping is right</td></tr><tr><th scope="row">Tests and quick experiments</th><td><code>unwrap()</code></td><td>A panic is a clear test failure</td></tr><tr><th scope="row">A tool your team runs</th><td>Never <code>unwrap()</code> on input or I/O</td><td>A panic prints a Rust message and exit code 101, not a sentence</td></tr></tbody></table></div><p><code>expect(&quot;why this cannot fail&quot;)</code> is <code>unwrap()</code> with a message: if you ever must panic, say why it should have been impossible.</p></div></div></section>
+<section id="8-from-option-to-result"><h2>8. From Option to Result</h2><div class="blocks"><div class="block"><p>A function that returns a <code>Result</code> cannot use <code>?</code> on an <code>Option</code> directly, because <code>None</code> carries no reason. <code>ok_or(error)</code> supplies one, then <code>?</code> works:</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">level_of</span>(line: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;&amp;<span class="k">str</span>, <span class="t">String</span>&gt; {
+    <span class="k">let</span> (head, _message) = line
+        .<span class="f">split_once</span>(<span class="s">&quot;: &quot;</span>)
+        .<span class="f">ok_or</span>(<span class="f">format!</span>(<span class="s">&quot;no ': ' in line: {line}&quot;</span>))?;
+    <span class="k">let</span> (_env, level) = head
+        .<span class="f">rsplit_once</span>(<span class="s">'.'</span>)
+        .<span class="f">ok_or</span>(<span class="f">format!</span>(<span class="s">&quot;no level in line: {line}&quot;</span>))?;
+    <span class="t">Ok</span>(level)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(
+        <span class="s">&quot;{:?}&quot;</span>,
+        <span class="f">level_of</span>(<span class="s">&quot;[2026-11-30 09:41:03] production.ERROR: Deadlock&quot;</span>)
+    );
+    <span class="f">println!</span>(<span class="s">&quot;{:?}&quot;</span>, <span class="f">level_of</span>(<span class="s">&quot;#0 {main}&quot;</span>));
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>Ok(&quot;ERROR&quot;)
+Err(&quot;no ': ' in line: #0 {main}&quot;)</code></pre></div><p><code>rsplit_once</code> is <code>split_once</code> from the right: the last <code>.</code> in <code>[…] production.ERROR</code> is the one before the level.</p></div></div></section>
+<section id="php" class="laravel"><h2>Coming from PHP</h2><p>The same function with exceptions. Everything works, and nothing tells the caller what can go wrong:</p><div class="blocks"><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">count_lines.php</span></div>
+<pre class="code"><code>&lt;?php
+
+<span class="c">/** @throws RuntimeException */</span>            <span class="c">// only a comment: nothing checks it</span>
+<span class="k">function</span> <span class="f">countLines</span>(<span class="k">string</span> <span class="v">$path</span>): <span class="k">int</span>
+{
+    <span class="v">$file</span> = <span class="k">new</span> <span class="f">SplFileObject</span>(<span class="v">$path</span>);      <span class="c">// throws RuntimeException if missing</span>
+    <span class="v">$count</span> = <span class="n">0</span>;
+    <span class="k">foreach</span> (<span class="v">$file</span> <span class="k">as</span> <span class="v">$line</span>) {
+        <span class="v">$count</span>++;
+    }
+    <span class="k">return</span> <span class="v">$count</span>;
+}
+
+<span class="k">echo</span> <span class="f">countLines</span>(<span class="s">'storage/logs/laravel.log'</span>);   <span class="c">// forget the try/catch: a stack trace for the user</span></code></pre>
+</div><p>In Rust, the possible failure is part of the type, <code>Result&lt;u64, LogError&gt;</code>, and the compiler makes the caller handle it or pass it on with a visible <code>?</code>. What PHP leaves to discipline and docblocks, Rust checks.</p></div></div></section>
+<section class="tests" id="practice"><details><summary><span>Practice</span><small>The Book ch. 9, Rustlings options and error handling</small></summary>
+<div class="testbody"><p>Read <a href="https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html">chapter 9</a> of the Book.</p><p>In Rustlings: <code>12_options</code> 3, then <code>13_error_handling</code> 1 to 4 (5 and 6 use traits; come back to them after tomorrow).</p><div class="blocks"><div class="block"><h3>Exercise: parse a booking row</h3><p>Rows look like <code>Lina,3,2</code>: guest, nights, guests. Write <code>fn parse_row(row: &amp;str) -&gt; Result&lt;Booking, RowError&gt;</code> with an enum <code>RowError { MissingField(&amp;'static str), BadNumber { field: &amp;'static str, value: String } }</code>. Use <code>split(',')</code>, <code>.next()</code> for each field, <code>ok_or</code> and <code>map_err</code> with <code>?</code>. Print the result for <code>Lina,3,2</code>, <code>Omar,three,2</code> and <code>Sara,4</code>.</p></div><div class="block"><details class="solution"><summary>Show the solution</summary><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">struct</span> <span class="t">Booking</span> {
+    guest: <span class="t">String</span>,
+    nights: <span class="k">u32</span>,
+    guests: <span class="k">u32</span>,
+}
+
+<span class="k">enum</span> <span class="t">RowError</span> {
+    <span class="t">MissingField</span>(&amp;<span class="v">'static</span> <span class="k">str</span>),
+    <span class="t">BadNumber</span> { field: &amp;<span class="v">'static</span> <span class="k">str</span>, value: <span class="t">String</span> },
+}
+
+<span class="k">impl</span> <span class="t">RowError</span> {
+    <span class="k">fn</span> <span class="f">message</span>(&amp;<span class="k">self</span>) -&gt; <span class="t">String</span> {
+        <span class="k">match</span> <span class="k">self</span> {
+            <span class="t">RowError</span>::<span class="t">MissingField</span>(field) =&gt; <span class="f">format!</span>(<span class="s">&quot;missing {field}&quot;</span>),
+            <span class="t">RowError</span>::<span class="t">BadNumber</span> { field, value } =&gt; <span class="f">format!</span>(<span class="s">&quot;{field} is not a number: '{value}'&quot;</span>),
+        }
+    }
+}
+
+<span class="k">fn</span> <span class="f">number</span>(field: &amp;<span class="v">'static</span> <span class="k">str</span>, value: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="k">u32</span>, <span class="t">RowError</span>&gt; {
+    value.<span class="f">trim</span>().<span class="f">parse</span>().<span class="f">map_err</span>(|_| <span class="t">RowError</span>::<span class="t">BadNumber</span> {
+        field,
+        value: value.<span class="f">to_string</span>(),
+    })
+}
+
+<span class="k">fn</span> <span class="f">parse_row</span>(row: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">Booking</span>, <span class="t">RowError</span>&gt; {
+    <span class="k">let</span> <span class="k">mut</span> fields = row.<span class="f">split</span>(<span class="s">','</span>);
+    <span class="k">let</span> guest = fields.<span class="f">next</span>().<span class="f">ok_or</span>(<span class="t">RowError</span>::<span class="t">MissingField</span>(<span class="s">&quot;guest&quot;</span>))?;
+    <span class="k">let</span> nights = fields.<span class="f">next</span>().<span class="f">ok_or</span>(<span class="t">RowError</span>::<span class="t">MissingField</span>(<span class="s">&quot;nights&quot;</span>))?;
+    <span class="k">let</span> guests = fields.<span class="f">next</span>().<span class="f">ok_or</span>(<span class="t">RowError</span>::<span class="t">MissingField</span>(<span class="s">&quot;guests&quot;</span>))?;
+
+    <span class="t">Ok</span>(<span class="t">Booking</span> {
+        guest: guest.<span class="f">trim</span>().<span class="f">to_string</span>(),
+        nights: <span class="f">number</span>(<span class="s">&quot;nights&quot;</span>, nights)?,
+        guests: <span class="f">number</span>(<span class="s">&quot;guests&quot;</span>, guests)?,
+    })
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">for</span> row <span class="k">in</span> [<span class="s">&quot;Lina,3,2&quot;</span>, <span class="s">&quot;Omar,three,2&quot;</span>, <span class="s">&quot;Sara,4&quot;</span>] {
+        <span class="k">match</span> <span class="f">parse_row</span>(row) {
+            <span class="t">Ok</span>(b) =&gt; <span class="f">println!</span>(<span class="s">&quot;{}: {} nights, {} guests&quot;</span>, b.guest, b.nights, b.guests),
+            <span class="t">Err</span>(error) =&gt; <span class="f">println!</span>(<span class="s">&quot;{row}: {}&quot;</span>, error.<span class="f">message</span>()),
+        }
+    }
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>Lina: 3 nights, 2 guests
+Omar,three,2: nights is not a number: 'three'
+Sara,4: missing guests</code></pre></div><p><code>split(',')</code> gives the fields one at a time; each <code>.next()</code> returns the next one as an <code>Option</code>, <code>None</code> when there are no more. That is the iterator idea of Week 3, used in its simplest form.</p></details></div></div></div></details></section>
+<section class="remember" id="remember"><h2>Remember</h2><ul><li>A function that can fail returns a <code>Result</code>, and <code>?</code> passes the error up visibly.</li><li>Low-level functions return errors; only <code>main</code> decides how to report them and with which exit code.</li><li><code>unwrap()</code> is for tests; a tool never panics on input or I/O.</li></ul>
+<button type="button" class="donebtn" data-scene="10" hidden>Mark this day as done</button></section>
+<section class="nextup"><p>Tomorrow: generics and traits. Your error type learns to print itself with {} like every standard error does.</p><nav class="pager" aria-label="Lessons">
+<a rel="prev" href="../09-collections/"><small>← Week 2 · Day 2</small>Vec, String and HashMap</a>
+<a rel="next" href="../11-traits/"><small>Week 2 · Day 4 →</small>Generics and traits</a>
+</nav></section></article>
+</main>
+<footer class="credit">By <a href="https://sha-hin.github.io" data-umami-event="Visit portfolio">Mohamed Shahin</a> · PHP / Laravel developer · <a href="https://github.com/sha-hin/rust-playbook" data-umami-event="View source">Source on GitHub</a></footer>
+</div>
+<script id="course-data" type="application/json">{"lessons":[{"n":0,"title":"Day 0: Set up Rust","tags":["rustup","cargo","rust-analyzer","Rustlings"],"slug":"00-setup","ready":true,"label":"Day 0"},{"n":1,"title":"Cargo and your first program","tags":["cargo","Cargo.toml","println!"],"slug":"01-cargo","ready":true,"label":"Week 1 · Day 1"},{"n":2,"title":"Variables, types and functions","tags":["let","mut","shadowing","integer types","functions","if","loops"],"slug":"02-basics","ready":true,"label":"Week 1 · Day 2"},{"n":3,"title":"Ownership: who owns a value","tags":["ownership","move","String","Clone","Copy","drop"],"slug":"03-ownership","ready":true,"label":"Week 1 · Day 3"},{"n":4,"title":"Borrowing and slices","tags":["references","&mut","borrow checker","&str","slices"],"slug":"04-borrowing","ready":true,"label":"Week 1 · Day 4"},{"n":5,"title":"Structs, enums and match","tags":["struct","impl","enum","match","Option","if let"],"slug":"05-structs-enums","ready":true,"label":"Week 1 · Day 5"},{"n":6,"title":"Build logstat v1","tags":["std::env::args","std::fs","BufRead","process exit codes"],"slug":"06-logstat-v1","ready":true,"label":"Week 1 · Day 6"},{"n":7,"title":"Week 1 checkpoint","tags":["ownership","borrowing","match"],"slug":"07-checkpoint-1","ready":true,"label":"Week 1 · Day 7"},{"n":8,"title":"Modules and project layout","tags":["mod","pub","use","lib.rs","crates"],"slug":"08-modules","ready":true,"label":"Week 2 · Day 1"},{"n":9,"title":"Vec, String and HashMap","tags":["Vec","String","&str","HashMap","entry API"],"slug":"09-collections","ready":true,"label":"Week 2 · Day 2"},{"n":10,"title":"Result and the ? operator","tags":["Result","?","panic!","unwrap","error types"],"slug":"10-errors","ready":true,"label":"Week 2 · Day 3"},{"n":11,"title":"Generics and traits","tags":["generics","traits","impl Trait","trait bounds","derive"],"slug":"11-traits","ready":true,"label":"Week 2 · Day 4"},{"n":12,"title":"Lifetimes and tests","tags":["lifetimes","'a","#[test]","assert_eq!","cargo test"],"slug":"12-lifetimes-tests","ready":true,"label":"Week 2 · Day 5"},{"n":13,"title":"Build logstat v2","tags":["clap","thiserror","error enum","unit tests"],"slug":"13-logstat-v2","ready":true,"label":"Week 2 · Day 6"},{"n":14,"title":"Week 2 checkpoint","tags":["clippy","Result","traits"],"slug":"14-checkpoint-2","ready":true,"label":"Week 2 · Day 7"},{"n":15,"title":"Closures","tags":["closures","Fn","FnMut","FnOnce","move"],"slug":"15-closures","ready":false,"label":"Week 3 · Day 1"},{"n":16,"title":"Iterators","tags":["Iterator","map","filter","collect","fold"],"slug":"16-iterators","ready":false,"label":"Week 3 · Day 2"},{"n":17,"title":"serde and JSON","tags":["serde","serde_json","Serialize","Deserialize"],"slug":"17-serde","ready":false,"label":"Week 3 · Day 3"},{"n":18,"title":"Streaming CSV","tags":["csv","streaming","BufReader","error reports"],"slug":"18-csv","ready":false,"label":"Week 3 · Day 4"},{"n":19,"title":"Parallelism with rayon","tags":["rayon","par_iter","threads","Send","Sync"],"slug":"19-rayon","ready":false,"label":"Week 3 · Day 5"},{"n":20,"title":"Build csv2json","tags":["csv","serde","rayon","benchmark"],"slug":"20-csv2json","ready":false,"label":"Week 3 · Day 6"},{"n":21,"title":"Week 3 checkpoint","tags":["iterators","streaming"],"slug":"21-checkpoint-3","ready":false,"label":"Week 3 · Day 7"},{"n":22,"title":"async, await and tokio","tags":["async","await","tokio","spawn","join!"],"slug":"22-async","ready":false,"label":"Week 4 · Day 1"},{"n":23,"title":"HTTP with reqwest","tags":["reqwest","timeouts","buffer_unordered"],"slug":"23-reqwest","ready":false,"label":"Week 4 · Day 2"},{"n":24,"title":"Databases with sqlx","tags":["sqlx","PgPool","query_as!","transactions"],"slug":"24-sqlx","ready":false,"label":"Week 4 · Day 3"},{"n":25,"title":"Config and logging","tags":["dotenvy","tracing","exit codes"],"slug":"25-config-logging","ready":false,"label":"Week 4 · Day 4"},{"n":26,"title":"Calling Rust from Laravel","tags":["Process facade","stdin","stdout","stderr"],"slug":"26-laravel-process","ready":false,"label":"Week 4 · Day 5"},{"n":27,"title":"Build the Laravel worker","tags":["tokio","sqlx","Process"],"slug":"27-worker","ready":false,"label":"Week 4 · Day 6"},{"n":28,"title":"Week 4 checkpoint","tags":["failure handling"],"slug":"28-checkpoint-4","ready":false,"label":"Week 4 · Day 7"},{"n":29,"title":"Routing and handlers","tags":["axum","Router","Path","Query"],"slug":"29-axum-routing","ready":false,"label":"Week 5 · Day 1"},{"n":30,"title":"JSON in and out, with validation","tags":["Json","validator","422"],"slug":"30-axum-json","ready":false,"label":"Week 5 · Day 2"},{"n":31,"title":"Shared state","tags":["State","AppState","PgPool"],"slug":"31-axum-state","ready":false,"label":"Week 5 · Day 3"},{"n":32,"title":"Errors as responses","tags":["IntoResponse","AppError","status codes"],"slug":"32-axum-errors","ready":false,"label":"Week 5 · Day 4"},{"n":33,"title":"Middleware","tags":["tower-http","middleware","graceful shutdown"],"slug":"33-axum-middleware","ready":false,"label":"Week 5 · Day 5"},{"n":34,"title":"Build the service","tags":["axum","tokio::spawn","Http facade"],"slug":"34-service","ready":false,"label":"Week 5 · Day 6"},{"n":35,"title":"Tests and final checkpoint","tags":["integration tests","oneshot"],"slug":"35-checkpoint-5","ready":false,"label":"Week 5 · Day 7"}],"concepts":[{"name":"cargo","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"Cargo.toml","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"println!","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"let","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"mut","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"shadowing","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"integer types","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"functions","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"if","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"loops","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"ownership","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"move","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"String","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Clone","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Copy","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"drop","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"references","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&mut","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"borrow checker","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&str","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"slices","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"struct","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"impl","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"enum","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"match","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"Option","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"if let","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"mod","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"pub","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"use","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"lib.rs","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"crates","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"Vec","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"HashMap","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"entry API","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"Result","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"?","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"panic!","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"unwrap","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"error types","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"generics","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"traits","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"impl Trait","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"trait bounds","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"derive","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"lifetimes","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"'a","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"#[test]","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"assert_eq!","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"cargo test","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"closures","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"Fn","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"FnMut","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"FnOnce","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"Iterator","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"map","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"filter","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"collect","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"fold","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"serde","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"serde_json","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"Serialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"Deserialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"csv","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"streaming","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"BufReader","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"error reports","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"rayon","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"par_iter","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"threads","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"Send","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"Sync","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"async","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"await","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"tokio","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"spawn","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"join!","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"reqwest","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"timeouts","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"buffer_unordered","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"sqlx","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"PgPool","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"query_as!","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"transactions","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"dotenvy","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"tracing","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"exit codes","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"Process facade","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdin","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdout","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stderr","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"axum","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Router","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Path","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Query","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Json","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"validator","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"422","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"State","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"AppState","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"IntoResponse","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"AppError","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"status codes","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"tower-http","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"middleware","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"graceful shutdown","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false}]}</script>
+<script src="../assets/site.js?v=d6f8148d61" defer></script>
+</body>
+</html>

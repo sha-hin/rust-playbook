@@ -10,6 +10,7 @@
 //
 // Block fields used here:
 //   code, path ('src/main.rs' by default), broken + expect, run: true | { args, stdin, files, exit },
+//   test: true | { args, exit } (runs cargo test and records its report),
 //   crate (package name, 'hello' by default), deps (lines for [dependencies]), files (other source
 //   files of the same project: { 'src/parse.rs': '...' }), fragment (not compiled: a piece of a file).
 
@@ -98,6 +99,14 @@ for (const file of files) {
       const err = clean(exec.stderr);
       if (err) result.stderr = err;
       result.exit = exit;
+    }
+    if (b.test) {
+      const t = b.test === true ? {} : b.test;
+      const exec = cargo(['test', ...(t.args || [])], dir);
+      if ((t.exit ?? 0) !== exec.status) { failures.push(`${where}: cargo test exited with ${exec.status}, expected ${t.exit ?? 0}:\n${exec.stdout}${exec.stderr}`); continue; }
+      // Keep the test report; drop cargo's progress and the empty doc-test section of a library.
+      result.test = clean(exec.stdout).replace(/\n+running 0 tests\n+test result: ok\. 0 passed[^\n]*/g, '').replace(/^\n+/, '').replace(/\s+$/, '');
+      result.exit = exec.status;
     }
     results[key] = result;
   }

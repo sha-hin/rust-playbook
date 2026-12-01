@@ -54,7 +54,7 @@ if (missing.length) throw new Error(`Run node build/check-rust.mjs first. No rec
 const lastSeen = new Map();
 for (const [where, body] of [['Day 0', setup], ...ready.map(l => [`lesson ${l.n}`, BODY[l.slug]])]) {
   for (const b of codeBlocks(body)) {
-    if (!b.crate || b.crate === 'hello' || b.fragment || b.hideCode || langOf(b) !== 'rust') continue;
+    if (!b.crate || b.crate === 'hello' || b.noTrack || b.fragment || b.hideCode || langOf(b) !== 'rust') continue;
     const key = `${b.crate}/${filePathOf(b)}`;
     const seen = lastSeen.get(key);
     if (!b.broken) {
@@ -179,6 +179,10 @@ function resultHtml(b) {
   if (r.compiler) return outputBox('cargo build', codeHtml(r.compiler, 'rustc'), 'compiler');
   const warnings = r.clippy ? outputBox('cargo clippy --message-format=short', codeHtml(r.clippy, 'rustc'), 'failed')
     : r.warnings ? outputBox('cargo build', codeHtml(r.warnings, 'rustc'), 'failed') : '';
+  if (r.test !== undefined) {
+    const t = b.test === true ? {} : b.test;
+    return warnings + outputBox(['$ cargo test', ...(t.args || [])].join(' '), codeHtml(r.test, 'rustc'), r.exit ? 'failed' : '');
+  }
   if (r.stdout === undefined) return warnings;
   const run = b.run === true ? {} : b.run;
   const cmd = ['$ cargo run', ...(run.args?.length ? ['--', ...run.args.map(a => /\s/.test(a) ? `"${a}"` : a)] : []), ...(run.stdin !== undefined && run.showStdin ? [`< ${run.showStdin}`] : [])].join(' ');

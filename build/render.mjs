@@ -97,6 +97,8 @@ const LANGS = {
     [String.raw`^\s*-->[^\n]*|^\s*\d*\s*\||^\s*\.\.\.`, 'c'],
     [String.raw`^\s*= (?:help|note)(?=:)|^help(?=:)|^note(?=:)`, 't'],
     [String.raw`\^+[^\n]*|(?<=\|\s*)-+[^\n]*`, 'e'],
+    [String.raw`(?<= \.\.\. )ok$|(?<=test result: )ok(?=\.)`, 'g'],                   // cargo test: passing
+    [String.raw`(?<= \.\.\. )FAILED$|(?<=test result: )FAILED(?=\.)|^---- [^\n]* stdout ----$`, 'e'],
   ],
   text: [],
   yaml: [

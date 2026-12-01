@@ -1,267 +1,527 @@
 {
-  "571e0601adb0eb46": {
+  "c64a735691c84a6a": {
     "stdout": "Hello, world!",
     "exit": 0
   },
-  "ec71d8fd81bf1f39": {
+  "0c738a67404b5ceb": {
     "stdout": "Nordic Stays has 1250 bookings\nNordic Stays has 1250 bookings",
     "exit": 0
   },
-  "2dde7a4a9b94fd0c": {
+  "25de651c7794de19": {
     "compiler": "error[E0425]: cannot find value `booking` in this scope\n --> src/main.rs:4:29\n  |\n4 |     println!(\"{} bookings\", booking);\n  |                             ^^^^^^^\n  |\nhelp: a local variable with a similar name exists\n  |\n4 |     println!(\"{} bookings\", bookings);\n  |                                    +\n\nFor more information about this error, try `rustc --explain E0425`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "9cb1d1f508f1142f": {
+  "87d040899b8e15cc": {
     "stdout": "Property: Nyhavn flat\nNights:   3\nGuests:   2",
     "exit": 0
   },
-  "26d9451f767253a1": {
+  "fbbc39f510b9b1e3": {
     "compiler": "error[E0384]: cannot assign twice to immutable variable `nights`\n --> src/main.rs:5:5\n  |\n2 |     let nights = 3;\n  |         ------ first assignment to `nights`\n...\n5 |     nights = 4;\n  |     ^^^^^^^^^^ cannot assign twice to immutable variable\n  |\nhelp: consider making this binding mutable\n  |\n2 |     let mut nights = 3;\n  |         +++\n\nFor more information about this error, try `rustc --explain E0384`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "ea35e66092154bcd": {
+  "0a74801dede7c225": {
     "stdout": "3 nights\n4 nights",
     "exit": 0
   },
-  "e4acae260da31d97": {
+  "c11786dc21515691": {
     "stdout": "1",
     "exit": 0
   },
-  "97d5875c5f465fba": {
+  "20b16d9d81b525c5": {
     "stdout": "3 nights at 15010 cents, weekend: true",
     "exit": 0
   },
-  "c10b5491d375af43": {
+  "e185d35bb7d127e5": {
     "compiler": "error[E0308]: mismatched types\n --> src/main.rs:5:32\n  |\n5 |     let billable_nights: u64 = nights;\n  |                          ---   ^^^^^^ expected `u64`, found `u32`\n  |                          |\n  |                          expected due to this\n  |\nhelp: you can convert a `u32` to a `u64`\n  |\n5 |     let billable_nights: u64 = nights.into();\n  |                                      +++++++\n\nFor more information about this error, try `rustc --explain E0308`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "c4590607ec402ed4": {
+  "d90f3a2b49f50421": {
     "stdout": "45030",
     "exit": 0
   },
-  "cebd28f8fe37d501": {
+  "a2f7e4a0f4c3d33f": {
     "stdout": "3\n1",
     "exit": 0
   },
-  "c05487c58ece350b": {
+  "ee569386075d059a": {
     "stdout": "45030",
     "exit": 0
   },
-  "87f03b6d373b0c3f": {
+  "e7393affd0a45b6d": {
     "compiler": "error[E0308]: mismatched types\n --> src/main.rs:1:50\n  |\n1 | fn total_cents(price_cents: u64, nights: u64) -> u64 {\n  |    -----------                                   ^^^ expected `u64`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     price_cents * nights;\n  |                         - help: remove this semicolon to return this value\n\nFor more information about this error, try `rustc --explain E0308`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "a97936b4c06b19eb": {
+  "45bf041d9526d014": {
     "stdout": "long stay\ngets the weekly discount",
     "exit": 0
   },
-  "154926b444c44e6e": {
+  "0e83caeccff44208": {
     "compiler": "error[E0308]: mismatched types\n --> src/main.rs:4:8\n  |\n4 |     if unread {\n  |        ^^^^^^ expected `bool`, found integer\n\nFor more information about this error, try `rustc --explain E0308`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "68df1851110df850": {
+  "d50b0b244296bc39": {
     "stdout": "night 1\nnight 2\nnight 3",
     "exit": 0
   },
-  "c9f9396769c2c9dd": {
+  "af4af53394c45b09": {
     "stdout": "48020",
     "exit": 0
   },
-  "18936c158dc7c7d5": {
+  "1b040f3640ec212d": {
     "stdout": "succeeded on attempt 3, result 30",
     "exit": 0
   },
-  "d0463d764c48f480": {
+  "a283a368ecea4a0b": {
     "stdout": "49530\n105070",
     "exit": 0
   },
-  "267b01e0fce9ab65": {
+  "da1268dc71042210": {
     "stdout": "Nyhavn flat",
     "exit": 0
   },
-  "53621e03427b0e84": {
+  "b90b9a18f46cc221": {
     "compiler": "error[E0425]: cannot find value `guest` in this scope\n --> src/main.rs:7:25\n  |\n7 |     println!(\"outside: {guest}\");\n  |                         ^^^^^\n  |\nhelp: the binding `guest` is available in a different scope in the same function\n --> src/main.rs:3:13\n  |\n3 |         let guest = String::from(\"Lina\");\n  |             ^^^^^\n\nFor more information about this error, try `rustc --explain E0425`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "da97677a7e9540bc": {
+  "2b1511535f1424eb": {
     "compiler": "error[E0382]: borrow of moved value: `s1`\n --> src/main.rs:5:16\n  |\n2 |     let s1 = String::from(\"Lina\");\n  |         -- move occurs because `s1` has type `String`, which does not implement the `Copy` trait\n3 |     let s2 = s1;\n  |              -- value moved here\n4 |\n5 |     println!(\"{s1} and {s2}\");\n  |                ^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let s2 = s1.clone();\n  |                ++++++++\n\nFor more information about this error, try `rustc --explain E0382`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "7f358d186550d0df": {
+  "f5073e60bcd138ff": {
     "compiler": "error[E0382]: use of moved value: `guest`\n --> src/main.rs:9:17\n  |\n6 |     let guest = String::from(\"Lina\");\n  |         ----- move occurs because `guest` has type `String`, which does not implement the `Copy` trait\n7 |\n8 |     print_guest(guest);\n  |                 ----- value moved here\n9 |     print_guest(guest);\n  |                 ^^^^^ value used here after move\n  |\nnote: consider changing this parameter type in function `print_guest` to borrow instead if owning the value isn't necessary\n --> src/main.rs:1:22\n  |\n1 | fn print_guest(name: String) {\n  |    -----------       ^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n8 |     print_guest(guest.clone());\n  |                      ++++++++\n\nFor more information about this error, try `rustc --explain E0382`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "6306acca0e0df29b": {
+  "d531974cd4cd215b": {
     "stdout": "Ms Lina",
     "exit": 0
   },
-  "9b91471d0864a9dc": {
+  "0c8d5b250a93a3de": {
     "stdout": "Lina and Lina",
     "exit": 0
   },
-  "79e7eaa7fe2780bb": {
+  "8a828a5993b537cf": {
     "stdout": "6\n3 3",
     "exit": 0
   },
-  "61cd34e146a2cedc": {
+  "c3f0e06f7d575e7a": {
     "compiler": "error[E0382]: borrow of moved value: `guest`\n --> src/main.rs:9:28\n  |\n6 |     let guest = String::from(\"Omar\");\n  |         ----- move occurs because `guest` has type `String`, which does not implement the `Copy` trait\n7 |\n8 |     welcome(guest);\n  |             ----- value moved here\n9 |     println!(\"Checked in: {guest}\");\n  |                            ^^^^^ value borrowed here after move\n  |\nnote: consider changing this parameter type in function `welcome` to borrow instead if owning the value isn't necessary\n --> src/main.rs:1:18\n  |\n1 | fn welcome(name: String) {\n  |    -------       ^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n8 |     welcome(guest.clone());\n  |                  ++++++++\n\nFor more information about this error, try `rustc --explain E0382`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "f1d0a00f2fb8c68e": {
+  "c36cc57a4fc50819": {
     "stdout": "Welcome, Omar!\nChecked in: Omar",
     "exit": 0
   },
-  "c77ac165cf53eae2": {
+  "db227bb99130c291": {
     "stdout": "Welcome, Omar!\nChecked in: Omar",
     "exit": 0
   },
-  "aee91d49136456af": {
+  "08a34be0a8b731f4": {
     "stdout": "Welcome, Omar!\nWelcome, Omar!\nChecked in: Omar",
     "exit": 0
   },
-  "95b1daa73cc5fa12": {
+  "2004b3776f9d5cc6": {
     "compiler": "error[E0596]: cannot borrow `*name` as mutable, as it is behind a `&` reference\n --> src/main.rs:2:5\n  |\n2 |     name.insert_str(0, \"Mr \");\n  |     ^^^^ `name` is a `&` reference, so it cannot be borrowed as mutable\n  |\nhelp: consider changing this to be a mutable reference\n  |\n1 | fn add_title(name: &mut String) {\n  |                     +++\n\nFor more information about this error, try `rustc --explain E0596`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "e0dd200ae662ad3d": {
+  "cb7d1ae76cafa82d": {
     "stdout": "Mr Omar",
     "exit": 0
   },
-  "28e8018f14c2f7fd": {
+  "e3ab7df022c7bf5a": {
     "compiler": "error[E0499]: cannot borrow `note` as mutable more than once at a time\n --> src/main.rs:5:18\n  |\n4 |     let first = &mut note;\n  |                 --------- first mutable borrow occurs here\n5 |     let second = &mut note;\n  |                  ^^^^^^^^^ second mutable borrow occurs here\n6 |\n7 |     first.push_str(\" after 22:00\");\n  |     ----- first borrow later used here\n\nFor more information about this error, try `rustc --explain E0499`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "3bb97d91a2b24bf1": {
+  "c0aeed27c51ce282": {
     "compiler": "error[E0502]: cannot borrow `note` as mutable because it is also borrowed as immutable\n --> src/main.rs:5:5\n  |\n4 |     let summary = &note;\n  |                   ----- immutable borrow occurs here\n5 |     note.push_str(\" after 22:00\");\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here\n6 |\n7 |     println!(\"{summary}\");\n  |                ------- immutable borrow later used here\n\nFor more information about this error, try `rustc --explain E0502`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "f8a8ffced00a47e5": {
+  "9b0c67818b8443b8": {
     "stdout": "Late check-in\nLate check-in after 22:00",
     "exit": 0
   },
-  "a746ea4f39e904c3": {
+  "11c9cb27d470e387": {
     "compiler": "error[E0106]: missing lifetime specifier\n --> src/main.rs:1:22\n  |\n1 | fn default_note() -> &String {\n  |                      ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from\nhelp: consider using the `'static` lifetime, but this is uncommon unless you're returning a borrowed value from a `const` or a `static`\n  |\n1 | fn default_note() -> &'static String {\n  |                       +++++++\nhelp: instead, you are more likely to want to return an owned value\n  |\n1 - fn default_note() -> &String {\n1 + fn default_note() -> String {\n  |\n\nFor more information about this error, try `rustc --explain E0106`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "97fa333eaa8f3a70": {
+  "c010fe7a7e6f9466": {
     "stdout": "No special requests",
     "exit": 0
   },
-  "8e1bb1abd000e975": {
+  "5747484012867fef": {
     "stdout": "2026-11-30 14:02:11",
     "exit": 0
   },
-  "b5b518d26a9d9b04": {
+  "a079f2358aa4dea1": {
     "stdout": "true\nfalse",
     "exit": 0
   },
-  "bd63ea4d7ae5d711": {
+  "ca6f65bd5c957a9a": {
     "stdout": "",
-    "stderr": "\nthread 'main' (12408) panicked at src/main.rs:4:29:\nend byte index 1 is not a char boundary; it is inside 'Æ' (bytes 0..2 of string)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+    "stderr": "\nthread 'main' (6127) panicked at src/main.rs:4:29:\nend byte index 1 is not a char boundary; it is inside 'Æ' (bytes 0..2 of string)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
     "exit": 101
   },
-  "a83451997ad85806": {
+  "c7e2152bea2bdeee": {
     "stdout": "whole week: 111050\nweekend:    36000",
     "exit": 0
   },
-  "81468ed8a2551fd0": {
+  "933aea6c299437c0": {
     "stdout": "ERROR\nINFO",
     "exit": 0
   },
-  "e93ed869c36c8ec4": {
+  "2e489fc6af50d0c0": {
     "stdout": "2026-11-30 14:02:11 [ERROR] Payment failed",
     "exit": 0
   },
-  "62e9eb14b46277b7": {
+  "386771d04053d7ec": {
     "compiler": "error[E0277]: `LogEntry` doesn't implement `Debug`\n  --> src/main.rs:11:15\n   |\n11 |     println!(\"{entry:?}\");\n   |               ^^^^^^^^^ `LogEntry` cannot be formatted using `{:?}` because it doesn't implement `Debug`\n   |\n   = help: the trait `Debug` is not implemented for `LogEntry`\n   = note: add `#[derive(Debug)]` to `LogEntry` or manually `impl Debug for LogEntry`\nhelp: consider annotating `LogEntry` with `#[derive(Debug)]`\n   |\n 1 + #[derive(Debug)]\n 2 | struct LogEntry {\n   |\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "5c44152cdc3c6607": {
+  "0b0712f8fd7b26d7": {
     "warnings": "warning: fields `level` and `message` are never read\n --> src/main.rs:3:5\n  |\n2 | struct LogEntry {\n  |        -------- fields in this struct\n3 |     level: String,\n  |     ^^^^^\n4 |     message: String,\n  |     ^^^^^^^\n  |\n  = note: `LogEntry` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default",
     "stdout": "LogEntry { level: \"ERROR\", message: \"Payment failed\" }\nLogEntry {\n    level: \"ERROR\",\n    message: \"Payment failed\",\n}",
     "stderr": "warning: fields `level` and `message` are never read\n --> src/main.rs:3:5\n  |\n2 | struct LogEntry {\n  |        -------- fields in this struct\n3 |     level: String,\n  |     ^^^^^\n4 |     message: String,\n  |     ^^^^^^^\n  |\n  = note: `LogEntry` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default",
     "exit": 0
   },
-  "4c8783604fcc5d88": {
+  "a6d18cd9b09e0cc5": {
     "stdout": "PAYMENT FAILED (error: true)",
     "exit": 0
   },
-  "bf998d44dac0ee37": {
+  "ce5ab9e31aa4e13f": {
     "stdout": "Error",
     "exit": 0
   },
-  "3e36092fba0fcef2": {
+  "9fd0db1bab1632a0": {
     "stdout": "false\ntrue",
     "exit": 0
   },
-  "a36f350d0cf2db6f": {
+  "21e6e092df37627c": {
     "compiler": "error[E0004]: non-exhaustive patterns: `&Level::Critical`, `&Level::Alert` and `&Level::Emergency` not covered\n  --> src/main.rs:13:11\n   |\n13 |     match level {\n   |           ^^^^^ patterns `&Level::Critical`, `&Level::Alert` and `&Level::Emergency` not covered\n   |\nnote: `Level` defined here\n  --> src/main.rs:1:6\n   |\n 1 | enum Level {\n   |      ^^^^^\n...\n 7 |     Critical,\n   |     -------- not covered\n 8 |     Alert,\n   |     ----- not covered\n 9 |     Emergency,\n   |     --------- not covered\n   = note: the matched value is of type `&Level`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern, a match arm with multiple or-patterns as shown, or multiple match arms\n   |\n15 ~         Level::Warning | Level::Error => true,\n16 ~         &Level::Critical | &Level::Alert | &Level::Emergency => todo!(),\n   |\n\nFor more information about this error, try `rustc --explain E0004`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "79e5b596e4f40d11": {
+  "dfa1c122f3a8b4ef": {
     "stdout": "ERROR: Payment failed\n  (trace) #0 app/Services/Stripe.php(41)\n(blank)",
     "exit": 0
   },
-  "26bdffc97aace89d": {
+  "5a12be9c69cd000a": {
     "stdout": "Some(Error)\nNone",
     "exit": 0
   },
-  "c59add0725149a53": {
+  "b43eb55991bbabaf": {
     "compiler": "error[E0308]: mismatched types\n  --> src/main.rs:15:24\n   |\n15 |     let level: Level = parse_level(\"ERROR\");\n   |                -----   ^^^^^^^^^^^^^^^^^^^^ expected `Level`, found `Option<Level>`\n   |                |\n   |                expected due to this\n   |\n   = note: expected enum `Level`\n              found enum `Option<Level>`\nhelp: consider using `Option::expect` to unwrap the `Option<Level>` value, panicking if the value is an `Option::None`\n   |\n15 |     let level: Level = parse_level(\"ERROR\").expect(\"REASON\");\n   |                                            +++++++++++++++++\n\nFor more information about this error, try `rustc --explain E0308`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "9370da9519a665c0": {
+  "03c1ec99e2a3202f": {
     "stdout": "match: Info\nif let: Error\nERROR: Error\nEROR: not a level, skipped",
     "exit": 0
   },
-  "fa1a103c6dcfec77": {
+  "8e5c5533eb19fc29": {
     "clippy": "src/main.rs:26:5: warning: this `let...else` may be rewritten with the `?` operator: help: replace it with: `let close = line.find(\"] \")?;`\nsrc/main.rs:30:5: warning: this `let...else` may be rewritten with the `?` operator: help: replace it with: `let dot = rest.find('.')?;`\nsrc/main.rs:33:5: warning: this `let...else` may be rewritten with the `?` operator: help: replace it with: `let colon = rest.find(\": \")?;`\nsrc/main.rs:36:5: warning: this `let...else` may be rewritten with the `?` operator: help: replace it with: `let level = parse_level(&rest[dot + 1..colon])?;`",
     "stdout": "Error: Payment failed\nskipped: #0 app/Services/Stripe.php(41)\nskipped: [2026-11-30 14:02:11] production.SHOUTING: hello",
     "exit": 0
   },
-  "0ad061a0d10817a0": {
+  "6ef667f27610bb34": {
     "stdout": "Error: Payment failed\nskipped: #0 app/Services/Stripe.php(41)\nskipped: [2026-11-30 14:02:11] production.SHOUTING: hello",
     "exit": 0
   },
-  "14e771a45218ec9b": {
+  "fc6acc749b266246": {
     "stdout": "reading laravel.log",
     "exit": 0
   },
-  "9295eafca376a4c6": {
+  "ad89e0b745c377c6": {
     "stdout": "",
     "stderr": "usage: logstat <path-to-laravel.log>",
     "exit": 2
   },
-  "0cde8dee8378fc26": {
+  "60b560d524dee82f": {
     "stdout": "1: 100 characters\n2: 113 characters\n3: 97 characters\n4: 318 characters\n5: 12 characters\n6: 134 characters\n7: 95 characters\n8: 9 characters\n9: 2 characters\n10: 73 characters\n11: 77 characters\n12: 257 characters\n13: 12 characters\n14: 76 characters\n15: 9 characters\n16: 2 characters\n17: 84 characters\n18: 80 characters",
     "exit": 0
   },
-  "7215eef45720b57a": {
+  "4deb5cc9d2a410d3": {
     "stdout": "",
     "stderr": "logstat: cannot open storage/logs/laravel.log: No such file or directory (os error 2)",
     "exit": 1
   },
-  "0108a4ac4f79c44e": {
+  "0c24dedfba537044": {
     "stdout": "laravel.log: 9 entries, 9 other lines\n\nDEBUG             0\nINFO              4\nNOTICE            1\nWARNING           1\nERROR             2\nCRITICAL          1\nALERT             0\nEMERGENCY         0",
     "exit": 0
   },
-  "df833ead8ea89468": {
+  "a932fc326f6c1a72": {
     "compiler": "error[E0382]: borrow of moved value: `booking`\n  --> src/main.rs:17:40\n   |\n11 |     let booking = Booking {\n   |         ------- move occurs because `booking` has type `Booking`, which does not implement the `Copy` trait\n...\n16 |     print_booking(booking);\n   |                   ------- value moved here\n17 |     println!(\"Send the invoice to {}\", booking.guest);\n   |                                        ^^^^^^^^^^^^^ value borrowed here after move\n   |\nnote: consider changing this parameter type in function `print_booking` to borrow instead if owning the value isn't necessary\n  --> src/main.rs:6:27\n   |\n 6 | fn print_booking(booking: Booking) {\n   |    -------------          ^^^^^^^ this parameter takes ownership of the value\n   |    |\n   |    in this function\nnote: if `Booking` implemented `Clone`, you could clone the value\n  --> src/main.rs:1:1\n   |\n 1 | struct Booking {\n   | ^^^^^^^^^^^^^^ consider implementing `Clone` for this type\n...\n16 |     print_booking(booking);\n   |                   ------- you could clone this value\n\nFor more information about this error, try `rustc --explain E0382`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "d3bad95786ecd435": {
+  "4a5003e73c5987a8": {
     "stdout": "Lina: 3 nights\nSend the invoice to Lina",
     "exit": 0
   },
-  "9be8fa2b38b8c24d": {
+  "51e2cf47be010a04": {
     "compiler": "error[E0502]: cannot borrow `guest` as mutable because it is also borrowed as immutable\n  --> src/main.rs:9:15\n   |\n 8 |     let greeting = &guest;\n   |                    ------ immutable borrow occurs here\n 9 |     add_title(&mut guest);\n   |               ^^^^^^^^^^ mutable borrow occurs here\n10 |\n11 |     println!(\"Hello, {greeting}\");\n   |                       -------- immutable borrow later used here\n\nFor more information about this error, try `rustc --explain E0502`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "78c1a7baf1f57ead": {
+  "c5ac0dc312e83bc7": {
     "stdout": "Hello, Ms Lina",
     "exit": 0
   },
-  "02d51232c417e8c5": {
+  "d58b749230d145a0": {
     "compiler": "error[E0004]: non-exhaustive patterns: `&Status::CheckedOut` not covered\n  --> src/main.rs:9:11\n   |\n 9 |     match status {\n   |           ^^^^^^ pattern `&Status::CheckedOut` not covered\n   |\nnote: `Status` defined here\n  --> src/main.rs:1:6\n   |\n 1 | enum Status {\n   |      ^^^^^^\n...\n 5 |     CheckedOut,\n   |     ---------- not covered\n   = note: the matched value is of type `&Status`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown\n   |\n12 ~         Status::Cancelled => false,\n13 ~         &Status::CheckedOut => todo!(),\n   |\n\nFor more information about this error, try `rustc --explain E0004`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "b68ce8eb8e41a63a": {
+  "9267c42a37b26220": {
     "stdout": "false\nfalse\nfalse\ntrue",
     "exit": 0
   },
-  "40a2bcda3348f2e8": {
+  "a8b256f86c067b28": {
     "compiler": "error[E0308]: mismatched types\n --> src/main.rs:2:24\n  |\n2 |     let colon: usize = line.find(\": \");\n  |                -----   ^^^^^^^^^^^^^^^ expected `usize`, found `Option<usize>`\n  |                |\n  |                expected due to this\n  |\n  = note: expected type `usize`\n             found enum `Option<usize>`\nhelp: consider using `Option::expect` to unwrap the `Option<usize>` value, panicking if the value is an `Option::None`\n  |\n2 |     let colon: usize = line.find(\": \").expect(\"REASON\");\n  |                                       +++++++++++++++++\n\nFor more information about this error, try `rustc --explain E0308`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "db721fe7096e0c57": {
+  "fe88ae6ff8fb8451": {
     "stdout": "message: Deadlock\nno message: #0 {main}",
     "exit": 0
   },
-  "5289d5375a734df7": {
+  "38d0304301ed1107": {
     "compiler": "error[E0594]: cannot assign to `booking.nights`, which is behind a `&` reference\n --> src/main.rs:7:5\n  |\n7 |     booking.nights += 1;\n  |     ^^^^^^^^^^^^^^^^^^^ `booking` is a `&` reference, so it cannot be written to\n  |\nhelp: consider changing this to be a mutable reference\n  |\n6 | fn extend(booking: &mut Booking) {\n  |                     +++\n\nFor more information about this error, try `rustc --explain E0594`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
-  "6701bbdc8c6055f4": {
+  "580764b998da60ef": {
     "stdout": "Omar now stays 3 nights",
+    "exit": 0
+  },
+  "01f4b5314ae5db04": {
+    "stdout": "an error",
+    "exit": 0
+  },
+  "cada3178247aeb90": {
+    "compiler": "error[E0603]: function `parse` is private\n  --> src/main.rs:17:18\n   |\n17 |     match level::parse(\"ERROR\") {\n   |                  ^^^^^ private function\n   |\nnote: the function `parse` is defined here\n  --> src/main.rs:7:5\n   |\n 7 |     fn parse(name: &str) -> Option<Level> {\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nFor more information about this error, try `rustc --explain E0603`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "f6e1941a9bcda638": {},
+  "c672e6491bdb6795": {
+    "stdout": "ERROR: error\nINFO: info\nEROR: unknown",
+    "exit": 0
+  },
+  "3c11ce8f92d0828d": {
+    "compiler": "error[E0433]: cannot find module or crate `level` in this scope\n --> src/main.rs:2:11\n  |\n2 |     match level::parse(\"ERROR\") {\n  |           ^^^^^ use of unresolved module or unlinked crate `level`\n  |\nhelp: to make use of source file src/level.rs, use `mod level` in this file to declare the module\n  |\n1 + mod level;\n  |\n\nerror[E0433]: cannot find module or crate `level` in this scope\n --> src/main.rs:3:39\n  |\n3 |         Some(found) => println!(\"{}\", level::label(&found)),\n  |                                       ^^^^^ use of unresolved module or unlinked crate `level`\n  |\nhelp: to make use of source file src/level.rs, use `mod level` in this file to declare the module\n  |\n1 + mod level;\n  |\n\nFor more information about this error, try `rustc --explain E0433`.\nerror: could not compile `hello` (bin \"hello\") due to 2 previous errors"
+  },
+  "b936dbc5025e075c": {
+    "stdout": "warning\nunknown",
+    "exit": 0
+  },
+  "f3b7402ed9511095": {
+    "compiler": "error[E0616]: field `errors` of struct `Counts` is private\n  --> src/main.rs:20:27\n   |\n20 |     println!(\"{}\", counts.errors);\n   |                           ^^^^^^ private field\n\nFor more information about this error, try `rustc --explain E0616`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "771fa2c33583af01": {},
+  "e8eb9b6be95eca4b": {
+    "stdout": "error",
+    "exit": 0
+  },
+  "90a204610126d6fb": {
+    "stdout": "[7, 14, 9] has 3 items\n[2, 4, 1, 3]",
+    "exit": 0
+  },
+  "cbbb33f0d7aa018a": {
+    "stdout": "there is no booking 5\nbooking 0 has 2 guests",
+    "exit": 0
+  },
+  "1e8777bdee2bd239": {
+    "stdout": "[15510, 18500, 15510], total 49520",
+    "exit": 0
+  },
+  "dad9d8fb3e2add2b": {
+    "compiler": "error[E0502]: cannot borrow `lines` as mutable because it is also borrowed as immutable\n --> src/main.rs:5:5\n  |\n4 |     let first = &lines[0];\n  |                  ----- immutable borrow occurs here\n5 |     lines.push(String::from(\"second line\"));\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here\n6 |\n7 |     println!(\"{first}\");\n  |                ----- immutable borrow later used here\n\nFor more information about this error, try `rustc --explain E0502`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "87f24ad562e18a05": {
+    "stdout": "[2026-11-30 09:41:03] production.ERROR: Payment failed\nPayment failed is still usable",
+    "exit": 0
+  },
+  "f568ddf9d5ec6f47": {
+    "compiler": "error[E0277]: the type `str` cannot be indexed by `{integer}`\n --> src/main.rs:3:22\n  |\n3 |     let first = city[0];\n  |                      ^ string indices are ranges of `usize`\n  |\n  = help: the trait `SliceIndex<str>` is not implemented for `{integer}`\n  = note: you can use `.chars().nth()` or `.bytes().nth()`\n          for more information, see chapter 8 in The Book: <https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings>\nhelp: `usize` implements trait `SliceIndex<T>`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/slice/index.rs:214:0\n  |\n  = note: `SliceIndex<[T]>`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/bstr/traits.rs:197:0\n  |\n  = note: `SliceIndex<ByteStr>`\n  = note: required for `String` to implement `Index<{integer}>`\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "38bcec23f1076e35": {
+    "stdout": "head:    [2026-11-30 09:41:03] production.ERROR\nmessage: Payment failed {\"booking\":5521}\nstarts with a bracket: true\nwords in head: 3",
+    "exit": 0
+  },
+  "ca010a5a61496e51": {
+    "stdout": "Nyhavn flat: 15010 cents\nhas Odense: false\n2 properties",
+    "exit": 0
+  },
+  "d3ec191f2f7ef09f": {
+    "stdout": "1 × Deadlock found\n3 × Payment failed\n1 × cURL error 28",
+    "exit": 0
+  },
+  "9673ed90eef2c433": {
+    "stdout": "[2, 3, 7, 14]",
+    "exit": 0
+  },
+  "def0f7fb8ac5e808": {
+    "stdout": "3 × Payment failed\n2 × cURL error 28\n1 × Deadlock found",
+    "exit": 0
+  },
+  "35ab04cd5e8ee62c": {
+    "stdout": "09:00  2\n11:00  1",
+    "exit": 0
+  },
+  "cb1b605bf12ebe22": {
+    "stdout": "3: 3 nights\nthree: invalid digit found in string\n-2: invalid digit found in string",
+    "exit": 0
+  },
+  "0e2b3966bf72b86d": {
+    "stdout": "ok: 3\nok: 14\nrejected: 0 nights is outside 1 to 365\nrejected: 'a week' is not a number of nights",
+    "exit": 0
+  },
+  "5e99298ad160fee6": {
+    "stdout": "first line: [2026-11-30 08:00:01] production.INFO: Scheduled command started\ncannot read missing.log: No such file or directory (os error 2)",
+    "exit": 0
+  },
+  "558f0c35cb3e19ae": {
+    "compiler": "error[E0277]: `?` couldn't convert the error to `String`\n --> src/main.rs:2:43\n  |\n1 | fn parse_nights(input: &str) -> Result<u32, String> {\n  |                                 ------------------- expected `String` because of this\n2 |     let nights: u32 = input.trim().parse()?;\n  |                                    -------^ the trait `From<ParseIntError>` is not implemented for `String`\n  |                                    |\n  |                                    this can't be annotated with `?` because it has type `Result<_, ParseIntError>`\n  |\n  = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n  = help: `String` implements trait `From<T>`:\n            From<&String>\n            From<&mut str>\n            From<&str>\n            From<Box<str>>\n            From<Cow<'_, str>>\n            From<char>\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "6eef0cf88a915ce8": {
+    "stdout": "Ok(3)\nErr(\"'three' is not a number of nights: invalid digit found in string\")",
+    "exit": 0
+  },
+  "a6b36a0ba6f43a24": {
+    "stdout": "",
+    "stderr": "Error: Os { code: 2, kind: NotFound, message: \"No such file or directory\" }",
+    "exit": 1
+  },
+  "9f717ca075a1c560": {
+    "stdout": "",
+    "stderr": "logstat: cannot open storage/logs/laravel.log: No such file or directory (os error 2)",
+    "exit": 1
+  },
+  "33b7d512318fc433": {
+    "stdout": "Ok(\"ERROR\")\nErr(\"no ': ' in line: #0 {main}\")",
+    "exit": 0
+  },
+  "f295489bb658f3fc": {
+    "stdout": "Lina: 3 nights, 2 guests\nOmar,three,2: nights is not a number: 'three'\nSara,4: missing guests",
+    "exit": 0
+  },
+  "0d6ae9d8b2097ff3": {
+    "stdout": "Some(2)\nSome(\"Omar\")\nNone",
+    "exit": 0
+  },
+  "fbb8a387f460aea1": {
+    "compiler": "error[E0369]: binary operation `>` cannot be applied to type `&T`\n --> src/main.rs:4:17\n  |\n4 |         if item > best {\n  |            ---- ^ ---- &T\n  |            |\n  |            &T\n  |\nhelp: consider restricting type parameter `T` with trait `PartialOrd`\n  |\n1 | fn largest<T: std::cmp::PartialOrd>(items: &[T]) -> Option<&T> {\n  |             ++++++++++++++++++++++\n\nFor more information about this error, try `rustc --explain E0369`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "4bb5fe7c078ef7b0": {
+    "stdout": "Some(14)\nSome(\"Odense\")",
+    "exit": 0
+  },
+  "8996ac8c0aa3e904": {
+    "stdout": "2 of 41, more: true",
+    "exit": 0
+  },
+  "acf8de89c6edbd50": {
+    "stdout": "Lina for 3 nights\n[ERROR] Payment failed",
+    "exit": 0
+  },
+  "49d30a25e242b19d": {
+    "stdout": "SQLSTATE[40001]: Ser…",
+    "exit": 0
+  },
+  "578d8e2ed96de7dd": {
+    "stdout": "Slack: booking for Omar\nEmail: booking for Omar",
+    "exit": 0
+  },
+  "e867bb31ee07e13d": {
+    "stdout": "logstat: cannot open laravel.log: entity not found\nlogstat: line 1812: invalid data",
+    "exit": 0
+  },
+  "ff01fa4d56a333cc": {
+    "compiler": "error[E0369]: binary operation `==` cannot be applied to type `Level`\n --> src/main.rs:8:14\n  |\n8 |     if level == Level::Info {\n  |        ----- ^^ ----------- Level\n  |        |\n  |        Level\n  |\nnote: an implementation of `PartialEq` might be missing for `Level`\n --> src/main.rs:1:1\n  |\n1 | enum Level {\n  | ^^^^^^^^^^ must implement `PartialEq`\nhelp: consider annotating `Level` with `#[derive(PartialEq)]`\n  |\n1 + #[derive(PartialEq)]\n2 | enum Level {\n  |\n\nFor more information about this error, try `rustc --explain E0369`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "1b2d8a79da738ce9": {
+    "stdout": "Error seen 2 times\nequal: true",
+    "exit": 0
+  },
+  "205f1636d12db864": {
+    "stdout": "€450.30\n€0.05\n€1.00",
+    "exit": 0
+  },
+  "4935b44ee180b04a": {
+    "compiler": "error[E0106]: missing lifetime specifier\n --> src/main.rs:1:32\n  |\n1 | fn longer(a: &str, b: &str) -> &str {\n  |              ----     ----     ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `a` or `b`\nhelp: consider introducing a named lifetime parameter\n  |\n1 | fn longer<'a>(a: &'a str, b: &'a str) -> &'a str {\n  |          ++++     ++          ++          ++\n\nFor more information about this error, try `rustc --explain E0106`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "f80f51ffb60087cf": {
+    "stdout": "Payment failed",
+    "exit": 0
+  },
+  "2cdfefc175c85c8a": {
+    "compiler": "error[E0597]: `b` does not live long enough\n  --> src/main.rs:10:29\n   |\n 9 |         let b = String::from(\"Payment failed\");\n   |             - binding `b` declared here\n10 |         result = longer(&a, &b);\n   |                             ^^ borrowed value does not live long enough\n11 |     }\n   |     - `b` dropped here while still borrowed\n12 |     println!(\"{result}\");\n   |                ------ borrow later used here\n\nFor more information about this error, try `rustc --explain E0597`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "809d18146f0731ac": {
+    "test": "running 3 tests\ntest tests::ignores_stack_trace_lines ... ok\ntest tests::keeps_colons_inside_the_message ... ok\ntest tests::splits_an_entry ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 0
+  },
+  "eb18dd915c066b2a": {
+    "test": "running 1 test\ntest tests::handles_a_dotted_environment_name ... FAILED\n\nfailures:\n\n---- tests::handles_a_dotted_environment_name stdout ----\n\nthread 'tests::handles_a_dotted_environment_name' (13703) panicked at src/lib.rs:17:9:\nassertion `left == right` failed\n  left: Some((\"eu.ERROR\", \"Deadlock found\"))\n right: Some((\"ERROR\", \"Deadlock found\"))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::handles_a_dotted_environment_name\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 101
+  },
+  "ab1ba8dbdcc9e28a": {
+    "test": "running 3 tests\ntest tests::accepts_a_valid_number ... ok\ntest tests::explains_what_was_wrong ... ok\ntest tests::rejects_zero_and_too_many ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 0
+  },
+  "b87b17f527048851": {},
+  "78d7e7696e0ab95e": {},
+  "14f007263f3c7bb7": {},
+  "ccb006b40974213b": {},
+  "c3049854dd78f867": {},
+  "f5f3f95c163db3c5": {},
+  "2713088bfe29c787": {},
+  "1d71a8e957bfda92": {
+    "test": "running 9 tests\ntest entry::tests::handles_a_dotted_environment_name ... ok\ntest entry::tests::keeps_colons_inside_the_message ... ok\ntest entry::tests::parses_an_entry ... ok\ntest entry::tests::rejects_everything_else ... ok\ntest filter::tests::accepts_a_date ... ok\ntest filter::tests::rejects_what_is_not_a_date ... ok\ntest report::tests::filters_by_level_and_date ... ok\ntest report::tests::counts_entries_and_other_lines ... ok\ntest report::tests::ranks_messages ... ok\n\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 0
+  },
+  "e646237b57e24e3c": {
+    "stdout": "Count a Laravel log by level\n\nUsage: logstat [OPTIONS] <PATH>\n\nArguments:\n  <PATH>  Path to the log, e.g. storage/logs/laravel.log\n\nOptions:\n      --level <LEVEL>  Count only entries of this level [possible values: debug, info, notice, warning, error, critical, alert, emergency]\n      --since <SINCE>  Count only entries on or after this date (YYYY-MM-DD)\n      --top <TOP>      Also list the N most frequent messages [default: 0]\n  -h, --help           Print help\n  -V, --version        Print version",
+    "exit": 0
+  },
+  "8f7b4995635bfd3b": {
+    "stdout": "laravel.log: 13 entries, 13 other lines\n\nDEBUG             0\nINFO              5\nNOTICE            1\nWARNING           3\nERROR             3\nCRITICAL          1\nALERT             0\nEMERGENCY         0",
+    "exit": 0
+  },
+  "b6fd643bbd1261d9": {
+    "stdout": "laravel.log: 3 entries, 13 other lines\n(10 entries left out by the filters)\n\nERROR             3\n\nMost frequent messages:\n       2  ERROR     SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock\n       1  ERROR     cURL error 28: Operation timed out after 10001 milliseconds",
+    "exit": 0
+  },
+  "e5970780e9986f37": {
+    "stdout": "laravel.log: 4 entries, 13 other lines\n(9 entries left out by the filters)\n\nDEBUG             0\nINFO              1\nNOTICE            0\nWARNING           2\nERROR             1\nCRITICAL          0\nALERT             0\nEMERGENCY         0\n\nMost frequent messages:\n       2  WARNING   Stripe webhook retried\n       1  INFO      Booking confirmed",
+    "exit": 0
+  },
+  "10fd47469ea05a9b": {
+    "stdout": "",
+    "stderr": "error: invalid value 'fatal' for '--level <LEVEL>'\n  [possible values: debug, info, notice, warning, error, critical, alert, emergency]\n\nFor more information, try '--help'.",
+    "exit": 2
+  },
+  "2d51ba86fa736dc3": {
+    "stdout": "",
+    "stderr": "logstat: --since must be a date like 2026-11-30, got '01-12-2026'",
+    "exit": 1
+  },
+  "b7c418c6ade986eb": {
+    "stdout": "",
+    "stderr": "logstat: cannot open storage/logs/laravel.log: No such file or directory (os error 2)",
+    "exit": 1
+  },
+  "3d50be5a2a46e2b8": {
+    "stdout": "",
+    "stderr": "error: the following required arguments were not provided:\n  <PATH>\n\nUsage: logstat <PATH>\n\nFor more information, try '--help'.",
+    "exit": 2
+  },
+  "c56b277e2022d0b1": {
+    "compiler": "warning: function `entry_level` is never used\n --> src/parse.rs:1:8\n  |\n1 | pub fn entry_level(line: &str) -> Option<&str> {\n  |        ^^^^^^^^^^^\n  |\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\n\nerror[E0603]: module `parse` is private\n --> src/main.rs:1:14\n  |\n1 | use logstat::parse;\n  |              ^^^^^ private module\n  |\nnote: the module `parse` is defined here\n --> src/lib.rs:1:1\n  |\n1 | mod parse;\n  | ^^^^^^^^^\n\nFor more information about this error, try `rustc --explain E0603`.\nerror: could not compile `logstat` (bin \"logstat\") due to 1 previous error"
+  },
+  "b300e127daba9a44": {},
+  "fd062933b929100c": {
+    "stdout": "ERROR",
+    "exit": 0
+  },
+  "254e7d314bea1957": {
+    "compiler": "error[E0277]: `?` couldn't convert the error to `ImportError`\n  --> src/main.rs:18:40\n   |\n17 | fn total_nights(path: &str) -> Result<u32, ImportError> {\n   |                                ------------------------ expected `ImportError` because of this\n18 |     let text = fs::read_to_string(path)?;\n   |                ------------------------^ the trait `From<std::io::Error>` is not implemented for `ImportError`\n   |                |\n   |                this can't be annotated with `?` because it has type `Result<_, std::io::Error>`\n   |\nnote: `ImportError` needs to implement `From<std::io::Error>`\n  --> src/main.rs:9:1\n   |\n 9 | enum ImportError {\n   | ^^^^^^^^^^^^^^^^\n   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror[E0271]: type mismatch resolving `<u32 as FromStr>::Err == ImportError`\n  --> src/main.rs:21:39\n   |\n21 |         let nights: u32 = line.trim().parse()?;\n   |                                       ^^^^^ expected `ImportError`, found `ParseIntError`\n\nSome errors have detailed explanations: E0271, E0277.\nFor more information about an error, try `rustc --explain E0271`.\nerror: could not compile `hello` (bin \"hello\") due to 2 previous errors"
+  },
+  "7d194af8eff62564": {
+    "stdout": "12 nights",
+    "exit": 0
+  },
+  "95595ff905ec7f46": {
+    "compiler": "error[E0502]: cannot borrow `rates` as mutable because it is also borrowed as immutable\n  --> src/main.rs:8:5\n   |\n 7 |     let old_rate = rates.get(\"Nyhavn flat\");\n   |                    ----- immutable borrow occurs here\n 8 |     rates.insert(String::from(\"Nyhavn flat\"), 16_500);\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here\n 9 |\n10 |     println!(\"old: {old_rate:?}\");\n   |                     -------- immutable borrow later used here\n\nFor more information about this error, try `rustc --explain E0502`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "73b9145a8582aa62": {
+    "stdout": "old: Some(15010), new: Some(16500)",
+    "exit": 0
+  },
+  "f9ca1672768df666": {
+    "test": "running 2 tests\ntest tests::excludes_the_next_day ... ok\ntest tests::includes_the_day_itself ... FAILED\n\nfailures:\n\n---- tests::includes_the_day_itself stdout ----\n\nthread 'tests::includes_the_day_itself' (20459) panicked at src/lib.rs:12:9:\nassertion failed: on_or_before(\"2026-11-30 09:41:03\", \"2026-11-30\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::includes_the_day_itself\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 101
+  },
+  "c66ab440a3397a25": {
+    "test": "running 2 tests\ntest tests::excludes_the_next_day ... ok\ntest tests::includes_the_day_itself ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 0
+  },
+  "5830bd30cddd6425": {
+    "clippy": "src/main.rs:3:14: warning: the loop variable `i` is only used to index `prices`",
+    "stdout": "48020",
+    "exit": 0
+  },
+  "d1bcc62ca43fea63": {
+    "stdout": "48020",
     "exit": 0
   }
 }

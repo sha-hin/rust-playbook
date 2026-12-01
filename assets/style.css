@@ -321,7 +321,7 @@ a.crow.found{background:var(--card);border:1px solid var(--line);border-radius:1
 .crow.done .cn::after{content:"✓";font-size:15px}
 
 /* ===== Rust Playbook additions ===== */
-pre .e{color:var(--bad);font-weight:500} pre .w{color:var(--ticket-fg);font-weight:500}
+pre .e{color:var(--bad);font-weight:500} pre .g{color:var(--good);font-weight:500} pre .w{color:var(--ticket-fg);font-weight:500}
 .output.compiler pre{border-left-color:var(--bad)}
 .output.failed pre{border-left-color:var(--ticket-fg)}
 .output pre{white-space:pre;overflow-x:auto;overflow-wrap:normal}

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Week 2 checkpoint: Rust for PHP developers, week 2 day 7 | Rust Playbook</title>
+<meta name="description" content="Week 2 checkpoint for Rust beginners coming from PHP: fix a private module, convert errors with thiserror’s #[from], release a borrow from a HashMap, fix a bug a test finds, and clean up a clippy warning, then pass the logstat v2 exit check.">
+<link rel="canonical" href="https://sha-hin.github.io/rust-playbook/14-checkpoint-2/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Mohamed Shahin">
+<meta name="theme-color" content="#f1f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1218" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Rust Playbook">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Week 2 checkpoint: Rust for PHP developers, week 2 day 7 | Rust Playbook">
+<meta property="og:description" content="Week 2 checkpoint for Rust beginners coming from PHP: fix a private module, convert errors with thiserror’s #[from], release a borrow from a HashMap, fix a bug a test finds, and clean up a clippy warning, then pass the logstat v2 exit check.">
+<meta property="og:url" content="https://sha-hin.github.io/rust-playbook/14-checkpoint-2/">
+<meta property="og:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rust Playbook: Rust for Laravel developers in 5 weeks">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Week 2 checkpoint: Rust for PHP developers, week 2 day 7 | Rust Playbook">
+<meta name="twitter:description" content="Week 2 checkpoint for Rust beginners coming from PHP: fix a private module, convert errors with thiserror’s #[from], release a borrow from a HashMap, fix a bug a test finds, and clean up a clippy warning, then pass the logstat v2 exit check.">
+<meta name="twitter:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg?v=e2c88b3775" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=66af98b80c">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="37b7903a-c779-475f-b20f-18fe98cd4d70" data-domains="sha-hin.github.io"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 2, Day 7: Week 2 checkpoint","description":"Week 2 checkpoint for Rust beginners coming from PHP: fix a private module, convert errors with thiserror’s #[from], release a borrow from a HashMap, fix a bug a test finds, and clean up a clippy warning, then pass the logstat v2 exit check.","url":"https://sha-hin.github.io/rust-playbook/14-checkpoint-2/","mainEntityOfPage":"https://sha-hin.github.io/rust-playbook/14-checkpoint-2/","image":"https://sha-hin.github.io/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"isPartOf":{"@id":"https://sha-hin.github.io/rust-playbook/#website"},"about":["clippy","Result","traits","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.github.io/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 2, Day 7: Week 2 checkpoint","item":"https://sha-hin.github.io/rust-playbook/14-checkpoint-2/"}]}]}</script>
+</head>
+<body data-page="14-checkpoint-2" data-prefix="../">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#8a94a3"/></marker>
+<marker id="arx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#d1453b"/></marker>
+</defs></svg>
+<div class="wrap">
+<div class="topbar">
+<a class="brand" href="../">Rust Playbook</a>
+<div class="tools">
+<button type="button" class="searchbtn" aria-label="Search lessons and concepts (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><span class="keys" aria-hidden="true"><kbd class="k-mod">Ctrl</kbd><kbd>K</kbd></span></button>
+<button type="button" class="iconbtn theme-toggle" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</div>
+<main>
+<article class="chapter"><header class="chead">
+<p class="crumbs"><a href="../">Course</a> › Week 2 · Errors, collections, traits › Day 7 · lesson 14 of 35 · 20 min reading + 1–2 h practice</p>
+<h1>Week 2 checkpoint</h1>
+<p class="subtitle">clippy clean, zero unwrap outside tests, and every failure ends in a clear message.</p>
+<p class="tags"><span class="ptag">clippy</span><span class="ptag">Result</span><span class="ptag">traits</span></p>
+</header>
+<details class="toc scene-toc"><summary>On this page</summary><ol><li><a href="#1-a-module-main-rs-cannot-reach">1. A module main.rs cannot reach</a></li><li><a href="#2-two-kinds-of-failure-one-error-type">2. Two kinds of failure, one error type</a></li><li><a href="#3-reading-a-map-while-changing-it">3. Reading a map while changing it</a></li><li><a href="#4-a-test-finds-the-bug">4. A test finds the bug</a></li><li><a href="#5-it-works-and-clippy-says-no">5. It works, and clippy says no</a></li><li><a href="#the-logstat-v2-exit-check">The logstat v2 exit check</a></li><li><a href="#php">What PHP would have done</a></li><li><a href="#remember">Remember</a></li></ol></details>
+<section class="lead"><p>Five problems, one per theme of the week: modules, errors, collections, tests and clippy. Two of them compile fine: one has a bug only a test finds, one works but would not pass review. As last week, write your one-sentence explanation before opening the answer.</p><p>Then the exit check for logstat v2. Pass both before Week 3.</p></section>
+<section id="1-a-module-main-rs-cannot-reach"><h2>1. A module main.rs cannot reach</h2><div class="blocks"><div class="block"><p><code>src/parse.rs</code> holds the function; <code>src/lib.rs</code> declares the module; <code>src/main.rs</code> uses it:</p><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">use</span> logstat::parse;
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> line = <span class="s">&quot;[2026-11-30 09:41:03] production.ERROR: Deadlock found&quot;</span>;
+    <span class="k">match</span> parse::<span class="f">entry_level</span>(line) {
+        <span class="t">Some</span>(level) =&gt; <span class="f">println!</span>(<span class="s">&quot;{level}&quot;</span>),
+        <span class="t">None</span> =&gt; <span class="f">println!</span>(<span class="s">&quot;not an entry&quot;</span>),
+    }
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="w">warning: function `entry_level` is never used</span>
+<span class="c"> --&gt; src/parse.rs:1:8</span>
+<span class="c">  |</span>
+<span class="c">1 |</span> pub fn entry_level(line: &amp;str) -&gt; Option&lt;&amp;str&gt; {
+<span class="c">  |</span>        <span class="e">^^^^^^^^^^^</span>
+<span class="c">  |</span>
+<span class="t">  = note</span>: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+<span class="e">error[E0603]: module `parse` is private</span>
+<span class="c"> --&gt; src/main.rs:1:14</span>
+<span class="c">  |</span>
+<span class="c">1 |</span> use logstat::parse;
+<span class="c">  |</span>              <span class="e">^^^^^ private module</span>
+<span class="c">  |</span>
+<span class="t">note</span>: the module `parse` is defined here
+<span class="c"> --&gt; src/lib.rs:1:1</span>
+<span class="c">  |</span>
+<span class="c">1 |</span> mod parse;
+<span class="c">  |</span> <span class="e">^^^^^^^^^</span>
+
+For more information about this error, try `rustc --explain E0603`.
+<span class="e">error: could not compile `logstat` (bin &quot;logstat&quot;) due to 1 previous error</span></code></pre></div><p><code>src/lib.rs</code> contains one line, <code>mod parse;</code>, and <code>src/parse.rs</code> has <code>pub fn entry_level</code>. The warning above the error is the same problem from the other side: inside the library nothing uses <code>entry_level</code>, and outside nothing can.</p></div><div class="block"><details class="solution"><summary>Show the solution</summary><p><b>One sentence:</b> <code>entry_level</code> is public inside its module, but the module itself is private to the library, so nothing outside the library can name it.</p><p><b>The fix:</b> <code>pub mod parse;</code> in <code>src/lib.rs</code>. Visibility is checked at every step of a path: <code>logstat::parse::entry_level</code> needs <code>parse</code> and <code>entry_level</code> both public.</p><div class="codebox">
+<div class="filehead"><span class="path">src/lib.rs</span></div>
+<pre class="code"><code><span class="k">pub</span> <span class="k">mod</span> parse;</code></pre>
+</div></details></div><div class="block"><details class="solution"><summary>Show the output</summary><div class="output"><span>$ cargo run</span><pre><code>ERROR</code></pre></div></details></div></div></section>
+<section id="2-two-kinds-of-failure-one-error-type"><h2>2. Two kinds of failure, one error type</h2><div class="blocks"><div class="block"><p>A file of nights, one number per line. Reading can fail with an <code>io::Error</code>, parsing with a <code>ParseIntError</code>, and the function promises an <code>ImportError</code>:</p><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">use</span> std::fs;
+<span class="k">use</span> std::io;
+<span class="k">use</span> std::num::<span class="t">ParseIntError</span>;
+<span class="k">use</span> std::process::<span class="t">ExitCode</span>;
+
+<span class="k">use</span> thiserror::<span class="t">Error</span>;
+
+<span class="c">#[derive(Debug, Error)]</span>
+<span class="k">enum</span> <span class="t">ImportError</span> {
+    <span class="c">#[error(&quot;cannot read the file: {0}&quot;)]</span>
+    <span class="t">Read</span>(io::<span class="t">Error</span>),
+
+    <span class="c">#[error(&quot;a line is not a number of nights: {0}&quot;)]</span>
+    <span class="t">Nights</span>(<span class="t">ParseIntError</span>),
+}
+
+<span class="k">fn</span> <span class="f">total_nights</span>(path: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="k">u32</span>, <span class="t">ImportError</span>&gt; {
+    <span class="k">let</span> text = fs::<span class="f">read_to_string</span>(path)?;
+    <span class="k">let</span> <span class="k">mut</span> total: <span class="k">u32</span> = <span class="n">0</span>;
+    <span class="k">for</span> line <span class="k">in</span> text.<span class="f">lines</span>() {
+        <span class="k">let</span> nights: <span class="k">u32</span> = line.<span class="f">trim</span>().<span class="f">parse</span>()?;
+        total += nights;
+    }
+    <span class="t">Ok</span>(total)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() -&gt; <span class="t">ExitCode</span> {
+    <span class="k">match</span> <span class="f">total_nights</span>(<span class="s">&quot;nights.txt&quot;</span>) {
+        <span class="t">Ok</span>(total) =&gt; {
+            <span class="f">println!</span>(<span class="s">&quot;{total} nights&quot;</span>);
+            <span class="t">ExitCode</span>::<span class="t">SUCCESS</span>
+        }
+        <span class="t">Err</span>(error) =&gt; {
+            <span class="f">eprintln!</span>(<span class="s">&quot;import: {error}&quot;</span>);
+            <span class="t">ExitCode</span>::<span class="t">FAILURE</span>
+        }
+    }
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="e">error[E0277]: `?` couldn't convert the error to `ImportError`</span>
+<span class="c">  --&gt; src/main.rs:18:40</span>
+<span class="c">   |</span>
+<span class="c">17 |</span> fn total_nights(path: &amp;str) -&gt; Result&lt;u32, ImportError&gt; {
+<span class="c">   |</span>                                <span class="e">------------------------ expected `ImportError` because of this</span>
+<span class="c">18 |</span>     let text = fs::read_to_string(path)?;
+<span class="c">   |</span>                <span class="e">------------------------^ the trait `From&lt;std::io::Error&gt;` is not implemented for `ImportError`</span>
+<span class="c">   |</span>                |
+<span class="c">   |</span>                this can't be annotated with `?` because it has type `Result&lt;_, std::io::Error&gt;`
+<span class="c">   |</span>
+<span class="t">note</span>: `ImportError` needs to implement `From&lt;std::io::Error&gt;`
+<span class="c">  --&gt; src/main.rs:9:1</span>
+<span class="c">   |</span>
+<span class="c"> 9 |</span> enum ImportError {
+<span class="c">   |</span> <span class="e">^^^^^^^^^^^^^^^^</span>
+<span class="t">   = note</span>: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+<span class="e">error[E0271]: type mismatch resolving `&lt;u32 as FromStr&gt;::Err == ImportError`</span>
+<span class="c">  --&gt; src/main.rs:21:39</span>
+<span class="c">   |</span>
+<span class="c">21 |</span>         let nights: u32 = line.trim().parse()?;
+<span class="c">   |</span>                                       <span class="e">^^^^^ expected `ImportError`, found `ParseIntError`</span>
+
+Some errors have detailed explanations: E0271, E0277.
+For more information about an error, try `rustc --explain E0271`.
+<span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 2 previous errors</span></code></pre></div><p>Two errors, one cause. The first is the <code>?</code> after <code>read_to_string</code>. The second is the <code>?</code> after <code>parse</code>, reported differently because the compiler tried to make <code>parse</code> produce an <code>ImportError</code> directly.</p></div><div class="block"><details class="solution"><summary>Show the solution</summary><p><b>One sentence:</b> <code>?</code> can only pass an <code>io::Error</code> up as an <code>ImportError</code> if a conversion between them exists, and none was written.</p><p><b>The fix:</b> <code>#[from]</code> on each field. thiserror then writes the <code>From</code> conversion the compiler’s note asked for (Day 3), and <code>?</code> uses it automatically. No <code>map_err</code> needed.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">use</span> std::fs;
+<span class="k">use</span> std::io;
+<span class="k">use</span> std::num::<span class="t">ParseIntError</span>;
+<span class="k">use</span> std::process::<span class="t">ExitCode</span>;
+
+<span class="k">use</span> thiserror::<span class="t">Error</span>;
+
+<span class="c">#[derive(Debug, Error)]</span>
+<span class="k">enum</span> <span class="t">ImportError</span> {
+    <span class="c">#[error(&quot;cannot read the file: {0}&quot;)]</span>
+    <span class="t">Read</span>(<span class="c">#[from]</span> io::<span class="t">Error</span>),
+
+    <span class="c">#[error(&quot;a line is not a number of nights: {0}&quot;)]</span>
+    <span class="t">Nights</span>(<span class="c">#[from]</span> <span class="t">ParseIntError</span>),
+}
+
+<span class="k">fn</span> <span class="f">total_nights</span>(path: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="k">u32</span>, <span class="t">ImportError</span>&gt; {
+    <span class="k">let</span> text = fs::<span class="f">read_to_string</span>(path)?;
+    <span class="k">let</span> <span class="k">mut</span> total: <span class="k">u32</span> = <span class="n">0</span>;
+    <span class="k">for</span> line <span class="k">in</span> text.<span class="f">lines</span>() {
+        <span class="k">let</span> nights: <span class="k">u32</span> = line.<span class="f">trim</span>().<span class="f">parse</span>()?;
+        total += nights;
+    }
+    <span class="t">Ok</span>(total)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() -&gt; <span class="t">ExitCode</span> {
+    <span class="k">match</span> <span class="f">total_nights</span>(<span class="s">&quot;nights.txt&quot;</span>) {
+        <span class="t">Ok</span>(total) =&gt; {
+            <span class="f">println!</span>(<span class="s">&quot;{total} nights&quot;</span>);
+            <span class="t">ExitCode</span>::<span class="t">SUCCESS</span>
+        }
+        <span class="t">Err</span>(error) =&gt; {
+            <span class="f">eprintln!</span>(<span class="s">&quot;import: {error}&quot;</span>);
+            <span class="t">ExitCode</span>::<span class="t">FAILURE</span>
+        }
+    }
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>12 nights</code></pre></div><p>Use <code>#[from]</code> when the wrapped error says enough on its own. When the message needs context the original error lacks, like the file path or the line number in logstat’s <code>LogError</code>, use <code>map_err</code> and add it, as logstat does.</p></details></div></div></section>
+<section id="3-reading-a-map-while-changing-it"><h2>3. Reading a map while changing it</h2><div class="blocks"><div class="block"><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">use</span> std::collections::<span class="t">HashMap</span>;
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> <span class="k">mut</span> rates: <span class="t">HashMap</span>&lt;<span class="t">String</span>, <span class="k">u64</span>&gt; = <span class="t">HashMap</span>::<span class="f">new</span>();
+    rates.<span class="f">insert</span>(<span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Nyhavn flat&quot;</span>), <span class="n">15_010</span>);
+
+    <span class="k">let</span> old_rate = rates.<span class="f">get</span>(<span class="s">&quot;Nyhavn flat&quot;</span>);
+    rates.<span class="f">insert</span>(<span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Nyhavn flat&quot;</span>), <span class="n">16_500</span>);
+
+    <span class="f">println!</span>(<span class="s">&quot;old: {old_rate:?}&quot;</span>);
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="e">error[E0502]: cannot borrow `rates` as mutable because it is also borrowed as immutable</span>
+<span class="c">  --&gt; src/main.rs:8:5</span>
+<span class="c">   |</span>
+<span class="c"> 7 |</span>     let old_rate = rates.get(&quot;Nyhavn flat&quot;);
+<span class="c">   |</span>                    <span class="e">----- immutable borrow occurs here</span>
+<span class="c"> 8 |</span>     rates.insert(String::from(&quot;Nyhavn flat&quot;), 16_500);
+<span class="c">   |</span>     <span class="e">^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here</span>
+<span class="c"> 9 |</span>
+<span class="c">10 |</span>     println!(&quot;old: {old_rate:?}&quot;);
+<span class="c">   |</span>                     <span class="e">-------- immutable borrow later used here</span>
+
+For more information about this error, try `rustc --explain E0502`.
+<span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 1 previous error</span></code></pre></div></div><div class="block"><details class="solution"><summary>Show the solution</summary><p><b>One sentence:</b> <code>get</code> lends a reference into the map, and <code>insert</code> may change or move that very value while the reference is still going to be printed.</p><p><b>The fix:</b> you want the old <b>number</b>, not a view into the map: <code>.copied()</code> copies the <code>u64</code> out (it is <code>Copy</code>), and the borrow ends on that line.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">use</span> std::collections::<span class="t">HashMap</span>;
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> <span class="k">mut</span> rates: <span class="t">HashMap</span>&lt;<span class="t">String</span>, <span class="k">u64</span>&gt; = <span class="t">HashMap</span>::<span class="f">new</span>();
+    rates.<span class="f">insert</span>(<span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Nyhavn flat&quot;</span>), <span class="n">15_010</span>);
+
+    <span class="k">let</span> old_rate: <span class="t">Option</span>&lt;<span class="k">u64</span>&gt; = rates.<span class="f">get</span>(<span class="s">&quot;Nyhavn flat&quot;</span>).<span class="f">copied</span>();
+    rates.<span class="f">insert</span>(<span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Nyhavn flat&quot;</span>), <span class="n">16_500</span>);
+
+    <span class="f">println!</span>(<span class="s">&quot;old: {old_rate:?}, new: {:?}&quot;</span>, rates.<span class="f">get</span>(<span class="s">&quot;Nyhavn flat&quot;</span>));
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>old: Some(15010), new: Some(16500)</code></pre></div><p><code>insert</code> also returns the value it replaced, as an <code>Option</code>. So <code>let old_rate = rates.insert(…, 16_500);</code> does both in one step.</p></details></div></div></section>
+<section id="4-a-test-finds-the-bug"><h2>4. A test finds the bug</h2><div class="blocks"><div class="block"><p>This compiles, and the function looks right. The test says otherwise:</p><div class="codebox">
+<div class="filehead"><span class="path">src/lib.rs</span></div>
+<pre class="code"><code><span class="c">/// True if the entry's timestamp falls on or before the given day (&quot;2026-11-30&quot;).</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="f">on_or_before</span>(timestamp: &amp;<span class="k">str</span>, day: &amp;<span class="k">str</span>) -&gt; <span class="k">bool</span> {
+    timestamp &lt;= day
+}
+
+<span class="c">#[cfg(test)]</span>
+<span class="k">mod</span> tests {
+    <span class="k">use</span> <span class="k">super</span>::*;
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">includes_the_day_itself</span>() {
+        <span class="f">assert!</span>(<span class="f">on_or_before</span>(<span class="s">&quot;2026-11-30 09:41:03&quot;</span>, <span class="s">&quot;2026-11-30&quot;</span>));
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">excludes_the_next_day</span>() {
+        <span class="f">assert!</span>(!<span class="f">on_or_before</span>(<span class="s">&quot;2026-12-01 00:00:00&quot;</span>, <span class="s">&quot;2026-11-30&quot;</span>));
+    }
+}</code></pre>
+</div><div class="output failed"><span>$ cargo test</span><pre><code>running 2 tests
+test tests::excludes_the_next_day ... <span class="g">ok</span>
+test tests::includes_the_day_itself ... <span class="e">FAILED</span>
+
+failures:
+
+<span class="e">---- tests::includes_the_day_itself stdout ----</span>
+
+thread 'tests::includes_the_day_itself' (20459) panicked at src/lib.rs:12:9:
+assertion failed: on_or_before(&quot;2026-11-30 09:41:03&quot;, &quot;2026-11-30&quot;)
+<span class="t">note</span>: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::includes_the_day_itself
+
+test result: <span class="e">FAILED</span>. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre></div></div><div class="block"><details class="solution"><summary>Show the solution</summary><p><b>One sentence:</b> compared as text, <code>&quot;2026-11-30 09:41:03&quot;</code> is longer than <code>&quot;2026-11-30&quot;</code> with the same start, so it sorts after it, and every entry of the last day was left out.</p><p><b>The fix:</b> compare the date part only. <code>get(..10)</code> is the slice that returns <code>None</code> instead of panicking when there are fewer than 10 bytes or byte 10 falls inside a character.</p><div class="codebox">
+<div class="filehead"><span class="path">src/lib.rs</span></div>
+<pre class="code"><code><span class="c">/// True if the entry's timestamp falls on or before the given day (&quot;2026-11-30&quot;).</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="f">on_or_before</span>(timestamp: &amp;<span class="k">str</span>, day: &amp;<span class="k">str</span>) -&gt; <span class="k">bool</span> {
+    <span class="k">match</span> timestamp.<span class="f">get</span>(..<span class="n">10</span>) {
+        <span class="t">Some</span>(date) =&gt; date &lt;= day,
+        <span class="t">None</span> =&gt; <span class="k">false</span>,
+    }
+}
+
+<span class="c">#[cfg(test)]</span>
+<span class="k">mod</span> tests {
+    <span class="k">use</span> <span class="k">super</span>::*;
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">includes_the_day_itself</span>() {
+        <span class="f">assert!</span>(<span class="f">on_or_before</span>(<span class="s">&quot;2026-11-30 09:41:03&quot;</span>, <span class="s">&quot;2026-11-30&quot;</span>));
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">excludes_the_next_day</span>() {
+        <span class="f">assert!</span>(!<span class="f">on_or_before</span>(<span class="s">&quot;2026-12-01 00:00:00&quot;</span>, <span class="s">&quot;2026-11-30&quot;</span>));
+    }
+}</code></pre>
+</div><div class="output"><span>$ cargo test</span><pre><code>running 2 tests
+test tests::excludes_the_next_day ... <span class="g">ok</span>
+test tests::includes_the_day_itself ... <span class="g">ok</span>
+
+test result: <span class="g">ok</span>. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre></div><p>The bug is invisible on most days of a log and wrong on exactly the day people check. That is what a test for the edge is for.</p></details></div></div></section>
+<section id="5-it-works-and-clippy-says-no"><h2>5. It works, and clippy says no</h2><div class="blocks"><div class="block"><p>A loop that a PHP developer writes by reflex:</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">total</span>(prices: &amp;[<span class="k">u64</span>]) -&gt; <span class="k">u64</span> {
+    <span class="k">let</span> <span class="k">mut</span> sum: <span class="k">u64</span> = <span class="n">0</span>;
+    <span class="k">for</span> i <span class="k">in</span> <span class="n">0</span>..prices.<span class="f">len</span>() {
+        sum += prices[i];
+    }
+    sum
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">&quot;{}&quot;</span>, <span class="f">total</span>(&amp;[<span class="n">15_010</span>, <span class="n">15_010</span>, <span class="n">18_000</span>]));
+}</code></pre>
+</div><div class="output failed"><span>cargo clippy --message-format=short</span><pre><code><span class="w">src/main.rs:3:14: warning: the loop variable `i` is only used to index `prices`</span></code></pre></div><div class="output"><span>$ cargo run</span><pre><code>48020</code></pre></div></div><div class="block"><details class="solution"><summary>Show the solution</summary><p><b>One sentence:</b> looping over positions and indexing is longer, checks every <code>[i]</code> against the length, and hides that the loop only ever reads each price once.</p><p><b>The fix:</b> loop over the items, as on Day 2. (In Week 3 this whole function becomes <code>prices.iter().sum()</code>.)</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">total</span>(prices: &amp;[<span class="k">u64</span>]) -&gt; <span class="k">u64</span> {
+    <span class="k">let</span> <span class="k">mut</span> sum: <span class="k">u64</span> = <span class="n">0</span>;
+    <span class="k">for</span> price <span class="k">in</span> prices {
+        sum += price;
+    }
+    sum
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">&quot;{}&quot;</span>, <span class="f">total</span>(&amp;[<span class="n">15_010</span>, <span class="n">15_010</span>, <span class="n">18_000</span>]));
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>48020</code></pre></div></details></div></div></section>
+<section id="the-logstat-v2-exit-check"><h2>The logstat v2 exit check</h2><div class="blocks"><div class="block"><p>Your logstat v2 passes when every line here is true:</p><div class="tablewrap"><table><thead><tr><th scope="col">Check</th><th scope="col">How to verify</th></tr></thead>
+<tbody><tr><th scope="row"><code>cargo test</code> passes, with tests for the parser, the filters and the counting</th><td>Run it; break <code>parse_entry</code> on purpose and watch a test fail</td></tr><tr><th scope="row"><code>cargo clippy --all-targets</code> and <code>cargo fmt --check</code> are silent</th><td><code>--all-targets</code> includes the test code</td></tr><tr><th scope="row">No <code>unwrap()</code> or <code>expect()</code> outside <code>#[cfg(test)]</code></th><td>Search <code>src/</code></td></tr><tr><th scope="row">Every failure prints one sentence starting with <code>logstat:</code> on stderr</th><td>Missing file, bad <code>--since</code>, unreadable line</td></tr><tr><th scope="row">Wrong usage exits 2, a failed run exits 1, success exits 0</th><td><code>echo $?</code> after each</td></tr><tr><th scope="row"><code>--help</code> explains every flag</th><td>Run it</td></tr><tr><th scope="row"><code>main.rs</code> has no parsing or counting logic</th><td>Read it: flags in, report out</td></tr><tr><th scope="row">Pushed to GitHub with a README showing <code>--help</code> and one example</th><td>Open the repository page</td></tr></tbody></table></div></div></div></section>
+<section id="php" class="laravel"><h2>What PHP would have done</h2><div class="blocks"><div class="block"><div class="tablewrap"><table><thead><tr><th scope="col">Problem</th><th scope="col">PHP</th><th scope="col">Rust</th></tr></thead>
+<tbody><tr><th scope="row">1. Using an internal part from outside</th><td>Classes are public by default; nothing stops it</td><td>Compile error E0603</td></tr><tr><th scope="row">2. Two error kinds through one function</th><td>Any exception passes through, typed or not</td><td>Compile error E0277 until a conversion exists</td></tr><tr><th scope="row">3. Reading a value while changing its container</th><td>Works; you may see the old or the new value</td><td>Compile error E0502</td></tr><tr><th scope="row">4. A string comparison bug on the last day</th><td>Same bug, same silence</td><td>Same bug: only a test finds it</td></tr><tr><th scope="row">5. Loop by index</th><td>Normal style</td><td>clippy flags it</td></tr></tbody></table></div><p>Row 4 is the honest one: no compiler catches a wrong condition. That is why logstat has tests, in Rust as in PHP.</p></div></div></section>
+<section class="remember" id="remember"><h2>Remember</h2><ul><li>A compiler error means the code is wrong; a passing build does not mean it is right: tests and clippy cover the rest.</li></ul>
+<button type="button" class="donebtn" data-scene="14" hidden>Mark this day as done</button></section>
+<section class="nextup"><p>Week 3 starts with closures, then iterators: the style most Rust code is written in, and the one that makes csv2json fast.</p><nav class="pager" aria-label="Lessons">
+<a rel="prev" href="../13-logstat-v2/"><small>← Week 2 · Day 6</small>Build logstat v2</a>
+<span class="soon"><small>Week 3 · Day 1, coming soon</small>Closures</span>
+</nav></section></article>
+</main>
+<footer class="credit">By <a href="https://sha-hin.github.io" data-umami-event="Visit portfolio">Mohamed Shahin</a> · PHP / Laravel developer · <a href="https://github.com/sha-hin/rust-playbook" data-umami-event="View source">Source on GitHub</a></footer>
+</div>
+<script id="course-data" type="application/json">{"lessons":[{"n":0,"title":"Day 0: Set up Rust","tags":["rustup","cargo","rust-analyzer","Rustlings"],"slug":"00-setup","ready":true,"label":"Day 0"},{"n":1,"title":"Cargo and your first program","tags":["cargo","Cargo.toml","println!"],"slug":"01-cargo","ready":true,"label":"Week 1 · Day 1"},{"n":2,"title":"Variables, types and functions","tags":["let","mut","shadowing","integer types","functions","if","loops"],"slug":"02-basics","ready":true,"label":"Week 1 · Day 2"},{"n":3,"title":"Ownership: who owns a value","tags":["ownership","move","String","Clone","Copy","drop"],"slug":"03-ownership","ready":true,"label":"Week 1 · Day 3"},{"n":4,"title":"Borrowing and slices","tags":["references","&mut","borrow checker","&str","slices"],"slug":"04-borrowing","ready":true,"label":"Week 1 · Day 4"},{"n":5,"title":"Structs, enums and match","tags":["struct","impl","enum","match","Option","if let"],"slug":"05-structs-enums","ready":true,"label":"Week 1 · Day 5"},{"n":6,"title":"Build logstat v1","tags":["std::env::args","std::fs","BufRead","process exit codes"],"slug":"06-logstat-v1","ready":true,"label":"Week 1 · Day 6"},{"n":7,"title":"Week 1 checkpoint","tags":["ownership","borrowing","match"],"slug":"07-checkpoint-1","ready":true,"label":"Week 1 · Day 7"},{"n":8,"title":"Modules and project layout","tags":["mod","pub","use","lib.rs","crates"],"slug":"08-modules","ready":true,"label":"Week 2 · Day 1"},{"n":9,"title":"Vec, String and HashMap","tags":["Vec","String","&str","HashMap","entry API"],"slug":"09-collections","ready":true,"label":"Week 2 · Day 2"},{"n":10,"title":"Result and the ? operator","tags":["Result","?","panic!","unwrap","error types"],"slug":"10-errors","ready":true,"label":"Week 2 · Day 3"},{"n":11,"title":"Generics and traits","tags":["generics","traits","impl Trait","trait bounds","derive"],"slug":"11-traits","ready":true,"label":"Week 2 · Day 4"},{"n":12,"title":"Lifetimes and tests","tags":["lifetimes","'a","#[test]","assert_eq!","cargo test"],"slug":"12-lifetimes-tests","ready":true,"label":"Week 2 · Day 5"},{"n":13,"title":"Build logstat v2","tags":["clap","thiserror","error enum","unit tests"],"slug":"13-logstat-v2","ready":true,"label":"Week 2 · Day 6"},{"n":14,"title":"Week 2 checkpoint","tags":["clippy","Result","traits"],"slug":"14-checkpoint-2","ready":true,"label":"Week 2 · Day 7"},{"n":15,"title":"Closures","tags":["closures","Fn","FnMut","FnOnce","move"],"slug":"15-closures","ready":false,"label":"Week 3 · Day 1"},{"n":16,"title":"Iterators","tags":["Iterator","map","filter","collect","fold"],"slug":"16-iterators","ready":false,"label":"Week 3 · Day 2"},{"n":17,"title":"serde and JSON","tags":["serde","serde_json","Serialize","Deserialize"],"slug":"17-serde","ready":false,"label":"Week 3 · Day 3"},{"n":18,"title":"Streaming CSV","tags":["csv","streaming","BufReader","error reports"],"slug":"18-csv","ready":false,"label":"Week 3 · Day 4"},{"n":19,"title":"Parallelism with rayon","tags":["rayon","par_iter","threads","Send","Sync"],"slug":"19-rayon","ready":false,"label":"Week 3 · Day 5"},{"n":20,"title":"Build csv2json","tags":["csv","serde","rayon","benchmark"],"slug":"20-csv2json","ready":false,"label":"Week 3 · Day 6"},{"n":21,"title":"Week 3 checkpoint","tags":["iterators","streaming"],"slug":"21-checkpoint-3","ready":false,"label":"Week 3 · Day 7"},{"n":22,"title":"async, await and tokio","tags":["async","await","tokio","spawn","join!"],"slug":"22-async","ready":false,"label":"Week 4 · Day 1"},{"n":23,"title":"HTTP with reqwest","tags":["reqwest","timeouts","buffer_unordered"],"slug":"23-reqwest","ready":false,"label":"Week 4 · Day 2"},{"n":24,"title":"Databases with sqlx","tags":["sqlx","PgPool","query_as!","transactions"],"slug":"24-sqlx","ready":false,"label":"Week 4 · Day 3"},{"n":25,"title":"Config and logging","tags":["dotenvy","tracing","exit codes"],"slug":"25-config-logging","ready":false,"label":"Week 4 · Day 4"},{"n":26,"title":"Calling Rust from Laravel","tags":["Process facade","stdin","stdout","stderr"],"slug":"26-laravel-process","ready":false,"label":"Week 4 · Day 5"},{"n":27,"title":"Build the Laravel worker","tags":["tokio","sqlx","Process"],"slug":"27-worker","ready":false,"label":"Week 4 · Day 6"},{"n":28,"title":"Week 4 checkpoint","tags":["failure handling"],"slug":"28-checkpoint-4","ready":false,"label":"Week 4 · Day 7"},{"n":29,"title":"Routing and handlers","tags":["axum","Router","Path","Query"],"slug":"29-axum-routing","ready":false,"label":"Week 5 · Day 1"},{"n":30,"title":"JSON in and out, with validation","tags":["Json","validator","422"],"slug":"30-axum-json","ready":false,"label":"Week 5 · Day 2"},{"n":31,"title":"Shared state","tags":["State","AppState","PgPool"],"slug":"31-axum-state","ready":false,"label":"Week 5 · Day 3"},{"n":32,"title":"Errors as responses","tags":["IntoResponse","AppError","status codes"],"slug":"32-axum-errors","ready":false,"label":"Week 5 · Day 4"},{"n":33,"title":"Middleware","tags":["tower-http","middleware","graceful shutdown"],"slug":"33-axum-middleware","ready":false,"label":"Week 5 · Day 5"},{"n":34,"title":"Build the service","tags":["axum","tokio::spawn","Http facade"],"slug":"34-service","ready":false,"label":"Week 5 · Day 6"},{"n":35,"title":"Tests and final checkpoint","tags":["integration tests","oneshot"],"slug":"35-checkpoint-5","ready":false,"label":"Week 5 · Day 7"}],"concepts":[{"name":"cargo","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"Cargo.toml","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"println!","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"let","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"mut","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"shadowing","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"integer types","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"functions","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"if","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"loops","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"ownership","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"move","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"String","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Clone","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Copy","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"drop","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"references","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&mut","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"borrow checker","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&str","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"slices","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"struct","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"impl","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"enum","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"match","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"Option","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"if let","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"mod","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"pub","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"use","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"lib.rs","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"crates","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"Vec","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"HashMap","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"entry API","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"Result","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"?","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"panic!","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"unwrap","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"error types","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"generics","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"traits","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"impl Trait","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"trait bounds","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"derive","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"lifetimes","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"'a","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"#[test]","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"assert_eq!","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"cargo test","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"closures","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"Fn","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"FnMut","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"FnOnce","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"Iterator","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"map","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"filter","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"collect","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"fold","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"serde","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"serde_json","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"Serialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"Deserialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"csv","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"streaming","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"BufReader","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"error reports","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"rayon","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"par_iter","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"threads","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"Send","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"Sync","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"async","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"await","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"tokio","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"spawn","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"join!","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"reqwest","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"timeouts","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"buffer_unordered","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"sqlx","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"PgPool","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"query_as!","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"transactions","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"dotenvy","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"tracing","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"exit codes","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"Process facade","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdin","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdout","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stderr","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"axum","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Router","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Path","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Query","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Json","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"validator","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"422","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"State","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"AppState","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"IntoResponse","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"AppError","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"status codes","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"tower-http","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"middleware","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"graceful shutdown","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false}]}</script>
+<script src="../assets/site.js?v=d6f8148d61" defer></script>
+</body>
+</html>

@@ -29,5 +29,5 @@ export const filePathOf = b => {
 
 export const blockKey = b => createHash('sha256').update(JSON.stringify({
   code: b.code, file: filePathOf(b), crate: b.crate || 'hello', deps: b.deps || [], files: b.files || {},
-  broken: !!b.broken, expect: b.expect || null, run: b.run || null,
+  broken: !!b.broken, expect: b.expect || null, run: b.run || null, test: b.test || null,
 })).digest('hex').slice(0, 16);
