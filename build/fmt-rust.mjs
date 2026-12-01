@@ -26,9 +26,22 @@ for (const name of readdirSync(DIR).filter(f => f.endsWith('.mjs')).sort()) {
     if (fmt.status !== 0) { problems.push(`${name}: rustfmt failed:\n${fmt.stderr}`); continue; }
     const out = fmt.stdout.replace(/\n$/, '');
     if (out === b.code.replace(/\n$/, '')) continue;
-    if (!src.includes(b.code)) { problems.push(`${name}: a block's code is not written verbatim in the file; format it by hand:\n${b.code.slice(0, 120)}…`); continue; }
-    src = src.split(b.code).join(out);
-    changed++;
+    if (!src.includes(b.code) && src.includes(out)) continue;   // the same code in another block, already formatted
+    if (src.includes(b.code)) {
+      src = src.split(b.code).join(out);
+      changed++;
+      continue;
+    }
+    // The block is built from shared constants (String.raw`…${NAME}…`): put the placeholders back and try again.
+    const consts = [...src.matchAll(/const (\w+) = String\.raw`([\s\S]*?)`;/g)].map(m => [m[1], m[2]]);
+    const template = text => consts.reduce((t, [n, v]) => (v.length > 20 ? t.split(v).join(`\${${n}}`) : t), text);
+    const before = template(b.code), after = template(out);
+    if (before !== b.code && src.includes(before)) {
+      src = src.split(before).join(after);
+      changed++;
+      continue;
+    }
+    problems.push(`${name}: a block's code is not written verbatim in the file; format it by hand:\n${b.code.slice(0, 120)}…`);
   }
   writeFileSync(file, src);
 }

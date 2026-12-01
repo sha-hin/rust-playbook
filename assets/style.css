@@ -335,3 +335,4 @@ details.solution[open]>summary{margin-bottom:8px}
 .task{background:var(--ticket);border-color:var(--ticket-line);border-left-color:var(--ticket-fg)}
 .task .inc-head{color:var(--ticket-fg)} .task .inc-dot{background:var(--ticket-fg)}
 .lead p{max-width:68ch}
+.output.input pre{border-left-color:var(--acc)}

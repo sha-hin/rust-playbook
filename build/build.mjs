@@ -187,8 +187,9 @@ function resultHtml(b) {
   const run = b.run === true ? {} : b.run;
   const cmd = ['$ cargo run', ...(run.args?.length ? ['--', ...run.args.map(a => /\s/.test(a) ? `"${a}"` : a)] : []), ...(run.stdin !== undefined && run.showStdin ? [`< ${run.showStdin}`] : [])].join(' ');
   const text = [r.stdout, r.stderr].filter(Boolean).join('\n').replace(/^\n+/, '');
+  const input = run.showStdin && run.stdin !== undefined ? outputBox(run.showStdin, esc(run.stdin), 'input') : '';
   const exit = r.exit ? `\n<span class="exit">exit code ${r.exit}</span>` : '';
-  return warnings + outputBox(cmd, codeHtml(text, 'rustc') + exit, r.exit ? 'failed' : '');
+  return warnings + input + outputBox(cmd, codeHtml(text, 'rustc') + exit, r.exit ? 'failed' : '');
 }
 const outputBox = (label, html, kind) => `<div class="output${kind ? ` ${kind}` : ''}"><span>${esc(label)}</span><pre><code>${html}</code></pre></div>`;
 

@@ -66,7 +66,7 @@ export const LESSONS = [
 ];
 
 // Published lessons. Everything else shows as "Soon" on the overview.
-const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]);
+const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]);
 for (const l of LESSONS) l.ready = READY.has(l.n);
 
 export const weekOf = lesson => WEEKS.find(w => w.n === lesson.week);

@@ -12,15 +12,22 @@
 //   code, path ('src/main.rs' by default), broken + expect, run: true | { args, stdin, files, exit },
 //   test: true | { args, exit } (runs cargo test and records its report),
 //   crate (package name, 'hello' by default), deps (lines for [dependencies]), files (other source
-//   files of the same project: { 'src/parse.rs': '...' }), fragment (not compiled: a piece of a file).
+//   files of the same project: { 'src/parse.rs': '...' }), fragment (not compiled: a piece of a file),
+//   db (SQL run against the local Postgres before the block is built and run, to reset its tables),
+//   run.env (environment variables for the run; null removes one).
+// PHP blocks marked `lint: true` are checked with php -l (they are never run: no Laravel here).
+//
+// Week 4 and 5 programs also need:
+//   - Postgres at $CHECK_DATABASE_URL (default postgres://postgres@127.0.0.1:5432/nordic);
+//   - the fixture API (build/fixtures/api.mjs), which this script starts on 127.0.0.1:8000 by itself.
 
 import { readdirSync, writeFileSync, readFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { rustBlocks, blockKey, filePathOf } from './blocks.mjs';
+import { rustBlocks, blockKey, filePathOf, codeBlocks } from './blocks.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'content', 'generated', 'outputs.json');
@@ -30,6 +37,15 @@ const TARGET = join(WORK, 'target');                       // one shared target 
 mkdirSync(WORK, { recursive: true });
 
 const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
+const DATABASE_URL = process.env.CHECK_DATABASE_URL || 'postgres://postgres@127.0.0.1:5432/nordic';
+
+// The stand-in Laravel API, for programs that make HTTP calls. Stopped when this script ends.
+const api = fork(join(ROOT, 'build', 'fixtures', 'api.mjs'), [], { stdio: 'ignore' });
+await new Promise((resolve, reject) => { api.once('message', resolve); api.once('exit', code => reject(new Error(`fixture API exited (${code}): is port 8000 free?`))); });
+process.on('exit', () => api.kill());
+
+// Resets the block's tables. Postgres must be running; say so plainly if it is not.
+const resetDb = sql => spawnSync('psql', [DATABASE_URL, '-q', '-v', 'ON_ERROR_STOP=1'], { input: sql, encoding: 'utf8', env: { ...process.env, PGOPTIONS: '--client-min-messages=warning' } });
 const results = {};
 let checked = 0, reused = 0;
 const failures = [];
@@ -39,12 +55,15 @@ const files = ['00-setup.mjs', ...readdirSync(join(ROOT, 'content', 'lessons')).
 
 // The environment a reader has: no RUST_BACKTRACE or RUST_LOG left over from this machine.
 const { RUST_BACKTRACE, RUST_LIB_BACKTRACE, RUST_LOG, ...env } = process.env;
-const cargo = (args, cwd, input) => spawnSync('cargo', args, {
-  cwd, input, encoding: 'utf8', env: { ...env, CARGO_TARGET_DIR: TARGET, CARGO_TERM_COLOR: 'never' },
-});
+const cargo = (args, cwd, input, extra = {}) => {
+  const vars = { ...env, DATABASE_URL, CARGO_TARGET_DIR: TARGET, CARGO_TERM_COLOR: 'never' };
+  for (const [k, v] of Object.entries(extra)) { if (v === null) delete vars[k]; else vars[k] = v; }
+  return spawnSync('cargo', args, { cwd, input, encoding: 'utf8', env: vars, timeout: 600_000 });
+};
 
 // cargo's own progress lines are noise in a lesson; the diagnostics and the final verdict stay.
-const clean = text => text.split('\n')
+// Colour codes (tracing writes them even into a pipe) are removed: the page shows the text.
+const clean = text => text.replace(/\x1b\[[0-9;]*m/g, '').split('\n')
   .filter(l => !/^\s*(Compiling|Finished|Running|Blocking|Updating|Downloading|Downloaded|Locking|Adding|Checking)\b/.test(l))
   .join('\n').replace(/\s+$/, '');
 
@@ -64,6 +83,10 @@ for (const file of files) {
     for (const [p, src] of Object.entries(sources)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), src.replace(/\n?$/, '\n')); }
     if (!sources['src/main.rs'] && !sources['src/lib.rs']) writeFileSync(join(dir, 'src', 'lib.rs'), '');
 
+    if (b.db) {
+      const reset = resetDb(b.db);
+      if (reset.status !== 0) { failures.push(`${where}: cannot reset the database at ${DATABASE_URL} (is Postgres running?):\n${reset.stderr}`); continue; }
+    }
     const build = cargo(['build', '--quiet'], dir);
     checked++;
     const stderr = clean(build.stderr);
@@ -92,11 +115,12 @@ for (const file of files) {
     if (b.run) {
       const run = b.run === true ? {} : b.run;
       for (const [p, content] of Object.entries(run.files || {})) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), content); }
-      const exec = cargo(['run', '--quiet', '--', ...(run.args || [])], dir, run.stdin);
+      const exec = cargo(['run', '--quiet', '--', ...(run.args || [])], dir, run.stdin, run.env || {});
       const exit = exec.status;
       if ((run.exit ?? 0) !== exit) { failures.push(`${where}: exited with ${exit}, expected ${run.exit ?? 0}:\n${exec.stdout}${exec.stderr}`); continue; }
       result.stdout = exec.stdout.replace(/\s+$/, '');
-      const err = clean(exec.stderr);
+      let err = clean(exec.stderr);
+      if (stderr && err.startsWith(stderr)) err = err.slice(stderr.length).replace(/^\s+/, ''); // cargo run repeats the build warnings
       if (err) result.stderr = err;
       result.exit = exit;
     }
@@ -112,6 +136,18 @@ for (const file of files) {
   }
 }
 
+// PHP that calls the Rust tools: syntax-checked, never executed (there is no Laravel app here).
+for (const file of files) {
+  const lesson = (await import(pathToFileURL(join(ROOT, 'content', 'lessons', file)).href)).default;
+  for (const b of codeBlocks(lesson)) {
+    if (b.lang !== 'php' || !b.lint) continue;
+    const path = join(WORK, 'lint.php');
+    writeFileSync(path, b.code);
+    const lint = spawnSync('php', ['-l', path], { encoding: 'utf8' });
+    if (lint.status !== 0) failures.push(`${file}: ${b.path}: php -l failed:\n${lint.stdout}${lint.stderr}`);
+  }
+}
+
 if (failures.length) {
   console.error(`\n${failures.length} problem${failures.length > 1 ? 's' : ''}:\n\n${failures.join('\n\n')}`);
   process.exit(1);
@@ -119,3 +155,4 @@ if (failures.length) {
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify(results, null, 2) + '\n');
 console.log(`Rust blocks: ${checked} compiled, ${reused} unchanged. Results in content/generated/outputs.json.`);
+process.exit(0);

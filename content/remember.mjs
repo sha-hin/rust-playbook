@@ -23,4 +23,11 @@ export default {
   19: ['Change `iter()` to `par_iter()` for CPU-bound work on many items; measure with `--release` before keeping it.', 'Never share mutable state across threads: `map` and let rayon `collect`, `sum` or `reduce`.'],
   20: ['Stream in batches: read a batch, process it in parallel, write it in order, and never forget the last partial batch.', 'Rust is worth it for the heavy loop; keep the queue, retries and database work in Laravel.'],
   21: ['The bugs that compile are the ones tests must cover: early returns, partial batches, optional fields.'],
+  22: ['Async is for waiting, rayon is for computing; a future does nothing until it is awaited.', '`join!` for a few futures, `JoinSet` or a stream for many; never block the thread inside async code.'],
+  23: ['One `Client` with a timeout, reused; check the status before decoding the body.', 'Retry only timeouts, connection failures, 429 and 5xx, with backoff; limit concurrency with `buffer_unordered`.'],
+  24: ['Bind every value with `$1`, never format it into SQL; nullable columns are `Option` fields.', 'Writes that belong together go in one transaction: dropping it without `commit()` rolls it back.'],
+  25: ['Read and check all config once at startup; fail before touching anything.', 'Logs go to stderr without colour codes when another program reads them; stdout carries only the result.'],
+  26: ['The protocol: job on stdin, one JSON result on stdout, logs on stderr, exit code 0 done · 1 retry · 2 bad job · 3 partly done.', 'One PHP class owns the protocol and maps every exit code to exactly one decision.'],
+  27: ['Load a batch in a few queries, wait for many calls at once, save in one transaction.', 'Tell “try again later” apart from “never possible”, and let Laravel own the retries.'],
+  28: ['A transaction, a status check and a clean stdout are decisions; Rust only enforces the ones you made.'],
 };
