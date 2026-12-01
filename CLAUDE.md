@@ -1,0 +1,39 @@
+# CLAUDE.md: writing Rust Playbook lessons
+
+## The course
+- Follows the 5-week plan in `content/course.mjs`: Days 1–5 teach, Day 6 builds the week's tool, Day 7 is
+  the checkpoint. Do not add, drop or reorder days or topics without asking the author first.
+- The reader is a PHP / Laravel developer who has never written Rust. Goal: read and write Rust, build
+  tools, and connect Rust to Laravel. It is a side skill, not a career switch: no `unsafe`, no macros by
+  hand, no advanced lifetimes.
+- Time budget: 2–3 hours a day including the Book chapter and Rustlings. A lesson page reads in 10–25 min.
+
+## One small concept at a time
+- Each numbered section teaches one idea. Never introduce two new ideas in the same example. If an example
+  needs something not taught yet, either teach it first in its own section or pick another example.
+- A Week's lessons only use what that Week and earlier ones taught. A later topic may be named in one
+  sentence ("Week 2 covers this") and used in its simplest form only when unavoidable.
+- Direct explanation, then a small complete program, then what it printed. No quiz-style back-and-forth.
+- Every lesson has "Coming from PHP": the same idea in PHP, and the honest difference.
+
+## Code
+- Every Rust block is a complete program (or `fragment: true` when it is a piece of a file, and then it
+  must be marked as a part in its path, e.g. `(part of main)`).
+- Production quality even when small: types explicit where they help, no `unwrap()` outside a lesson that
+  explains why, no `.clone()` without a reason in the text, no silent failures, errors on stderr with
+  non-zero exit codes in tools.
+- The site's code is exactly `cargo fmt` output (run `node build/fmt-rust.mjs`) and clippy-clean. A block
+  may knowingly trigger clippy only with `clippy: true`, and the lesson then shows and explains it.
+- `broken: true` + `expect: 'E0382'` for code the compiler rejects. The error shown is cargo's real output;
+  never write compiler output by hand. Program output comes from `run`, also recorded, never typed.
+- Prefer errors with one clear message. If an example's error drags in pages of std internals, change the
+  example.
+- `allowWarnings: true` only when the warning is the point of the section, and the text explains it.
+- Build-day tools are followed across lessons with `crate: '<name>'`; a file shown again is shown whole
+  with its changes marked automatically.
+
+## Examples and tone
+- Examples come from a Laravel developer's world: logs, bookings, queues, survey rows, HTTP calls.
+- A build day opens with a realistic request from a teammate (`task`), with a believable need.
+- Short sentences, plain words, no filler, no motivational wrap-ups. Facts about tools (versions, crate
+  APIs, Rustlings exercise names) are checked against the real thing before they are written.

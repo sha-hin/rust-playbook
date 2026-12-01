@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Borrowing and slices: Rust for PHP developers, week 1 day 4 | Rust Playbook</title>
+<meta name="description" content="Day 4 of Rust for PHP developers: references and borrowing, &amp;mut, the rule of many readers or one writer, why dangling references cannot happen, and &amp;str string slices, with real compiler errors.">
+<link rel="canonical" href="https://sha-hin.github.io/rust-playbook/04-borrowing/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Mohamed Shahin">
+<meta name="theme-color" content="#f1f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1218" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Rust Playbook">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Borrowing and slices: Rust for PHP developers, week 1 day 4 | Rust Playbook">
+<meta property="og:description" content="Day 4 of Rust for PHP developers: references and borrowing, &amp;mut, the rule of many readers or one writer, why dangling references cannot happen, and &amp;str string slices, with real compiler errors.">
+<meta property="og:url" content="https://sha-hin.github.io/rust-playbook/04-borrowing/">
+<meta property="og:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rust Playbook: Rust for Laravel developers in 5 weeks">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Borrowing and slices: Rust for PHP developers, week 1 day 4 | Rust Playbook">
+<meta name="twitter:description" content="Day 4 of Rust for PHP developers: references and borrowing, &amp;mut, the rule of many readers or one writer, why dangling references cannot happen, and &amp;str string slices, with real compiler errors.">
+<meta name="twitter:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg?v=e2c88b3775" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=57b3d38052">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="37b7903a-c779-475f-b20f-18fe98cd4d70" data-domains="sha-hin.github.io"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 1, Day 4: Borrowing and slices","description":"Day 4 of Rust for PHP developers: references and borrowing, &mut, the rule of many readers or one writer, why dangling references cannot happen, and &str string slices, with real compiler errors.","url":"https://sha-hin.github.io/rust-playbook/04-borrowing/","mainEntityOfPage":"https://sha-hin.github.io/rust-playbook/04-borrowing/","image":"https://sha-hin.github.io/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"isPartOf":{"@id":"https://sha-hin.github.io/rust-playbook/#website"},"about":["references","&mut","borrow checker","&str","slices","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.github.io/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 1, Day 4: Borrowing and slices","item":"https://sha-hin.github.io/rust-playbook/04-borrowing/"}]}]}</script>
+</head>
+<body data-page="04-borrowing" data-prefix="../">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#8a94a3"/></marker>
+<marker id="arx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#d1453b"/></marker>
+</defs></svg>
+<div class="wrap">
+<div class="topbar">
+<a class="brand" href="../">Rust Playbook</a>
+<div class="tools">
+<button type="button" class="searchbtn" aria-label="Search lessons and concepts (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><span class="keys" aria-hidden="true"><kbd class="k-mod">Ctrl</kbd><kbd>K</kbd></span></button>
+<button type="button" class="iconbtn theme-toggle" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</div>
+<main>
+<article class="chapter"><header class="chead">
+<p class="crumbs"><a href="../">Course</a> › Week 1 · Basics and ownership › Day 4 · lesson 4 of 35 · 15 min reading + 60–90 min practice</p>
+<h1>Borrowing and slices</h1>
+<p class="subtitle">Lend a value without giving it away: many readers or one writer, never both, and &amp;str slices.</p>
+<p class="tags"><span class="ptag">references</span><span class="ptag">&amp;mut</span><span class="ptag">borrow checker</span><span class="ptag">&amp;str</span><span class="ptag">slices</span></p>
+</header>
+<details class="toc scene-toc"><summary>On this page</summary><ol><li><a href="#1-lends-a-value">1. &amp; lends a value</a></li><li><a href="#2-a-plain-reference-is-read-only">2. A plain reference is read-only</a></li><li><a href="#3-mut-lends-it-for-changing">3. &amp;mut lends it for changing</a></li><li><a href="#4-the-rule-many-readers-or-one-writer">4. The rule: many readers, or one writer</a></li><li><a href="#5-a-reference-can-never-outlive-its-value">5. A reference can never outlive its value</a></li><li><a href="#6-str-a-view-into-text">6. &amp;str: a view into text</a></li><li><a href="#7-slices-of-arrays">7. Slices of arrays</a></li><li><a href="#php">Coming from PHP</a></li><li><a href="#practice">Practice</a></li><li><a href="#remember">Remember</a></li></ol></details>
+<section class="lead"><p>Yesterday, every function call took ownership of the String you passed. Today you lend it instead. A <b>reference</b> lets a function use a value while the caller keeps owning it. Making a reference is called <b>borrowing</b>.</p><p>There are only two kinds of reference, and one rule about mixing them. Learn the rule today and most of the “fighting the borrow checker” stories you have heard will make sense.</p></section>
+<section id="1-lends-a-value"><h2>1. &amp; lends a value</h2><div class="blocks"><div class="block"><p><code>&amp;guest</code> makes a reference to <code>guest</code>. The parameter type <code>&amp;String</code> says “I borrow a String, I do not own it”. When the function ends, nothing is freed, because it never owned anything.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">welcome</span>(name: &amp;<span class="t">String</span>) {
+    <span class="f">println!</span>(<span class="s">&quot;Welcome, {name}!&quot;</span>);
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> guest = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Omar&quot;</span>);
+
+    <span class="f">welcome</span>(&amp;guest);
+    <span class="f">welcome</span>(&amp;guest);
+    <span class="f">println!</span>(<span class="s">&quot;Checked in: {guest}&quot;</span>);
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>Welcome, Omar!
+Welcome, Omar!
+Checked in: Omar</code></pre></div><p>This is the fix you would ship for yesterday’s exercise. In section 6 it gets one small improvement.</p></div></div></section>
+<section id="2-a-plain-reference-is-read-only"><h2>2. A plain reference is read-only</h2><div class="blocks"><div class="block"><p>Like variables, references are immutable by default. A function that borrows with <code>&amp;</code> cannot change the value:</p><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">fn</span> <span class="f">add_title</span>(name: &amp;<span class="t">String</span>) {
+    name.<span class="f">insert_str</span>(<span class="n">0</span>, <span class="s">&quot;Mr &quot;</span>);
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> guest = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Omar&quot;</span>);
+    <span class="f">add_title</span>(&amp;guest);
+    <span class="f">println!</span>(<span class="s">&quot;{guest}&quot;</span>);
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="e">error[E0596]: cannot borrow `*name` as mutable, as it is behind a `&amp;` reference</span>
+<span class="c"> --&gt; src/main.rs:2:5</span>
+<span class="c">  |</span>
+<span class="c">2 |</span>     name.insert_str(0, &quot;Mr &quot;);
+<span class="c">  |</span>     <span class="e">^^^^ `name` is a `&amp;` reference, so it cannot be borrowed as mutable</span>
+<span class="c">  |</span>
+<span class="t">help</span>: consider changing this to be a mutable reference
+<span class="c">  |</span>
+<span class="c">1 |</span> fn add_title(name: &amp;mut String) {
+<span class="c">  |</span>                     +++
+
+For more information about this error, try `rustc --explain E0596`.
+<span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 1 previous error</span></code></pre></div></div></div></section>
+<section id="3-mut-lends-it-for-changing"><h2>3. &amp;mut lends it for changing</h2><div class="blocks"><div class="block"><p>To let a function change a borrowed value, three things must say so: the variable is <code>mut</code>, the call passes <code>&amp;mut</code>, and the parameter type is <code>&amp;mut String</code>. Mutation is never hidden.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">add_title</span>(name: &amp;<span class="k">mut</span> <span class="t">String</span>) {
+    name.<span class="f">insert_str</span>(<span class="n">0</span>, <span class="s">&quot;Mr &quot;</span>);
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> <span class="k">mut</span> guest = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Omar&quot;</span>);
+    <span class="f">add_title</span>(&amp;<span class="k">mut</span> guest);
+    <span class="f">println!</span>(<span class="s">&quot;{guest}&quot;</span>);
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>Mr Omar</code></pre></div></div></div></section>
+<section id="4-the-rule-many-readers-or-one-writer"><h2>4. The rule: many readers, or one writer</h2><div class="blocks"><div class="block"><p class="rule"><span>Rule</span>At any moment, a value can have either any number of &amp; references, or exactly one &amp;mut reference. Never both.</p><p>Why: if one part of the code could change a value while another part is reading it, the reader could see half a change, or point at memory that the change just moved. The rule makes that impossible to write.</p></div><div class="block"><h3>Two writers at once</h3><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> <span class="k">mut</span> note = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Late check-in&quot;</span>);
+
+    <span class="k">let</span> first = &amp;<span class="k">mut</span> note;
+    <span class="k">let</span> second = &amp;<span class="k">mut</span> note;
+
+    first.<span class="f">push_str</span>(<span class="s">&quot; after 22:00&quot;</span>);
+    second.<span class="f">push_str</span>(<span class="s">&quot;, key in the lockbox&quot;</span>);
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="e">error[E0499]: cannot borrow `note` as mutable more than once at a time</span>
+<span class="c"> --&gt; src/main.rs:5:18</span>
+<span class="c">  |</span>
+<span class="c">4 |</span>     let first = &amp;mut note;
+<span class="c">  |</span>                 <span class="e">--------- first mutable borrow occurs here</span>
+<span class="c">5 |</span>     let second = &amp;mut note;
+<span class="c">  |</span>                  <span class="e">^^^^^^^^^ second mutable borrow occurs here</span>
+<span class="c">6 |</span>
+<span class="c">7 |</span>     first.push_str(&quot; after 22:00&quot;);
+<span class="c">  |</span>     <span class="e">----- first borrow later used here</span>
+
+For more information about this error, try `rustc --explain E0499`.
+<span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 1 previous error</span></code></pre></div></div><div class="block"><h3>A writer while someone is reading</h3><p><code>summary</code> reads <code>note</code>, and is still used on the last line. In between, the code tries to change <code>note</code>:</p><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> <span class="k">mut</span> note = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Late check-in&quot;</span>);
+
+    <span class="k">let</span> summary = &amp;note;
+    note.<span class="f">push_str</span>(<span class="s">&quot; after 22:00&quot;</span>);
+
+    <span class="f">println!</span>(<span class="s">&quot;{summary}&quot;</span>);
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="e">error[E0502]: cannot borrow `note` as mutable because it is also borrowed as immutable</span>
+<span class="c"> --&gt; src/main.rs:5:5</span>
+<span class="c">  |</span>
+<span class="c">4 |</span>     let summary = &amp;note;
+<span class="c">  |</span>                   <span class="e">----- immutable borrow occurs here</span>
+<span class="c">5 |</span>     note.push_str(&quot; after 22:00&quot;);
+<span class="c">  |</span>     <span class="e">^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here</span>
+<span class="c">6 |</span>
+<span class="c">7 |</span>     println!(&quot;{summary}&quot;);
+<span class="c">  |</span>                <span class="e">------- immutable borrow later used here</span>
+
+For more information about this error, try `rustc --explain E0502`.
+<span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 1 previous error</span></code></pre></div></div><div class="block"><h3>A borrow ends at its last use</h3><p>Move the <code>println!</code> up, and it compiles. A reference only counts as alive until the last line that uses it, not until the end of the braces:</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> <span class="k">mut</span> note = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Late check-in&quot;</span>);
+
+    <span class="k">let</span> summary = &amp;note;
+    <span class="f">println!</span>(<span class="s">&quot;{summary}&quot;</span>); <span class="c">// last use of summary: the borrow ends here</span>
+
+    note.<span class="f">push_str</span>(<span class="s">&quot; after 22:00&quot;</span>); <span class="c">// so changing note is fine now</span>
+    <span class="f">println!</span>(<span class="s">&quot;{note}&quot;</span>);
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>Late check-in
+Late check-in after 22:00</code></pre></div><p>When you get E0499 or E0502, the fix is usually to reorder: finish reading before you start writing.</p></div></div></section>
+<section id="5-a-reference-can-never-outlive-its-value"><h2>5. A reference can never outlive its value</h2><div class="blocks"><div class="block"><p>A function cannot return a reference to something it created, because that something is freed when the function ends. In C this compiles and crashes later. Rust refuses:</p><div class="codebox broken">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
+<pre class="code rejected"><code><span class="k">fn</span> <span class="f">default_note</span>() -&gt; &amp;<span class="t">String</span> {
+    <span class="k">let</span> note = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;No special requests&quot;</span>);
+    &amp;note
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">&quot;{}&quot;</span>, <span class="f">default_note</span>());
+}</code></pre>
+</div><div class="output compiler"><span>cargo build</span><pre><code><span class="e">error[E0106]: missing lifetime specifier</span>
+<span class="c"> --&gt; src/main.rs:1:22</span>
+<span class="c">  |</span>
+<span class="c">1 |</span> fn default_note() -&gt; &amp;String {
+<span class="c">  |</span>                      <span class="e">^ expected named lifetime parameter</span>
+<span class="c">  |</span>
+<span class="t">  = help</span>: this function's return type contains a borrowed value, but there is no value for it to be borrowed from
+<span class="t">help</span>: consider using the `'static` lifetime, but this is uncommon unless you're returning a borrowed value from a `const` or a `static`
+<span class="c">  |</span>
+<span class="c">1 |</span> fn default_note() -&gt; &amp;'static String {
+<span class="c">  |</span>                       +++++++
+<span class="t">help</span>: instead, you are more likely to want to return an owned value
+<span class="c">  |</span>
+1 - fn default_note() -&gt; &amp;String {
+1 + fn default_note() -&gt; String {
+<span class="c">  |</span>
+
+For more information about this error, try `rustc --explain E0106`.
+<span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 1 previous error</span></code></pre></div><p>The message talks about “lifetimes”, which you will learn to read in Week 2. The fix needs none of that: return the <code>String</code> itself and move ownership to the caller, as yesterday.</p></div><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">default_note</span>() -&gt; <span class="t">String</span> {
+    <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;No special requests&quot;</span>)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(<span class="s">&quot;{}&quot;</span>, <span class="f">default_note</span>());
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>No special requests</code></pre></div></div></div></section>
+<section id="6-str-a-view-into-text"><h2>6. &amp;str: a view into text</h2><div class="blocks"><div class="block"><h3>A slice is a reference to part of a value</h3><p><code>&amp;line[1..20]</code> borrows bytes 1 to 19 of the String, without copying them. Its type is <code>&amp;str</code>, a <b>string slice</b>: a pointer and a length.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> line = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;[2026-11-30 14:02:11] production.ERROR: Payment failed&quot;</span>);
+
+    <span class="k">let</span> timestamp: &amp;<span class="k">str</span> = &amp;line[<span class="n">1</span>..<span class="n">20</span>];
+    <span class="f">println!</span>(<span class="s">&quot;{timestamp}&quot;</span>);
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>2026-11-30 14:02:11</code></pre></div></div><div class="block"><h3>Text in quotes is already a &amp;str</h3><p>A string literal like <code>&quot;Payment failed&quot;</code> is a <code>&amp;str</code> that points into the program itself. That is why functions that only <b>read</b> text should take <code>&amp;str</code>, not <code>&amp;String</code>: they then accept both a literal and a borrowed String.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">is_error</span>(line: &amp;<span class="k">str</span>) -&gt; <span class="k">bool</span> {
+    line.<span class="f">contains</span>(<span class="s">&quot;.ERROR:&quot;</span>)
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> from_file = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;[2026-11-30 14:02:11] production.ERROR: Payment failed&quot;</span>);
+
+    <span class="f">println!</span>(<span class="s">&quot;{}&quot;</span>, <span class="f">is_error</span>(&amp;from_file)); <span class="c">// a borrowed String</span>
+    <span class="f">println!</span>(<span class="s">&quot;{}&quot;</span>, <span class="f">is_error</span>(<span class="s">&quot;[2026-11-30 14:05:40] production.INFO: Ok&quot;</span>)); <span class="c">// a literal</span>
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>true
+false</code></pre></div><p><code>&amp;from_file</code> is a <code>&amp;String</code>, and Rust turns it into a <code>&amp;str</code> automatically when the parameter asks for one. So the rule for this course: <b>parameters that read text are <code>&amp;str</code></b>. Section 1’s <code>welcome</code> should take <code>name: &amp;str</code>.</p></div><div class="block"><h3>Slices count bytes, not letters</h3><p>The numbers in <code>[1..20]</code> are <b>byte</b> positions. Text is stored as UTF-8, where <code>é</code>, <code>ø</code> or any Arabic letter takes two or more bytes. Cut in the middle of one and the program stops:</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> city = <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;Ærøskøbing&quot;</span>);
+
+    <span class="k">let</span> first_letter = &amp;city[<span class="n">0</span>..<span class="n">1</span>];
+    <span class="f">println!</span>(<span class="s">&quot;{first_letter}&quot;</span>);
+}</code></pre>
+</div><div class="output failed"><span>$ cargo run</span><pre><code>thread 'main' (12408) panicked at src/main.rs:4:29:
+end byte index 1 is not a char boundary; it is inside 'Æ' (bytes 0..2 of string)
+<span class="t">note</span>: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+<span class="exit">exit code 101</span></code></pre></div><p>This compiles, then <b>panics</b>: the program stops with a message and exit code 101. <code>Æ</code> takes two bytes, so <code>0..1</code> cuts it in half. Slicing by fixed positions is fine for known ASCII formats like the log timestamp above; for human text, use methods that work in characters, like <code>.chars()</code>, which you will meet with iterators in Week 3.</p></div></div></section>
+<section id="7-slices-of-arrays"><h2>7. Slices of arrays</h2><div class="blocks"><div class="block"><p>The same idea works for arrays: <code>&amp;[u64]</code> is a view of some <code>u64</code>s, of any length. A function that takes <code>&amp;[u64]</code> accepts a whole array or any part of one.</p><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">total</span>(prices: &amp;[<span class="k">u64</span>]) -&gt; <span class="k">u64</span> {
+    <span class="k">let</span> <span class="k">mut</span> sum = <span class="n">0</span>;
+    <span class="k">for</span> price <span class="k">in</span> prices {
+        sum += price;
+    }
+    sum
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="k">let</span> week: [<span class="k">u64</span>; <span class="n">7</span>] = [<span class="n">15_010</span>, <span class="n">15_010</span>, <span class="n">15_010</span>, <span class="n">15_010</span>, <span class="n">18_000</span>, <span class="n">18_000</span>, <span class="n">15_010</span>];
+
+    <span class="f">println!</span>(<span class="s">&quot;whole week: {}&quot;</span>, <span class="f">total</span>(&amp;week));
+    <span class="f">println!</span>(<span class="s">&quot;weekend:    {}&quot;</span>, <span class="f">total</span>(&amp;week[<span class="n">4</span>..<span class="n">6</span>]));
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>whole week: 111050
+weekend:    36000</code></pre></div></div></div></section>
+<section id="php" class="laravel"><h2>Coming from PHP</h2><p>PHP has references too, with <code>&amp;</code>. They look alike and are very different:</p><div class="blocks"><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">references.php</span></div>
+<pre class="code"><code>&lt;?php
+
+<span class="k">function</span> <span class="f">addTitle</span>(<span class="k">string</span> &amp;<span class="v">$name</span>): <span class="k">void</span>
+{
+    <span class="v">$name</span> = <span class="s">'Mr '</span> . <span class="v">$name</span>;
+}
+
+<span class="v">$guest</span> = <span class="s">'Omar'</span>;
+<span class="v">$alias</span> = &amp;<span class="v">$guest</span>;     <span class="c">// a second name for the same variable</span>
+<span class="f">addTitle</span>(<span class="v">$guest</span>);     <span class="c">// changes it through the reference</span>
+<span class="v">$alias</span> .= <span class="s">'!'</span>;        <span class="c">// and so can $alias, at the same time</span>
+
+<span class="k">echo</span> <span class="v">$guest</span>;          <span class="c">// Mr Omar!</span></code></pre>
+</div><p>In PHP, any number of references can change the same variable at once. Rust allows one <code>&amp;mut</code> at a time, and no readers while it exists. And in PHP, passing a plain object to a function always lets the function change it; in Rust, the signature tells you: <code>&amp;</code> reads, <code>&amp;mut</code> changes, a plain type takes ownership.</p></div></div></section>
+<section class="tests" id="practice"><details><summary><span>Practice</span><small>The Book ch. 4.2–4.3, Rustlings move_semantics 4–5 and vecs</small></summary>
+<div class="testbody"><p>Read <a href="https://rust-book.cs.brown.edu/ch04-02-references-and-borrowing.html">chapter 4.2</a> and <a href="https://rust-book.cs.brown.edu/ch04-04-slices.html">4.3</a> in the Brown edition.</p><p>In Rustlings: <code>06_move_semantics</code> 4 and 5, then <code>05_vecs</code> 1 and 2.</p><div class="blocks"><div class="block"><h3>Exercise: the log level</h3><p>A Laravel log line looks like <code>[2026-11-30 14:02:11] production.ERROR: Payment failed</code>. Write <code>fn level_of(line: &amp;str) -&gt; &amp;str</code> that returns the part between the first <code>.</code> after the timestamp and the following <code>:</code>, here <code>&quot;ERROR&quot;</code>. Every line in this exercise is well formed; Day 5 handles bad ones.</p><p>Two methods help: <code>line.find(&quot;.&quot;)</code> gives <code>Some(position)</code> of the first match, and <code>.unwrap()</code> takes the number out (Day 5 explains <code>Some</code> and why <code>unwrap</code> is not for real code). Start from byte 22, right after the timestamp and its space.</p></div><div class="block"><details class="solution"><summary>Show the solution</summary><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span></div>
+<pre class="code"><code><span class="k">fn</span> <span class="f">level_of</span>(line: &amp;<span class="k">str</span>) -&gt; &amp;<span class="k">str</span> {
+    <span class="k">let</span> rest = &amp;line[<span class="n">22</span>..]; <span class="c">// after &quot;[2026-11-30 14:02:11] &quot;</span>
+    <span class="k">let</span> dot = rest.<span class="f">find</span>(<span class="s">'.'</span>).<span class="f">unwrap</span>(); <span class="c">// the dot after &quot;production&quot;</span>
+    <span class="k">let</span> colon = rest.<span class="f">find</span>(<span class="s">':'</span>).<span class="f">unwrap</span>(); <span class="c">// the colon after the level</span>
+    &amp;rest[dot + <span class="n">1</span>..colon]
+}
+
+<span class="k">fn</span> <span class="f">main</span>() {
+    <span class="f">println!</span>(
+        <span class="s">&quot;{}&quot;</span>,
+        <span class="f">level_of</span>(<span class="s">&quot;[2026-11-30 14:02:11] production.ERROR: Payment failed&quot;</span>)
+    );
+    <span class="f">println!</span>(
+        <span class="s">&quot;{}&quot;</span>,
+        <span class="f">level_of</span>(<span class="s">&quot;[2026-11-30 14:05:40] local.INFO: Queue started&quot;</span>)
+    );
+}</code></pre>
+</div><div class="output"><span>$ cargo run</span><pre><code>ERROR
+INFO</code></pre></div><p>The returned <code>&amp;str</code> borrows from <code>line</code>: no text was copied. Notice that the compiler did not ask you for anything special to return a slice of a parameter. Week 2 explains why.</p></details></div></div></div></details></section>
+<section class="remember" id="remember"><h2>Remember</h2><ul><li><code>&amp;</code> reads, <code>&amp;mut</code> changes, a plain type takes ownership: the signature tells you which.</li><li>Many readers or one writer, never both; a borrow ends at its last use, so reorder before anything else.</li><li>Parameters that read text are <code>&amp;str</code>.</li></ul>
+<button type="button" class="donebtn" data-scene="4" hidden>Mark this day as done</button></section>
+<section class="nextup"><p>Tomorrow: your own types. A struct for a log line, an enum for its level, and match.</p><nav class="pager" aria-label="Lessons">
+<a rel="prev" href="../03-ownership/"><small>← Week 1 · Day 3</small>Ownership: who owns a value</a>
+<a rel="next" href="../05-structs-enums/"><small>Week 1 · Day 5 →</small>Structs, enums and match</a>
+</nav></section></article>
+</main>
+<footer class="credit">By <a href="https://sha-hin.github.io" data-umami-event="Visit portfolio">Mohamed Shahin</a> · PHP / Laravel developer · <a href="https://github.com/sha-hin/rust-playbook" data-umami-event="View source">Source on GitHub</a></footer>
+</div>
+<script id="course-data" type="application/json">{"lessons":[{"n":0,"title":"Day 0: Set up Rust","tags":["rustup","cargo","rust-analyzer","Rustlings"],"slug":"00-setup","ready":true,"label":"Day 0"},{"n":1,"title":"Cargo and your first program","tags":["cargo","Cargo.toml","println!"],"slug":"01-cargo","ready":true,"label":"Week 1 · Day 1"},{"n":2,"title":"Variables, types and functions","tags":["let","mut","shadowing","integer types","functions","if","loops"],"slug":"02-basics","ready":true,"label":"Week 1 · Day 2"},{"n":3,"title":"Ownership: who owns a value","tags":["ownership","move","String","Clone","Copy","drop"],"slug":"03-ownership","ready":true,"label":"Week 1 · Day 3"},{"n":4,"title":"Borrowing and slices","tags":["references","&mut","borrow checker","&str","slices"],"slug":"04-borrowing","ready":true,"label":"Week 1 · Day 4"},{"n":5,"title":"Structs, enums and match","tags":["struct","impl","enum","match","Option","if let"],"slug":"05-structs-enums","ready":true,"label":"Week 1 · Day 5"},{"n":6,"title":"Build logstat v1","tags":["std::env::args","std::fs","BufRead","process exit codes"],"slug":"06-logstat-v1","ready":true,"label":"Week 1 · Day 6"},{"n":7,"title":"Week 1 checkpoint","tags":["ownership","borrowing","match"],"slug":"07-checkpoint-1","ready":true,"label":"Week 1 · Day 7"},{"n":8,"title":"Modules and project layout","tags":["mod","pub","use","lib.rs","crates"],"slug":"08-modules","ready":false,"label":"Week 2 · Day 1"},{"n":9,"title":"Vec, String and HashMap","tags":["Vec","String","&str","HashMap","entry API"],"slug":"09-collections","ready":false,"label":"Week 2 · Day 2"},{"n":10,"title":"Result and the ? operator","tags":["Result","?","panic!","unwrap","error types"],"slug":"10-errors","ready":false,"label":"Week 2 · Day 3"},{"n":11,"title":"Generics and traits","tags":["generics","traits","impl Trait","trait bounds","derive"],"slug":"11-traits","ready":false,"label":"Week 2 · Day 4"},{"n":12,"title":"Lifetimes and tests","tags":["lifetimes","'a","#[test]","assert_eq!","cargo test"],"slug":"12-lifetimes-tests","ready":false,"label":"Week 2 · Day 5"},{"n":13,"title":"Build logstat v2","tags":["clap","thiserror","error enum","unit tests"],"slug":"13-logstat-v2","ready":false,"label":"Week 2 · Day 6"},{"n":14,"title":"Week 2 checkpoint","tags":["clippy","Result","traits"],"slug":"14-checkpoint-2","ready":false,"label":"Week 2 · Day 7"},{"n":15,"title":"Closures","tags":["closures","Fn","FnMut","FnOnce","move"],"slug":"15-closures","ready":false,"label":"Week 3 · Day 1"},{"n":16,"title":"Iterators","tags":["Iterator","map","filter","collect","fold"],"slug":"16-iterators","ready":false,"label":"Week 3 · Day 2"},{"n":17,"title":"serde and JSON","tags":["serde","serde_json","Serialize","Deserialize"],"slug":"17-serde","ready":false,"label":"Week 3 · Day 3"},{"n":18,"title":"Streaming CSV","tags":["csv","streaming","BufReader","error reports"],"slug":"18-csv","ready":false,"label":"Week 3 · Day 4"},{"n":19,"title":"Parallelism with rayon","tags":["rayon","par_iter","threads","Send","Sync"],"slug":"19-rayon","ready":false,"label":"Week 3 · Day 5"},{"n":20,"title":"Build csv2json","tags":["csv","serde","rayon","benchmark"],"slug":"20-csv2json","ready":false,"label":"Week 3 · Day 6"},{"n":21,"title":"Week 3 checkpoint","tags":["iterators","streaming"],"slug":"21-checkpoint-3","ready":false,"label":"Week 3 · Day 7"},{"n":22,"title":"async, await and tokio","tags":["async","await","tokio","spawn","join!"],"slug":"22-async","ready":false,"label":"Week 4 · Day 1"},{"n":23,"title":"HTTP with reqwest","tags":["reqwest","timeouts","buffer_unordered"],"slug":"23-reqwest","ready":false,"label":"Week 4 · Day 2"},{"n":24,"title":"Databases with sqlx","tags":["sqlx","PgPool","query_as!","transactions"],"slug":"24-sqlx","ready":false,"label":"Week 4 · Day 3"},{"n":25,"title":"Config and logging","tags":["dotenvy","tracing","exit codes"],"slug":"25-config-logging","ready":false,"label":"Week 4 · Day 4"},{"n":26,"title":"Calling Rust from Laravel","tags":["Process facade","stdin","stdout","stderr"],"slug":"26-laravel-process","ready":false,"label":"Week 4 · Day 5"},{"n":27,"title":"Build the Laravel worker","tags":["tokio","sqlx","Process"],"slug":"27-worker","ready":false,"label":"Week 4 · Day 6"},{"n":28,"title":"Week 4 checkpoint","tags":["failure handling"],"slug":"28-checkpoint-4","ready":false,"label":"Week 4 · Day 7"},{"n":29,"title":"Routing and handlers","tags":["axum","Router","Path","Query"],"slug":"29-axum-routing","ready":false,"label":"Week 5 · Day 1"},{"n":30,"title":"JSON in and out, with validation","tags":["Json","validator","422"],"slug":"30-axum-json","ready":false,"label":"Week 5 · Day 2"},{"n":31,"title":"Shared state","tags":["State","AppState","PgPool"],"slug":"31-axum-state","ready":false,"label":"Week 5 · Day 3"},{"n":32,"title":"Errors as responses","tags":["IntoResponse","AppError","status codes"],"slug":"32-axum-errors","ready":false,"label":"Week 5 · Day 4"},{"n":33,"title":"Middleware","tags":["tower-http","middleware","graceful shutdown"],"slug":"33-axum-middleware","ready":false,"label":"Week 5 · Day 5"},{"n":34,"title":"Build the service","tags":["axum","tokio::spawn","Http facade"],"slug":"34-service","ready":false,"label":"Week 5 · Day 6"},{"n":35,"title":"Tests and final checkpoint","tags":["integration tests","oneshot"],"slug":"35-checkpoint-5","ready":false,"label":"Week 5 · Day 7"}],"concepts":[{"name":"cargo","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"Cargo.toml","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"println!","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"let","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"mut","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"shadowing","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"integer types","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"functions","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"if","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"loops","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"ownership","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"move","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"String","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Clone","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Copy","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"drop","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"references","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&mut","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"borrow checker","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&str","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"slices","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"struct","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"impl","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"enum","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"match","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"Option","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"if let","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"mod","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":false},{"name":"pub","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":false},{"name":"use","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":false},{"name":"lib.rs","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":false},{"name":"crates","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":false},{"name":"Vec","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":false},{"name":"HashMap","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":false},{"name":"entry API","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":false},{"name":"Result","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":false},{"name":"?","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":false},{"name":"panic!","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":false},{"name":"unwrap","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":false},{"name":"error types","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":false},{"name":"generics","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":false},{"name":"traits","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":false},{"name":"impl Trait","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":false},{"name":"trait bounds","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":false},{"name":"derive","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":false},{"name":"lifetimes","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":false},{"name":"'a","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":false},{"name":"#[test]","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":false},{"name":"assert_eq!","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":false},{"name":"cargo test","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":false},{"name":"closures","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"Fn","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"FnMut","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"FnOnce","lesson":15,"title":"Closures","slug":"15-closures","ready":false},{"name":"Iterator","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"map","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"filter","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"collect","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"fold","lesson":16,"title":"Iterators","slug":"16-iterators","ready":false},{"name":"serde","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"serde_json","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"Serialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"Deserialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":false},{"name":"csv","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"streaming","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"BufReader","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"error reports","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":false},{"name":"rayon","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"par_iter","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"threads","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"Send","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"Sync","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":false},{"name":"async","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"await","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"tokio","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"spawn","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"join!","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"reqwest","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"timeouts","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"buffer_unordered","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"sqlx","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"PgPool","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"query_as!","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"transactions","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"dotenvy","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"tracing","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"exit codes","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"Process facade","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdin","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdout","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stderr","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"axum","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Router","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Path","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Query","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Json","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"validator","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"422","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"State","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"AppState","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"IntoResponse","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"AppError","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"status codes","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"tower-http","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"middleware","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"graceful shutdown","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false}]}</script>
+<script src="../assets/site.js?v=d6f8148d61" defer></script>
+</body>
+</html>
