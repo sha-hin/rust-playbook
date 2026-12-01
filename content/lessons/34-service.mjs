@@ -1,7 +1,7 @@
 // Week 5 · Day 6 · Build day: the analysis service. Laravel posts a batch, gets 202 and an id at once,
 // the service analyses it in the background with the worker's code, and Laravel polls for the result.
 
-const SCHEMA = String.raw`drop table if exists analysis_batch_failures, analysis_batches, answers, evaluations;
+export const SCHEMA = String.raw`drop table if exists analysis_batch_failures, analysis_batches, answers, evaluations;
 create table evaluations (
     id bigserial primary key,
     school varchar(255) not null,
@@ -976,7 +976,7 @@ async fn shutdown_signal() {
     }
 }`;
 
-const DEPS = [
+export const DEPS = [
   'axum = "0.8.9"',
   'futures = "0.3.34"',
   'reqwest = { version = "0.13.5", features = ["json"] }',
@@ -990,7 +990,7 @@ const DEPS = [
   'tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }',
   'validator = { version = "0.21.0", features = ["derive"] }',
 ];
-const SOURCES = {
+export const SOURCES = {
   'src/config.rs': CONFIG,
   'src/error.rs': ERROR,
   'src/db.rs': DB,
@@ -1075,7 +1075,7 @@ export default {
     ├── analysis.rs   (the analysis API client: the worker’s file)
     ├── process.rs    (one batch in the background)
     └── routes.rs     (the router, the API key check, the handlers)`,
-          after: ['`lib.rs` and `main.rs` are split as in the worker. Here it pays off tomorrow: the tests will call the router from `lib.rs` without starting a server.'],
+          after: ['`lib.rs` and `main.rs` are split as in the worker. Here it pays off in [the checkpoint](L#35): the tests call the router from `lib.rs` without starting a server.'],
         },
       ],
     },
@@ -1202,7 +1202,7 @@ return new class extends Migration
       blocks: [
         {
           text: [
-            '`app` builds the whole router, middleware included, so `main` and tomorrow’s tests get the same thing. The key check is the [middleware lesson](L#33)’s, with the constant-time comparison from its practice part; it returns `AppError::Unauthenticated`, so its `401` has the same shape as every other error.',
+            '`app` builds the whole router, middleware included, so `main` and the tests get the same thing. The key check is the [middleware lesson](L#33)’s, with the constant-time comparison from its practice part; it returns `AppError::Unauthenticated`, so its `401` has the same shape as every other error.',
             '`store` does the three things Omar asked for, in order. It validates the body, sorts the ids and drops duplicates, so `[1043, 1042]` and `[1042, 1043, 1042]` are the same batch. It creates the batch, or finds the one with this reference: a match is a retry and gets `200`; the same reference with other ids is a bug in the caller and gets `409`. Only a new batch is spawned, and gets `202`.',
           ],
           ...file('src/routes.rs'),
@@ -1236,7 +1236,7 @@ return new class extends Migration
           ...file('src/main.rs'),
           hideCode: true,
           test: true,
-          after: ['The worker’s two tests, for `group` and `average_tenths`, still pass. Tomorrow adds tests for the HTTP side.'],
+          after: ['The worker’s two tests, for `group` and `average_tenths`, still pass. [The checkpoint](L#35) adds tests for the HTTP side.'],
         },
       ],
     },

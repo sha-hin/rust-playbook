@@ -118,7 +118,7 @@ ${SERVE}
           run: serve([curl('/evaluations/1042'), curl('/evaluations/1043'), curl('/evaluations/9999')]),
           after: [
             '`found.map(Json)` wraps the evaluation in `Json` if there is one: a function, `Json`, used where a closure is expected, as `map(normalise)` was in csv2json. Then `ok_or` turns `None` into the `404`.',
-            '`map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)` throws the database error away, so nobody would ever know what went wrong. That is tomorrow’s lesson: an error type that logs the detail and answers `500`.',
+            '`map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)` throws the database error away, so nobody would ever know what went wrong. That is [the errors lesson](L#32): an error type that logs the detail and answers `500`.',
             '`average_tenths` is `null` for the pending evaluation: an `Option` field serialises `None` as JSON `null`.',
           ],
         },

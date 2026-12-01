@@ -30,4 +30,11 @@ export default {
   26: ['The protocol: job on stdin, one JSON result on stdout, logs on stderr, exit code 0 done · 1 retry · 2 bad job · 3 partly done.', 'One PHP class owns the protocol and maps every exit code to exactly one decision.'],
   27: ['Load a batch in a few queries, wait for many calls at once, save in one transaction.', 'Tell “try again later” apart from “never possible”, and let Laravel own the retries.'],
   28: ['A transaction, a status check and a clean stdout are decisions; Rust only enforces the ones you made.'],
+  29: ['A handler is an async function: extractors in, anything that is `IntoResponse` out.', 'A path or query that does not parse is rejected before your code runs; type the parameters and let axum answer 400.'],
+  30: ['The body extractor goes last; validate before anything else, and answer 422 in the shape Laravel’s client already reads.'],
+  31: ['Build what handlers share once in `main`, put it in a `Clone` state struct, and hand it to the router with `with_state`.', 'Share settings with `Arc`, counters with atomics; a `PgPool` is already a cheap handle.'],
+  32: ['Handlers return `Result<…, AppError>`, and `AppError` decides the status and the body in one place.', 'A 500 logs the detail and shows the client nothing; let the database’s unique index decide conflicts.'],
+  33: ['The last `.layer` runs first; `route_layer` covers only the routes added before it.', 'Stop on SIGTERM as well as Ctrl-C, and let requests in progress finish.'],
+  34: ['Answer 202 at once and do slow work in a spawned task that records every outcome, with a limit on how many run together.', 'A client-chosen reference makes a POST safe to retry; resume unfinished work at startup.'],
+  35: ['Test the router with `oneshot` and a database per test; a test is the cheapest guard against a refactor that changes who can reach a route.'],
 };

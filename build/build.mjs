@@ -250,7 +250,7 @@ function minutesOf(body) {
     if (typeof o === 'string') { if (!skip) words += o.split(/\s+/).length; return; }
     if (!o || typeof o !== 'object') return;
     if (typeof o.code === 'string' && !skip && !o.hideCode) lines += o.prev !== undefined ? Math.min(o.code.split('\n').length, 15) : o.code.split('\n').length;
-    for (const [k, v] of Object.entries(o)) if (!['code', 'prev', 'result', 'files'].includes(k)) walk(v, skip || k === 'practice');
+    for (const [k, v] of Object.entries(o)) if (!['code', 'prev', 'result', 'files', 'db', 'deps', 'devDeps', 'run', 'test', 'crate', 'path', 'expect'].includes(k)) walk(v, skip || k === 'practice');
   };
   walk(body, false);
   return Math.max(5, Math.round((words / 180 + lines / 12) / 5) * 5);

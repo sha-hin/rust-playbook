@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Tests and the Week 5 checkpoint: Rust for PHP developers, week 5 day 7 | Rust Playbook</title>
+<meta name="description" content="Week 5 checkpoint for Rust beginners coming from PHP: integration tests for an axum service, sending requests straight to the router with tower’s oneshot against a fresh database per test with #[sqlx::test], like Laravel feature tests with RefreshDatabase; a refactor that moves the health check behind the API key, caught by a test; a semaphore permit dropped at once; Http::fake on the Laravel side; and the Week 5 exit check.">
+<link rel="canonical" href="https://sha-hin.github.io/rust-playbook/35-checkpoint-5/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Mohamed Shahin">
+<meta name="theme-color" content="#f1f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1218" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Rust Playbook">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Tests and the Week 5 checkpoint: Rust for PHP developers, week 5 day 7 | Rust Playbook">
+<meta property="og:description" content="Week 5 checkpoint for Rust beginners coming from PHP: integration tests for an axum service, sending requests straight to the router with tower’s oneshot against a fresh database per test with #[sqlx::test], like Laravel feature tests with RefreshDatabase; a refactor that moves the health check behind the API key, caught by a test; a semaphore permit dropped at once; Http::fake on the Laravel side; and the Week 5 exit check.">
+<meta property="og:url" content="https://sha-hin.github.io/rust-playbook/35-checkpoint-5/">
+<meta property="og:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rust Playbook: Rust for Laravel developers in 5 weeks">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tests and the Week 5 checkpoint: Rust for PHP developers, week 5 day 7 | Rust Playbook">
+<meta name="twitter:description" content="Week 5 checkpoint for Rust beginners coming from PHP: integration tests for an axum service, sending requests straight to the router with tower’s oneshot against a fresh database per test with #[sqlx::test], like Laravel feature tests with RefreshDatabase; a refactor that moves the health check behind the API key, caught by a test; a semaphore permit dropped at once; Http::fake on the Laravel side; and the Week 5 exit check.">
+<meta name="twitter:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg?v=e2c88b3775" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=5e0e7e3561">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="37b7903a-c779-475f-b20f-18fe98cd4d70" data-domains="sha-hin.github.io"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 5, Day 7: Tests and the Week 5 checkpoint","description":"Week 5 checkpoint for Rust beginners coming from PHP: integration tests for an axum service, sending requests straight to the router with tower’s oneshot against a fresh database per test with #[sqlx::test], like Laravel feature tests with RefreshDatabase; a refactor that moves the health check behind the API key, caught by a test; a semaphore permit dropped at once; Http::fake on the Laravel side; and the Week 5 exit check.","url":"https://sha-hin.github.io/rust-playbook/35-checkpoint-5/","mainEntityOfPage":"https://sha-hin.github.io/rust-playbook/35-checkpoint-5/","image":"https://sha-hin.github.io/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"isPartOf":{"@id":"https://sha-hin.github.io/rust-playbook/#website"},"about":["integration tests","oneshot","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.github.io/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 5, Day 7: Tests and the Week 5 checkpoint","item":"https://sha-hin.github.io/rust-playbook/35-checkpoint-5/"}]}]}</script>
+</head>
+<body data-page="35-checkpoint-5" data-prefix="../">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#8a94a3"/></marker>
+<marker id="arx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#d1453b"/></marker>
+</defs></svg>
+<div class="wrap">
+<div class="topbar">
+<a class="brand" href="../">Rust Playbook</a>
+<div class="tools">
+<button type="button" class="searchbtn" aria-label="Search lessons and concepts (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><span class="keys" aria-hidden="true"><kbd class="k-mod">Ctrl</kbd><kbd>K</kbd></span></button>
+<button type="button" class="iconbtn theme-toggle" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</div>
+<main>
+<article class="chapter"><header class="chead">
+<p class="crumbs"><a href="../">Course</a> › Week 5 · Axum microservice › Day 7 · lesson 35 of 35 · 30 min reading + 1–2 h practice</p>
+<h1>Tests and the Week 5 checkpoint</h1>
+<p class="subtitle">Integration tests with oneshot and a fresh database per test, and the service’s exit check.</p>
+<p class="tags"><span class="ptag">integration tests</span><span class="ptag">oneshot</span></p>
+</header>
+<details class="toc scene-toc"><summary>On this page</summary><ol><li><a href="#setup">Setup</a></li><li><a href="#1-one-request-no-server">1. One request, no server</a></li><li><a href="#2-a-fresh-database-for-each-test">2. A fresh database for each test</a></li><li><a href="#3-problem-a-tidy-up-that-locks-out-the-load-bala">3. Problem: a tidy-up that locks out the load balancer</a></li><li><a href="#4-problem-a-limit-that-does-not-limit">4. Problem: a limit that does not limit</a></li><li><a href="#5-the-laravel-side-http-fake">5. The Laravel side: Http::fake</a></li><li><a href="#the-week-5-exit-check">The Week 5 exit check</a></li><li><a href="#php">Laravel feature tests and these tests</a></li><li><a href="#practice">Practice</a></li><li><a href="#remember">Remember</a></li></ol></details>
+<section class="lead"><p>The <a href="../34-service/">build day</a>’s runs showed the service working. Tests prove it keeps working: after a refactor, a dependency update, or a teammate’s change to the router. In Laravel these are feature tests, <code>$this-&gt;postJson('/batches', […])-&gt;assertStatus(202)</code> against a database that <code>RefreshDatabase</code> resets.</p><p>Rust has the same, in two pieces. <code>tower::ServiceExt::oneshot</code> sends one request straight to the router, with no server and no port. <code>#[sqlx::test]</code> gives each test its own fresh database. The tests go in <code>tests/</code>, where Cargo compiles them as a separate crate that sees only what <code>lib.rs</code> makes public, as an outside caller would.</p></section>
+<section id="setup"><h2>Setup</h2><div class="blocks"><div class="block"><p>Two changes to <code>Cargo.toml</code>. sqlx needs its <code>macros</code> feature for the test attribute, and three crates are needed by the tests only, so they go under <code>[dev-dependencies]</code>: they are not built into the service’s binary.</p><div class="codebox">
+<div class="filehead"><span class="path">Cargo.toml (part)</span></div>
+<pre class="code"><code><span class="t">sqlx</span> = { <span class="t">version</span> = <span class="s">&quot;0.9.1&quot;</span>, <span class="t">features</span> = [<span class="s">&quot;runtime-tokio&quot;</span>, <span class="s">&quot;postgres&quot;</span>, <span class="s">&quot;macros&quot;</span>] }
+<span class="k">
+[dev-dependencies]</span>
+<span class="t">http-body-util</span> = <span class="s">&quot;0.1.5&quot;</span>
+<span class="t">serde_json</span> = <span class="s">&quot;1.0.154&quot;</span>
+<span class="t">tower</span> = { <span class="t">version</span> = <span class="s">&quot;0.5.3&quot;</span>, <span class="t">features</span> = [<span class="s">&quot;util&quot;</span>] }</code></pre>
+</div></div><div class="block"><p>And the tables, in <code>tests/fixtures/schema.sql</code>. They are the <a href="../34-service/">build day’s</a>, without the <code>drop</code>:</p><div class="codebox">
+<div class="filehead"><span class="path">tests/fixtures/schema.sql (part)</span></div>
+<pre class="code"><code>create table evaluations (
+    id bigserial primary key,
+    school varchar(<span class="n">255</span>) not null,
+    status varchar(<span class="n">20</span>) not null default <span class="s">'pending'</span>,
+    average_tenths integer null,
+    positive integer null,
+    negative integer null,
+    neutral integer null,
+    analysed_at timestamp(<span class="n">0</span>) without time zone null,
+    created_at timestamp(<span class="n">0</span>) without time zone null,
+    updated_at timestamp(<span class="n">0</span>) without time zone null
+);
+<span class="c">-- … answers, analysis_batches and analysis_batch_failures as on the build day, then the five evaluations</span></code></pre>
+</div></div></div></section>
+<section id="1-one-request-no-server"><h2>1. One request, no server</h2><div class="blocks"><div class="block"><p>The top of the test file builds the real router with <code>app</code>, the function <code>lib.rs</code> exports, and test settings. The analysis URL points at a port where nothing listens: a batch a test creates is spawned as usual and fails quietly in the background, so no test depends on the analysis API.</p><p><code>send</code> is the test’s <code>postJson</code>. <code>router.oneshot(request)</code> runs the request through every layer and handler and returns the response. <code>into_body().collect()</code> reads the whole body (<code>http-body-util</code> provides <code>collect</code>), and <code>serde_json</code> parses it into a <code>Value</code>, which can be indexed like a PHP array: <code>body[&quot;errors&quot;][&quot;evaluation_ids&quot;][0]</code>.</p><p><code>expect</code> is the right tool in a test. A test that cannot build its request has failed, and a panic with a clear message is how a Rust test fails; <code>assert_eq!</code> panics the same way.</p><div class="codebox">
+<div class="filehead"><span class="path">tests/api.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="c">//! The service's HTTP side, tested without a server: each test sends one request straight to the</span>
+<span class="c">//! router, against a fresh database that sqlx creates for that test.</span>
+
+<span class="k">use</span> std::sync::<span class="t">Arc</span>;
+
+<span class="k">use</span> analysis_service::analysis::<span class="t">Analyser</span>;
+<span class="k">use</span> analysis_service::config::<span class="t">Config</span>;
+<span class="k">use</span> analysis_service::{<span class="t">AppState</span>, <span class="t">BATCHES_AT_ONCE</span>, app};
+<span class="k">use</span> axum::<span class="t">Router</span>;
+<span class="k">use</span> axum::body::<span class="t">Body</span>;
+<span class="k">use</span> axum::http::{<span class="t">Request</span>, <span class="t">StatusCode</span>};
+<span class="k">use</span> http_body_util::<span class="t">BodyExt</span>;
+<span class="k">use</span> serde_json::{<span class="t">Value</span>, json};
+<span class="k">use</span> sqlx::<span class="t">PgPool</span>;
+<span class="k">use</span> tokio::sync::<span class="t">Semaphore</span>;
+<span class="k">use</span> tower::<span class="t">ServiceExt</span>;
+
+<span class="k">const</span> <span class="t">KEY</span>: &amp;<span class="k">str</span> = <span class="s">&quot;test-key-0123456789&quot;</span>;
+
+<span class="c">/// The router of the real service, with test settings and the test's own database.</span>
+<span class="k">fn</span> <span class="f">router</span>(pool: <span class="t">PgPool</span>) -&gt; <span class="t">Router</span> {
+    <span class="k">let</span> config = <span class="t">Config</span> {
+        address: <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;127.0.0.1:0&quot;</span>),
+        database_url: <span class="t">String</span>::<span class="f">new</span>(),
+        <span class="c">// Nothing listens here: a batch the tests create fails in the background, never succeeds.</span>
+        analysis_url: <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;http://127.0.0.1:9/api/analyse&quot;</span>),
+        api_key: <span class="t">String</span>::<span class="f">from</span>(<span class="t">KEY</span>),
+        concurrency: <span class="n">1</span>,
+    };
+    <span class="k">let</span> analyser = <span class="t">Analyser</span>::<span class="f">new</span>(&amp;config.analysis_url).<span class="f">expect</span>(<span class="s">&quot;the HTTP client builds&quot;</span>);
+    <span class="f">app</span>(<span class="t">AppState</span> {
+        pool,
+        analyser,
+        config: <span class="t">Arc</span>::<span class="f">new</span>(config),
+        slots: <span class="t">Arc</span>::<span class="f">new</span>(<span class="t">Semaphore</span>::<span class="f">new</span>(<span class="t">BATCHES_AT_ONCE</span>)),
+    })
+}
+
+<span class="c">/// Sends one request and returns the status and the body as JSON (Null for a body that is not JSON).</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">send</span>(router: <span class="t">Router</span>, request: <span class="t">Request</span>&lt;<span class="t">Body</span>&gt;) -&gt; (<span class="t">StatusCode</span>, <span class="t">Value</span>) {
+    <span class="k">let</span> response = router
+        .<span class="f">oneshot</span>(request)
+        .<span class="k">await</span>
+        .<span class="f">expect</span>(<span class="s">&quot;a router always answers&quot;</span>);
+    <span class="k">let</span> status = response.<span class="f">status</span>();
+    <span class="k">let</span> bytes = response
+        .<span class="f">into_body</span>()
+        .<span class="f">collect</span>()
+        .<span class="k">await</span>
+        .<span class="f">expect</span>(<span class="s">&quot;the body can be read&quot;</span>)
+        .<span class="f">to_bytes</span>();
+    (
+        status,
+        serde_json::<span class="f">from_slice</span>(&amp;bytes).<span class="f">unwrap_or</span>(<span class="t">Value</span>::<span class="t">Null</span>),
+    )
+}
+
+<span class="k">fn</span> <span class="f">post</span>(body: <span class="t">Value</span>) -&gt; <span class="t">Request</span>&lt;<span class="t">Body</span>&gt; {
+    <span class="t">Request</span>::<span class="f">post</span>(<span class="s">&quot;/batches&quot;</span>)
+        .<span class="f">header</span>(<span class="s">&quot;x-api-key&quot;</span>, <span class="t">KEY</span>)
+        .<span class="f">header</span>(<span class="s">&quot;content-type&quot;</span>, <span class="s">&quot;application/json&quot;</span>)
+        .<span class="f">body</span>(<span class="t">Body</span>::<span class="f">from</span>(body.<span class="f">to_string</span>()))
+        .<span class="f">expect</span>(<span class="s">&quot;a valid request&quot;</span>)
+}
+
+<span class="k">fn</span> <span class="f">get</span>(uri: &amp;<span class="k">str</span>, key: <span class="t">Option</span>&lt;&amp;<span class="k">str</span>&gt;) -&gt; <span class="t">Request</span>&lt;<span class="t">Body</span>&gt; {
+    <span class="k">let</span> <span class="k">mut</span> request = <span class="t">Request</span>::<span class="f">get</span>(uri);
+    <span class="k">if</span> <span class="k">let</span> <span class="t">Some</span>(key) = key {
+        request = request.<span class="f">header</span>(<span class="s">&quot;x-api-key&quot;</span>, key);
+    }
+    request.<span class="f">body</span>(<span class="t">Body</span>::<span class="f">empty</span>()).<span class="f">expect</span>(<span class="s">&quot;a valid request&quot;</span>)
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">health_needs_no_key</span>(pool: <span class="t">PgPool</span>) {
+    <span class="k">let</span> (status, _) = <span class="f">send</span>(<span class="f">router</span>(pool), <span class="f">get</span>(<span class="s">&quot;/health&quot;</span>, <span class="t">None</span>)).<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">OK</span>);
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">batches_need_the_key</span>(pool: <span class="t">PgPool</span>) {
+    <span class="k">let</span> (status, body) = <span class="f">send</span>(<span class="f">router</span>(pool.<span class="f">clone</span>()), <span class="f">get</span>(<span class="s">&quot;/batches/1&quot;</span>, <span class="t">None</span>)).<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">UNAUTHORIZED</span>);
+    <span class="f">assert_eq!</span>(body, <span class="f">json!</span>({<span class="s">&quot;message&quot;</span>: <span class="s">&quot;Unauthenticated.&quot;</span>}));
+
+    <span class="k">let</span> (status, _) = <span class="f">send</span>(
+        <span class="f">router</span>(pool),
+        <span class="f">get</span>(<span class="s">&quot;/batches/1&quot;</span>, <span class="t">Some</span>(<span class="s">&quot;wrong-key-0123456789&quot;</span>)),
+    )
+    .<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">UNAUTHORIZED</span>);
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">a_new_batch_is_accepted</span>(pool: <span class="t">PgPool</span>) {
+    <span class="k">let</span> (status, body) = <span class="f">send</span>(
+        <span class="f">router</span>(pool),
+        <span class="f">post</span>(<span class="f">json!</span>({<span class="s">&quot;reference&quot;</span>: <span class="s">&quot;test-1&quot;</span>, <span class="s">&quot;evaluation_ids&quot;</span>: [<span class="n">1043</span>, <span class="n">1042</span>, <span class="n">1042</span>]})),
+    )
+    .<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">ACCEPTED</span>);
+    <span class="f">assert_eq!</span>(body[<span class="s">&quot;status&quot;</span>], <span class="s">&quot;queued&quot;</span>);
+    <span class="f">assert_eq!</span>(body[<span class="s">&quot;total&quot;</span>], <span class="n">2</span>);
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">a_retry_returns_the_same_batch</span>(pool: <span class="t">PgPool</span>) {
+    <span class="k">let</span> batch = <span class="f">json!</span>({<span class="s">&quot;reference&quot;</span>: <span class="s">&quot;test-1&quot;</span>, <span class="s">&quot;evaluation_ids&quot;</span>: [<span class="n">1042</span>, <span class="n">1043</span>]});
+    <span class="k">let</span> (_, first) = <span class="f">send</span>(<span class="f">router</span>(pool.<span class="f">clone</span>()), <span class="f">post</span>(batch.<span class="f">clone</span>())).<span class="k">await</span>;
+    <span class="k">let</span> (status, second) = <span class="f">send</span>(<span class="f">router</span>(pool.<span class="f">clone</span>()), <span class="f">post</span>(batch)).<span class="k">await</span>;
+
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">OK</span>);
+    <span class="f">assert_eq!</span>(second[<span class="s">&quot;id&quot;</span>], first[<span class="s">&quot;id&quot;</span>]);
+    <span class="k">let</span> batches: <span class="k">i64</span> = sqlx::<span class="f">query_scalar</span>(<span class="s">&quot;select count(*) from analysis_batches&quot;</span>)
+        .<span class="f">fetch_one</span>(&amp;pool)
+        .<span class="k">await</span>
+        .<span class="f">expect</span>(<span class="s">&quot;the count query runs&quot;</span>);
+    <span class="f">assert_eq!</span>(batches, <span class="n">1</span>);
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">a_reference_cannot_be_reused_for_other_ids</span>(pool: <span class="t">PgPool</span>) {
+    <span class="f">send</span>(
+        <span class="f">router</span>(pool.<span class="f">clone</span>()),
+        <span class="f">post</span>(<span class="f">json!</span>({<span class="s">&quot;reference&quot;</span>: <span class="s">&quot;test-1&quot;</span>, <span class="s">&quot;evaluation_ids&quot;</span>: [<span class="n">1042</span>]})),
+    )
+    .<span class="k">await</span>;
+    <span class="k">let</span> (status, _) = <span class="f">send</span>(
+        <span class="f">router</span>(pool),
+        <span class="f">post</span>(<span class="f">json!</span>({<span class="s">&quot;reference&quot;</span>: <span class="s">&quot;test-1&quot;</span>, <span class="s">&quot;evaluation_ids&quot;</span>: [<span class="n">1046</span>]})),
+    )
+    .<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">CONFLICT</span>);
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">an_empty_batch_is_invalid</span>(pool: <span class="t">PgPool</span>) {
+    <span class="k">let</span> (status, body) = <span class="f">send</span>(
+        <span class="f">router</span>(pool),
+        <span class="f">post</span>(<span class="f">json!</span>({<span class="s">&quot;reference&quot;</span>: <span class="s">&quot;test-1&quot;</span>, <span class="s">&quot;evaluation_ids&quot;</span>: []})),
+    )
+    .<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">UNPROCESSABLE_ENTITY</span>);
+    <span class="f">assert_eq!</span>(
+        body[<span class="s">&quot;errors&quot;</span>][<span class="s">&quot;evaluation_ids&quot;</span>][<span class="n">0</span>],
+        <span class="s">&quot;Send between 1 and 500 evaluation ids.&quot;</span>
+    );
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">a_body_that_is_not_json_gets_a_json_answer</span>(pool: <span class="t">PgPool</span>) {
+    <span class="k">let</span> request = <span class="t">Request</span>::<span class="f">post</span>(<span class="s">&quot;/batches&quot;</span>)
+        .<span class="f">header</span>(<span class="s">&quot;x-api-key&quot;</span>, <span class="t">KEY</span>)
+        .<span class="f">header</span>(<span class="s">&quot;content-type&quot;</span>, <span class="s">&quot;application/json&quot;</span>)
+        .<span class="f">body</span>(<span class="t">Body</span>::<span class="f">from</span>(<span class="s">&quot;{\&quot;reference\&quot;:&quot;</span>))
+        .<span class="f">expect</span>(<span class="s">&quot;a valid request&quot;</span>);
+    <span class="k">let</span> (status, body) = <span class="f">send</span>(<span class="f">router</span>(pool), request).<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">BAD_REQUEST</span>);
+    <span class="f">assert!</span>(body[<span class="s">&quot;message&quot;</span>].<span class="f">is_string</span>());
+}
+
+<span class="c">#[sqlx::test(fixtures(&quot;schema&quot;))]</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">an_unknown_batch_is_not_found</span>(pool: <span class="t">PgPool</span>) {
+    <span class="k">let</span> (status, body) = <span class="f">send</span>(<span class="f">router</span>(pool), <span class="f">get</span>(<span class="s">&quot;/batches/99&quot;</span>, <span class="t">Some</span>(<span class="t">KEY</span>))).<span class="k">await</span>;
+    <span class="f">assert_eq!</span>(status, <span class="t">StatusCode</span>::<span class="t">NOT_FOUND</span>);
+    <span class="f">assert_eq!</span>(body, <span class="f">json!</span>({<span class="s">&quot;message&quot;</span>: <span class="s">&quot;Batch not found.&quot;</span>}));
+}</code></pre>
+</div></div></div></section>
+<section id="2-a-fresh-database-for-each-test"><h2>2. A fresh database for each test</h2><div class="blocks"><div class="block"><p><code>#[sqlx::test(fixtures(&quot;schema&quot;))]</code> does what <code>RefreshDatabase</code> does, and more strictly. For each test it creates a new database, runs <code>tests/fixtures/schema.sql</code> in it, and passes the test a <code>PgPool</code> connected to it. Tests run at the same time and never see each other’s batches, so <code>a_retry_returns_the_same_batch</code> can count the rows of <code>analysis_batches</code> and expect exactly 1.</p><p>It reads <code>DATABASE_URL</code> to find the server, and needs a user allowed to create databases. A passing test’s database is dropped; a failing test’s database is kept, so you can connect to it and look at what the test left behind.</p><div class="output"><span>$ cargo test</span><pre><code>running 2 tests
+test process::tests::averages_in_tenths ... <span class="g">ok</span>
+test process::tests::groups_answers_and_reports_what_cannot_be_analysed ... <span class="g">ok</span>
+
+test result: <span class="g">ok</span>. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test a_body_that_is_not_json_gets_a_json_answer ... <span class="g">ok</span>
+test a_new_batch_is_accepted ... <span class="g">ok</span>
+test a_reference_cannot_be_reused_for_other_ids ... <span class="g">ok</span>
+test a_retry_returns_the_same_batch ... <span class="g">ok</span>
+test an_empty_batch_is_invalid ... <span class="g">ok</span>
+test an_unknown_batch_is_not_found ... <span class="g">ok</span>
+test batches_need_the_key ... <span class="g">ok</span>
+test health_needs_no_key ... <span class="g">ok</span>
+
+test result: <span class="g">ok</span>. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s</code></pre></div><p>Ten tests: the two unit tests the worker brought, in <code>process.rs</code>, and the eight HTTP tests. Each one would have caught a real mistake: a <code>202</code> for a retry starts a second batch; a <code>200</code> for the same reference with other ids hides a bug in the caller; an HTML or plain-text error breaks Laravel’s <code>$response-&gt;json()</code>.</p><p><code>pool.clone()</code> in a test that sends two requests: each <code>router(…)</code> takes a pool, and the clone is a second handle to the same one. <code>oneshot</code> uses the router up, so each request gets a fresh router; building one is cheap.</p></div></div></section>
+<section id="3-problem-a-tidy-up-that-locks-out-the-load-bala"><h2>3. Problem: a tidy-up that locks out the load balancer</h2><div class="blocks"><div class="block"><p>A teammate tidies <code>app</code>, putting the public route first because “it reads better”. The service compiles, every batch request still works, and the change looks harmless in review:</p><div class="codebox">
+<div class="filehead"><span class="path">src/routes.rs (part)</span></div>
+<pre class="code"><code><span class="k">pub</span> <span class="k">fn</span> <span class="f">app</span>(state: <span class="t">AppState</span>) -&gt; <span class="t">Router</span> {
+    <span class="t">Router</span>::<span class="f">new</span>()
+        .<span class="f">route</span>(<span class="s">&quot;/health&quot;</span>, <span class="f">get</span>(health))
+        .<span class="f">route</span>(<span class="s">&quot;/batches&quot;</span>, <span class="f">post</span>(store))
+        .<span class="f">route</span>(<span class="s">&quot;/batches/{id}&quot;</span>, <span class="f">get</span>(show))
+        .<span class="f">route_layer</span>(middleware::<span class="f">from_fn_with_state</span>(
+            state.<span class="f">clone</span>(),
+            require_api_key,
+        ))
+        .<span class="f">layer</span>(…</code></pre>
+</div></div><div class="block"><div class="output failed"><span>$ cargo test</span><pre><code>running 2 tests
+test process::tests::averages_in_tenths ... <span class="g">ok</span>
+test process::tests::groups_answers_and_reports_what_cannot_be_analysed ... <span class="g">ok</span>
+
+test result: <span class="g">ok</span>. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test a_body_that_is_not_json_gets_a_json_answer ... <span class="g">ok</span>
+test a_new_batch_is_accepted ... <span class="g">ok</span>
+test a_reference_cannot_be_reused_for_other_ids ... <span class="g">ok</span>
+test a_retry_returns_the_same_batch ... <span class="g">ok</span>
+test an_empty_batch_is_invalid ... <span class="g">ok</span>
+test an_unknown_batch_is_not_found ... <span class="g">ok</span>
+test health_needs_no_key ... <span class="e">FAILED</span>
+test batches_need_the_key ... <span class="g">ok</span>
+
+failures:
+
+<span class="e">---- health_needs_no_key stdout ----</span>
+
+thread 'health_needs_no_key' (25231) panicked at tests/api.rs:77:5:
+assertion `left == right` failed
+  left: 401
+ right: 200
+<span class="t">note</span>: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    health_needs_no_key
+
+test result: <span class="e">FAILED</span>. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s</code></pre></div></div><div class="block"><details class="solution"><summary>Show what went wrong</summary><p><code>route_layer</code> applies to every route added <b>before</b> it. Moving <code>/health</code> above it put the health check behind the API key, so the load balancer, which sends no key, gets <code>401</code> and takes every copy of the service out of rotation: an outage from a change that touched no logic. A four-line test caught it before the deploy.</p><p>The fix is to move <code>/health</code> back below <code>route_layer</code>. If the order feels fragile, make it explicit: build the protected routes as their own <code>Router</code> with the layer, and <code>.merge()</code> the public ones into it, so the position of a line no longer decides who needs a key.</p></details></div></div></section>
+<section id="4-problem-a-limit-that-does-not-limit"><h2>4. Problem: a limit that does not limit</h2><div class="blocks"><div class="block"><p>Someone shortens the start of <code>process::run</code>. It compiles without a warning, and every test still passes:</p><div class="codebox">
+<div class="filehead"><span class="path">src/process.rs (part)</span></div>
+<pre class="code"><code><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">run</span>(state: <span class="t">AppState</span>, batch_id: <span class="k">i64</span>) {
+    <span class="k">if</span> state.slots.<span class="f">acquire</span>().<span class="k">await</span>.<span class="f">is_err</span>() {
+        <span class="f">error!</span>(batch_id, <span class="s">&quot;the batch queue is closed&quot;</span>);
+        <span class="k">return</span>;
+    }</code></pre>
+</div></div><div class="block"><details class="solution"><summary>Show what went wrong</summary><p><code>acquire()</code> returns the permit, and the permit is the slot: the slot is free again as soon as the permit is dropped. Here the permit is a temporary inside the <code>if</code> condition, so it is dropped at the end of that line. Every batch takes a slot and gives it back at once, and ten clicks run ten batches together, 80 calls to the analysis API instead of 16.</p><p>That is why the build day wrote <code>let Ok(_slot) = … else</code>: a named binding lives until the end of the function. <code>_slot</code> works and <code>_</code> does not, because <code>_</code> is not a name: <code>let _ = …</code> drops the value immediately, the same trap as the <a href="../28-checkpoint-4/">Week 4 checkpoint</a>’s future that was never awaited.</p><p>No test here catches it, and that is the second lesson: tests check what a request answers, not how much load the service puts on another system. Limits like this one are checked by reading the code, or by a load test against a fake API that counts the calls it receives at the same time.</p></details></div></div></section>
+<section id="5-the-laravel-side-http-fake"><h2>5. The Laravel side: Http::fake</h2><div class="blocks"><div class="block"><p>The Laravel half gets its tests in Laravel, with the controller registered as <code>Route::post('/evaluations/analyse', AnalyseNowController::class)</code>. <code>Http::fake</code> replaces the service with fixed answers, so the controller’s choices are tested without the service running:</p><div class="codebox">
+<div class="filehead"><span class="path">tests/Feature/AnalyseNowTest.php</span></div>
+<pre class="code"><code>&lt;?php
+
+<span class="k">namespace</span> <span class="t">Tests</span>\<span class="t">Feature</span>;
+
+<span class="k">use</span> <span class="t">App</span>\<span class="t">Jobs</span>\<span class="t">WatchAnalysisBatch</span>;
+<span class="k">use</span> <span class="t">App</span>\<span class="t">Models</span>\<span class="t">User</span>;
+<span class="k">use</span> <span class="t">Illuminate</span>\<span class="t">Http</span>\<span class="t">Client</span>\<span class="t">Request</span>;
+<span class="k">use</span> <span class="t">Illuminate</span>\<span class="t">Support</span>\<span class="t">Facades</span>\<span class="t">Http</span>;
+<span class="k">use</span> <span class="t">Illuminate</span>\<span class="t">Support</span>\<span class="t">Facades</span>\<span class="t">Queue</span>;
+<span class="k">use</span> <span class="t">Tests</span>\<span class="t">TestCase</span>;
+
+<span class="k">final</span> <span class="k">class</span> <span class="t">AnalyseNowTest</span> <span class="k">extends</span> <span class="t">TestCase</span>
+{
+    <span class="k">public</span> <span class="k">function</span> <span class="f">test_a_batch_is_sent_and_watched</span>(): <span class="k">void</span>
+    {
+        <span class="t">Queue</span>::<span class="f">fake</span>();
+        <span class="t">Http</span>::<span class="f">fake</span>([<span class="s">'*/batches'</span> =&gt; <span class="t">Http</span>::<span class="f">response</span>([<span class="s">'id'</span> =&gt; <span class="n">7</span>, <span class="s">'reference'</span> =&gt; <span class="s">'dashboard-x'</span>, <span class="s">'status'</span> =&gt; <span class="s">'queued'</span>,
+            <span class="s">'total'</span> =&gt; <span class="n">2</span>, <span class="s">'analysed'</span> =&gt; <span class="n">0</span>, <span class="s">'failed'</span> =&gt; <span class="n">0</span>, <span class="s">'error'</span> =&gt; <span class="k">null</span>, <span class="s">'failures'</span> =&gt; []], <span class="n">202</span>)]);
+
+        <span class="k">$this</span>-&gt;<span class="f">actingAs</span>(<span class="t">User</span>::<span class="f">factory</span>()-&gt;<span class="f">create</span>())
+            -&gt;<span class="f">postJson</span>(<span class="s">'/evaluations/analyse'</span>, [<span class="s">'evaluation_ids'</span> =&gt; [<span class="n">1042</span>, <span class="n">1043</span>]])
+            -&gt;<span class="f">assertStatus</span>(<span class="n">202</span>)
+            -&gt;<span class="f">assertJson</span>([<span class="s">'batch'</span> =&gt; <span class="n">7</span>, <span class="s">'status'</span> =&gt; <span class="s">'queued'</span>]);
+
+        <span class="t">Http</span>::<span class="f">assertSent</span>(<span class="k">fn</span> (<span class="t">Request</span> <span class="v">$request</span>): <span class="k">bool</span> =&gt; <span class="v">$request</span>-&gt;<span class="f">hasHeader</span>(<span class="s">'X-Api-Key'</span>)
+            &amp;&amp; <span class="f">str_starts_with</span>(<span class="v">$request</span>[<span class="s">'reference'</span>], <span class="s">'dashboard-'</span>)
+            &amp;&amp; <span class="v">$request</span>[<span class="s">'evaluation_ids'</span>] === [<span class="n">1042</span>, <span class="n">1043</span>]);
+        <span class="t">Queue</span>::<span class="f">assertPushed</span>(<span class="t">WatchAnalysisBatch</span>::class, <span class="k">fn</span> (<span class="t">WatchAnalysisBatch</span> <span class="v">$job</span>): <span class="k">bool</span> =&gt; <span class="v">$job</span>-&gt;batchId === <span class="n">7</span>);
+    }
+
+    <span class="k">public</span> <span class="k">function</span> <span class="f">test_the_user_is_told_when_the_service_is_down</span>(): <span class="k">void</span>
+    {
+        <span class="t">Queue</span>::<span class="f">fake</span>();
+        <span class="t">Http</span>::<span class="f">fake</span>([<span class="s">'*/batches'</span> =&gt; <span class="t">Http</span>::<span class="f">response</span>([<span class="s">'message'</span> =&gt; <span class="s">'The service is temporarily unavailable. Try again shortly.'</span>], <span class="n">503</span>)]);
+
+        <span class="k">$this</span>-&gt;<span class="f">actingAs</span>(<span class="t">User</span>::<span class="f">factory</span>()-&gt;<span class="f">create</span>())
+            -&gt;<span class="f">postJson</span>(<span class="s">'/evaluations/analyse'</span>, [<span class="s">'evaluation_ids'</span> =&gt; [<span class="n">1042</span>]])
+            -&gt;<span class="f">assertStatus</span>(<span class="n">503</span>);
+
+        <span class="t">Http</span>::<span class="f">assertSentCount</span>(<span class="n">3</span>);   <span class="c">// the client retried a 503 three times, with the same reference</span>
+        <span class="t">Queue</span>::<span class="f">assertNothingPushed</span>();
+    }
+}</code></pre>
+</div><p>The second test checks the retry rule from the Laravel side: three attempts for a <code>503</code>. Together with the Rust test <code>a_retry_returns_the_same_batch</code>, the two halves prove the promise Omar asked for: a retried click never starts a second batch.</p></div></div></section>
+<section id="the-week-5-exit-check"><h2>The Week 5 exit check</h2><div class="blocks"><div class="block"><p>The week’s goal was a Rust HTTP service a Laravel app can rely on. It is reached when each line holds on your machine:</p><div class="tablewrap"><table><thead><tr><th scope="col">Check</th><th scope="col">How</th></tr></thead>
+<tbody><tr><th scope="row"><code>POST /batches</code> answers <code>202</code> at once, and the batch is <code>done</code> a moment later</th><td>The build day’s first run, with the fixture API or your own</td></tr><tr><th scope="row">A retried POST returns the same batch with <code>200</code>, and only one batch exists</th><td><code>a_retry_returns_the_same_batch</code></td></tr><tr><th scope="row">Every error is JSON with a <code>message</code>, and a 422 has Laravel’s <code>errors</code> map</th><td>The tests for 400, 401, 404, 409 and 422</td></tr><tr><th scope="row">A database error shows the client <code>Server Error</code> and logs the cause</th><td>The <a href="../32-axum-errors/">errors lesson</a>’s missing-column request</td></tr><tr><th scope="row">The analysis API down: the batch is <code>failed</code> with a clear message, nothing saved</th><td>Point <code>ANALYSIS_URL</code> at a closed port</td></tr><tr><th scope="row">A batch cut off by a stop is resumed at the next start</th><td>Stop the service with Ctrl-C mid-batch, start it again</td></tr><tr><th scope="row"><code>/health</code> answers without a key; everything else needs one</th><td><code>health_needs_no_key</code>, <code>batches_need_the_key</code></td></tr><tr><th scope="row"><code>cargo test</code>, <code>cargo clippy --all-targets</code> and <code>cargo fmt --check</code> are clean</th><td>Run them before every push, or in CI</td></tr><tr><th scope="row">The Laravel side: the controller and the poll job tested with <code>Http::fake</code> and <code>Queue::fake</code></th><td>Run them in your Laravel app</td></tr></tbody></table></div></div></div></section>
+<section id="php" class="laravel"><h2>Laravel feature tests and these tests</h2><div class="blocks"><div class="block"><div class="tablewrap"><table><thead><tr><th scope="col"></th><th scope="col">Laravel</th><th scope="col">Rust</th></tr></thead>
+<tbody><tr><th scope="row">Send a request without a server</th><td><code>$this-&gt;postJson(…)</code></td><td><code>router.oneshot(request)</code></td></tr><tr><th scope="row">A clean database</th><td><code>RefreshDatabase</code> (a transaction per test, rolled back)</td><td><code>#[sqlx::test]</code> (a new database per test, dropped)</td></tr><tr><th scope="row">Check the answer</th><td><code>-&gt;assertStatus(202)-&gt;assertJson([…])</code></td><td><code>assert_eq!(status, …)</code>, <code>body[&quot;status&quot;]</code></td></tr><tr><th scope="row">Fake an outside API</th><td><code>Http::fake()</code></td><td>Point the URL at a port nothing listens on, or run a small fake server</td></tr><tr><th scope="row">Where the tests live</th><td><code>tests/Feature</code></td><td><code>tests/</code>, a separate crate that sees only the public API</td></tr></tbody></table></div><p>One honest difference: <code>RefreshDatabase</code> wraps each test in a transaction, so it cannot test code that runs in another connection, like the service’s background batch. A database per test has no such limit, which is why it fits a service that works after the response.</p></div></div></section>
+<section class="tests" id="practice"><details><summary><span>Practice</span><small>Two more tests</small></summary>
+<div class="testbody"><div class="blocks"><div class="block"><h3>Exercise 1: the batch finishes</h3><p>Write a test that posts a batch with the analysis URL pointed at the fixture API (<code>http://127.0.0.1:8000/api/analyse</code>, started with <code>node build/fixtures/api.mjs</code> from this site’s repository), then polls <code>GET /batches/{id}</code> every 100 ms, up to 50 times, until the status is <code>done</code>, and checks <code>analysed</code>. A loop with <code>tokio::time::sleep</code>, not one long sleep: the test is as fast as the service.</p></div><div class="block"><h3>Exercise 2: protected and public routes, merged</h3><p>Rewrite <code>app</code> as problem 3’s answer suggests: a <code>protected</code> router with the two batch routes and the key check as <code>.layer</code>, a <code>public</code> router with <code>/health</code>, and <code>protected.merge(public)</code>. Run the tests: they are the proof that the rewrite changed nothing.</p></div></div></div></details></section>
+<section class="remember" id="remember"><h2>Remember</h2><ul><li>Test the router with <code>oneshot</code> and a database per test; a test is the cheapest guard against a refactor that changes who can reach a route.</li></ul>
+<button type="button" class="donebtn" data-scene="35" hidden>Mark this day as done</button></section>
+<section class="nextup"><p>Next: put the service next to your own Laravel app, behind the same Http client, and keep the tests running in CI. The Book’s chapters 16 (concurrency) and 17 (async) go deeper into what this week used.</p><nav class="pager" aria-label="Lessons">
+<a rel="prev" href="../34-service/"><small>← Week 5 · Day 6</small>Build the service</a>
+<span></span>
+</nav></section></article>
+</main>
+<footer class="credit">By <a href="https://sha-hin.github.io" data-umami-event="Visit portfolio">Mohamed Shahin</a> · PHP / Laravel developer · <a href="https://github.com/sha-hin/rust-playbook" data-umami-event="View source">Source on GitHub</a></footer>
+</div>
+<script id="course-data" type="application/json">{"lessons":[{"n":0,"title":"Day 0: Set up Rust","tags":["rustup","cargo","rust-analyzer","Rustlings"],"slug":"00-setup","ready":true,"label":"Day 0"},{"n":1,"title":"Cargo and your first program","tags":["cargo","Cargo.toml","println!"],"slug":"01-cargo","ready":true,"label":"Week 1 · Day 1"},{"n":2,"title":"Variables, types and functions","tags":["let","mut","shadowing","integer types","functions","if","loops"],"slug":"02-basics","ready":true,"label":"Week 1 · Day 2"},{"n":3,"title":"Ownership: who owns a value","tags":["ownership","move","String","Clone","Copy","drop"],"slug":"03-ownership","ready":true,"label":"Week 1 · Day 3"},{"n":4,"title":"Borrowing and slices","tags":["references","&mut","borrow checker","&str","slices"],"slug":"04-borrowing","ready":true,"label":"Week 1 · Day 4"},{"n":5,"title":"Structs, enums and match","tags":["struct","impl","enum","match","Option","if let"],"slug":"05-structs-enums","ready":true,"label":"Week 1 · Day 5"},{"n":6,"title":"Build logstat v1","tags":["std::env::args","std::fs","BufRead","process exit codes"],"slug":"06-logstat-v1","ready":true,"label":"Week 1 · Day 6"},{"n":7,"title":"Week 1 checkpoint","tags":["ownership","borrowing","match"],"slug":"07-checkpoint-1","ready":true,"label":"Week 1 · Day 7"},{"n":8,"title":"Modules and project layout","tags":["mod","pub","use","lib.rs","crates"],"slug":"08-modules","ready":true,"label":"Week 2 · Day 1"},{"n":9,"title":"Vec, String and HashMap","tags":["Vec","String","&str","HashMap","entry API"],"slug":"09-collections","ready":true,"label":"Week 2 · Day 2"},{"n":10,"title":"Result and the ? operator","tags":["Result","?","panic!","unwrap","error types"],"slug":"10-errors","ready":true,"label":"Week 2 · Day 3"},{"n":11,"title":"Generics and traits","tags":["generics","traits","impl Trait","trait bounds","derive"],"slug":"11-traits","ready":true,"label":"Week 2 · Day 4"},{"n":12,"title":"Lifetimes and tests","tags":["lifetimes","'a","#[test]","assert_eq!","cargo test"],"slug":"12-lifetimes-tests","ready":true,"label":"Week 2 · Day 5"},{"n":13,"title":"Build logstat v2","tags":["clap","thiserror","error enum","unit tests"],"slug":"13-logstat-v2","ready":true,"label":"Week 2 · Day 6"},{"n":14,"title":"Week 2 checkpoint","tags":["clippy","Result","traits"],"slug":"14-checkpoint-2","ready":true,"label":"Week 2 · Day 7"},{"n":15,"title":"Closures","tags":["closures","Fn","FnMut","FnOnce","move"],"slug":"15-closures","ready":true,"label":"Week 3 · Day 1"},{"n":16,"title":"Iterators","tags":["Iterator","map","filter","collect","fold"],"slug":"16-iterators","ready":true,"label":"Week 3 · Day 2"},{"n":17,"title":"serde and JSON","tags":["serde","serde_json","Serialize","Deserialize"],"slug":"17-serde","ready":true,"label":"Week 3 · Day 3"},{"n":18,"title":"Streaming CSV","tags":["csv","streaming","BufReader","error reports"],"slug":"18-csv","ready":true,"label":"Week 3 · Day 4"},{"n":19,"title":"Parallelism with rayon","tags":["rayon","par_iter","threads","Send","Sync"],"slug":"19-rayon","ready":true,"label":"Week 3 · Day 5"},{"n":20,"title":"Build csv2json","tags":["csv","serde","rayon","benchmark"],"slug":"20-csv2json","ready":true,"label":"Week 3 · Day 6"},{"n":21,"title":"Week 3 checkpoint","tags":["iterators","streaming"],"slug":"21-checkpoint-3","ready":true,"label":"Week 3 · Day 7"},{"n":22,"title":"async, await and tokio","tags":["async","await","tokio","spawn","join!"],"slug":"22-async","ready":true,"label":"Week 4 · Day 1"},{"n":23,"title":"HTTP with reqwest","tags":["reqwest","timeouts","buffer_unordered"],"slug":"23-reqwest","ready":true,"label":"Week 4 · Day 2"},{"n":24,"title":"Databases with sqlx","tags":["sqlx","PgPool","query_as!","transactions"],"slug":"24-sqlx","ready":true,"label":"Week 4 · Day 3"},{"n":25,"title":"Config and logging","tags":["dotenvy","tracing","exit codes"],"slug":"25-config-logging","ready":true,"label":"Week 4 · Day 4"},{"n":26,"title":"Calling Rust from Laravel","tags":["Process facade","stdin","stdout","stderr"],"slug":"26-laravel-process","ready":true,"label":"Week 4 · Day 5"},{"n":27,"title":"Build the Laravel worker","tags":["tokio","sqlx","Process"],"slug":"27-worker","ready":true,"label":"Week 4 · Day 6"},{"n":28,"title":"Week 4 checkpoint","tags":["failure handling"],"slug":"28-checkpoint-4","ready":true,"label":"Week 4 · Day 7"},{"n":29,"title":"Routing and handlers","tags":["axum","Router","Path","Query"],"slug":"29-axum-routing","ready":true,"label":"Week 5 · Day 1"},{"n":30,"title":"JSON in and out, with validation","tags":["Json","validator","422"],"slug":"30-axum-json","ready":true,"label":"Week 5 · Day 2"},{"n":31,"title":"Shared state","tags":["State","AppState","PgPool"],"slug":"31-axum-state","ready":true,"label":"Week 5 · Day 3"},{"n":32,"title":"Errors as responses","tags":["IntoResponse","AppError","status codes"],"slug":"32-axum-errors","ready":true,"label":"Week 5 · Day 4"},{"n":33,"title":"Middleware","tags":["tower-http","middleware","graceful shutdown"],"slug":"33-axum-middleware","ready":true,"label":"Week 5 · Day 5"},{"n":34,"title":"Build the service","tags":["axum","tokio::spawn","Http facade"],"slug":"34-service","ready":true,"label":"Week 5 · Day 6"},{"n":35,"title":"Tests and the Week 5 checkpoint","tags":["integration tests","oneshot"],"slug":"35-checkpoint-5","ready":true,"label":"Week 5 · Day 7"}],"concepts":[{"name":"cargo","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"Cargo.toml","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"println!","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"let","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"mut","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"shadowing","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"integer types","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"functions","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"if","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"loops","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"ownership","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"move","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"String","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Clone","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Copy","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"drop","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"references","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&mut","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"borrow checker","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&str","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"slices","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"struct","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"impl","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"enum","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"match","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"Option","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"if let","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"mod","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"pub","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"use","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"lib.rs","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"crates","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"Vec","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"HashMap","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"entry API","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"Result","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"?","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"panic!","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"unwrap","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"error types","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"generics","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"traits","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"impl Trait","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"trait bounds","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"derive","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"lifetimes","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"'a","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"#[test]","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"assert_eq!","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"cargo test","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"closures","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"Fn","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"FnMut","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"FnOnce","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"Iterator","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"map","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"filter","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"collect","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"fold","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"serde","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"serde_json","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"Serialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"Deserialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"csv","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"streaming","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"BufReader","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"error reports","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"rayon","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"par_iter","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"threads","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"Send","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"Sync","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"async","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"await","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"tokio","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"spawn","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"join!","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"reqwest","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":true},{"name":"timeouts","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":true},{"name":"buffer_unordered","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":true},{"name":"sqlx","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"PgPool","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"query_as!","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"transactions","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"dotenvy","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":true},{"name":"tracing","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":true},{"name":"exit codes","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":true},{"name":"Process facade","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"stdin","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"stdout","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"stderr","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"axum","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Router","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Path","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Query","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Json","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":true},{"name":"validator","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":true},{"name":"422","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":true},{"name":"State","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":true},{"name":"AppState","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":true},{"name":"IntoResponse","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":true},{"name":"AppError","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":true},{"name":"status codes","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":true},{"name":"tower-http","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":true},{"name":"middleware","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":true},{"name":"graceful shutdown","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":true}]}</script>
+<script src="../assets/site.js?v=d6f8148d61" defer></script>
+</body>
+</html>

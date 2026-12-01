@@ -31,4 +31,5 @@ export const blockKey = b => createHash('sha256').update(JSON.stringify({
   code: b.code, file: filePathOf(b), crate: b.crate || 'hello', deps: b.deps || [], files: b.files || {},
   broken: !!b.broken, expect: b.expect || null, run: b.run || null, test: b.test || null, db: b.db || null,
   clippy: !!b.clippy, allowWarnings: !!b.allowWarnings,
+  ...(b.devDeps ? { devDeps: b.devDeps } : {}),   // only when present, so older keys stay the same
 })).digest('hex').slice(0, 16);

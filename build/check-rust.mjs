@@ -11,7 +11,7 @@
 // Block fields used here:
 //   code, path ('src/main.rs' by default), broken + expect, run: true | { args, stdin, files, exit },
 //   test: true | { args, exit } (runs cargo test and records its report),
-//   crate (package name, 'hello' by default), deps (lines for [dependencies]), files (other source
+//   crate (package name, 'hello' by default), deps (lines for [dependencies]), devDeps ([dev-dependencies]), files (other source
 //   files of the same project: { 'src/parse.rs': '...' }), fragment (not compiled: a piece of a file),
 //   db (SQL run against the local Postgres before the block is built and run, to reset its tables),
 //   run.env (environment variables for the run; null removes one),
@@ -82,7 +82,7 @@ for (const file of files) {
     const dir = join(WORK, createHash('sha256').update(key).digest('hex').slice(0, 12), name);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(join(dir, 'src'), { recursive: true });
-    writeFileSync(join(dir, 'Cargo.toml'), `[package]\nname = "${name}"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\n${(b.deps || []).join('\n')}\n`);
+    writeFileSync(join(dir, 'Cargo.toml'), `[package]\nname = "${name}"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\n${(b.deps || []).join('\n')}\n${b.devDeps ? `\n[dev-dependencies]\n${b.devDeps.join('\n')}\n` : ''}`);
     const sources = { ...(b.files || {}), [filePathOf(b)]: b.code };
     for (const [p, src] of Object.entries(sources)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), src.replace(/\n?$/, '\n')); }
     if (!sources['src/main.rs'] && !sources['src/lib.rs']) writeFileSync(join(dir, 'src', 'lib.rs'), '');
@@ -108,7 +108,8 @@ for (const file of files) {
     // name the clippy lints it knowingly triggers (`clippy: ['question_mark']`); the lesson then says why.
     const fmt = spawnSync('rustfmt', ['--edition', '2024', '--check', filePathOf(b)], { cwd: dir, encoding: 'utf8' });
     if (fmt.status !== 0) { failures.push(`${where}: not formatted like cargo fmt:\n${fmt.stdout}`); continue; }
-    const lint = cargo(['clippy', '--quiet', '--message-format=short'], dir);
+    // A block that runs the tests has its tests linted too.
+    const lint = cargo(['clippy', '--quiet', '--message-format=short', ...(b.test ? ['--all-targets'] : [])], dir);
     const found = [...new Set(lint.stderr.split('\n').filter(l => /: warning: /.test(l)).map(l => l.replace(/^.*?: warning: /, '')))];
     if (found.length && !b.clippy && !b.allowWarnings) { failures.push(`${where}: clippy warnings:\n  ${found.join('\n  ')}`); continue; }
     if (b.clippy && !found.length) { failures.push(`${where}: expects clippy warnings, but clippy is happy`); continue; }

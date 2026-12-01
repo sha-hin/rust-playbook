@@ -62,11 +62,11 @@ export const LESSONS = [
   L(32, 5, 4, '32-axum-errors', 'Errors as responses', 'One AppError that turns every failure into the right status code, like Laravel’s exception handler.', ['IntoResponse', 'AppError', 'status codes']),
   L(33, 5, 5, '33-axum-middleware', 'Middleware', 'Tracing, timeouts, CORS, an API key check and graceful shutdown.', ['tower-http', 'middleware', 'graceful shutdown']),
   L(34, 5, 6, '34-service', 'Build the service', 'POST a batch, poll its status, and Laravel calls it with Http.', ['axum', 'tokio::spawn', 'Http facade'], 'build'),
-  L(35, 5, 7, '35-checkpoint-5', 'Tests and final checkpoint', 'Integration tests with oneshot, and the final exit check for the whole course.', ['integration tests', 'oneshot'], 'checkpoint'),
+  L(35, 5, 7, '35-checkpoint-5', 'Tests and the Week 5 checkpoint', 'Integration tests with oneshot and a fresh database per test, and the service’s exit check.', ['integration tests', 'oneshot'], 'checkpoint'),
 ];
 
 // Published lessons. Everything else shows as "Soon" on the overview.
-const READY = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]);
+const READY = new Set(Array.from({ length: 35 }, (_, i) => i + 1));
 for (const l of LESSONS) l.ready = READY.has(l.n);
 
 export const weekOf = lesson => WEEKS.find(w => w.n === lesson.week);

@@ -1730,5 +1730,14 @@
     "stdout": "",
     "stderr": "ERROR analysis_service: cannot run the service error=configuration: SERVICE_API_KEY must be at least 16 characters",
     "exit": 1
+  },
+  "95915638be05f201": {},
+  "a5046b936095413d": {
+    "test": "running 2 tests\ntest process::tests::averages_in_tenths ... ok\ntest process::tests::groups_answers_and_reports_what_cannot_be_analysed ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 8 tests\ntest a_body_that_is_not_json_gets_a_json_answer ... ok\ntest a_new_batch_is_accepted ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\ntest a_retry_returns_the_same_batch ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unknown_batch_is_not_found ... ok\ntest batches_need_the_key ... ok\ntest health_needs_no_key ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s",
+    "exit": 0
+  },
+  "54d4a1c1d5d01706": {
+    "test": "running 2 tests\ntest process::tests::averages_in_tenths ... ok\ntest process::tests::groups_answers_and_reports_what_cannot_be_analysed ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 8 tests\ntest a_body_that_is_not_json_gets_a_json_answer ... ok\ntest a_new_batch_is_accepted ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\ntest a_retry_returns_the_same_batch ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unknown_batch_is_not_found ... ok\ntest health_needs_no_key ... FAILED\ntest batches_need_the_key ... ok\n\nfailures:\n\n---- health_needs_no_key stdout ----\n\nthread 'health_needs_no_key' (25231) panicked at tests/api.rs:77:5:\nassertion `left == right` failed\n  left: 401\n right: 200\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    health_needs_no_key\n\ntest result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s",
+    "exit": 101
   }
 }
