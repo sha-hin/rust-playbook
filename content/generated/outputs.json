@@ -523,5 +523,235 @@
   "d1bcc62ca43fea63": {
     "stdout": "48020",
     "exit": 0
+  },
+  "7c6c5bd3632ca27a": {
+    "stdout": "false\ntrue\n45030",
+    "exit": 0
+  },
+  "382f1c8dba8aa0b2": {
+    "stdout": "1 nights allowed: false\n3 nights allowed: true\n7 nights allowed: true",
+    "exit": 0
+  },
+  "1b0668672988c819": {
+    "stdout": "long stays:  3\none night:   1",
+    "exit": 0
+  },
+  "fd575d1fdba891ab": {
+    "stdout": "1 errors",
+    "exit": 0
+  },
+  "e0a601daeca8d0f8": {
+    "compiler": "error[E0373]: closure may outlive the current function, but it borrows `minimum`, which is owned by the current function\n --> src/main.rs:2:5\n  |\n2 |     |nights| nights >= minimum\n  |     ^^^^^^^^           ------- `minimum` is borrowed here\n  |     |\n  |     may outlive borrowed value `minimum`\n  |\nnote: closure is returned here\n --> src/main.rs:2:5\n  |\n2 |     |nights| nights >= minimum\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^\nhelp: to force the closure to take ownership of `minimum` (and any other referenced variables), use the `move` keyword\n  |\n2 |     move |nights| nights >= minimum\n  |     ++++\n\nFor more information about this error, try `rustc --explain E0373`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "252a10a5e37633e5": {
+    "stdout": "2 nights, weekend: true\n2 nights, summer:  false",
+    "exit": 0
+  },
+  "d2985cb6fee3df31": {
+    "compiler": "error[E0382]: use of moved value: `send_report`\n  --> src/main.rs:10:5\n   |\n 9 |     send_report();\n   |     ------------- `send_report` moved due to this call\n10 |     send_report();\n   |     ^^^^^^^^^^^ value used here after move\n   |\nnote: closure cannot be invoked more than once because it moves the variable `report` out of its environment\n  --> src/main.rs:7:36\n   |\n 7 |     let send_report = move || send(report);\n   |                                    ^^^^^^\nnote: this value implements `FnOnce`, which causes it to be moved when called\n  --> src/main.rs:9:5\n   |\n 9 |     send_report();\n   |     ^^^^^^^^^^^\n\nFor more information about this error, try `rustc --explain E0382`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "0f42faf6ef83e083": {
+    "stdout": " 3 nights: weekly 45030, monthly 45030\n 7 nights: weekly 40527, monthly 45030\n28 nights: weekly 40527, monthly 33773",
+    "exit": 0
+  },
+  "288111045d5fbed0": {
+    "stdout": "Some(3)\nSome(7)\nNone",
+    "exit": 0
+  },
+  "81aa71d786d2dba3": {
+    "stdout": "[15510, 18500, 13000]\n[\"15510 cents\", \"18500 cents\", \"13000 cents\"]",
+    "exit": 0
+  },
+  "54cad1eade3233a7": {
+    "compiler": "error[E0283]: type annotations needed\n --> src/main.rs:4:9\n  |\n4 |     let with_tax = nightly_cents.iter().map(|cents| cents + 500).collect();\n  |         ^^^^^^^^                                                 ------- type must be known at this point\n  |\n  = note: the type must implement `FromIterator<u64>`\nnote: required by a bound in `collect`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/iter/traits/iterator.rs:2077:4\nhelp: consider giving `with_tax` an explicit type\n  |\n4 |     let with_tax: Vec<_> = nightly_cents.iter().map(|cents| cents + 500).collect();\n  |                 ++++++++\n\nFor more information about this error, try `rustc --explain E0283`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "a0d39920034b5a3e": {
+    "stdout": "4 entries, 2 errors, 48020 cents",
+    "exit": 0
+  },
+  "85fbdd467fca03b4": {
+    "warnings": "warning: unused `Map` that must be used\n --> src/main.rs:4:5\n  |\n4 | /     ids.iter()\n5 | |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  | |________________________________________________________________^\n  |\n  = note: iterators are lazy and do nothing unless consumed\n  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default\nhelp: use `let _ = ...` to ignore the resulting value\n  |\n4 |     let _ = ids.iter()\n  |     +++++++\n\nwarning: `Iterator::map` call that discard the iterator's values\n --> src/main.rs:5:10\n  |\n5 |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  |          ^^^^--------------------------------------------------^\n  |          |   |\n  |          |   this function returns `()`, which is likely not what you wanted\n  |          |   called `Iterator::map` with callable that returns `()`\n  |          after this call to map, the resulting iterator is `impl Iterator<Item = ()>`, which means the only information carried by the iterator is the number of items\n  |\n  = note: `Iterator::map`, like many of the methods on `Iterator`, gets executed lazily, meaning that its effects won't be visible until it is iterated\n  = note: `#[warn(map_unit_fn)]` (part of `#[warn(unused)]`) on by default\nhelp: you might have meant to use `Iterator::for_each`\n  |\n5 -         .map(|id| println!(\"sending reminder for booking {id}\"));\n5 +         .for_each(|id| println!(\"sending reminder for booking {id}\"));\n  |",
+    "stdout": "done",
+    "stderr": "warning: unused `Map` that must be used\n --> src/main.rs:4:5\n  |\n4 | /     ids.iter()\n5 | |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  | |________________________________________________________________^\n  |\n  = note: iterators are lazy and do nothing unless consumed\n  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default\nhelp: use `let _ = ...` to ignore the resulting value\n  |\n4 |     let _ = ids.iter()\n  |     +++++++\n\nwarning: `Iterator::map` call that discard the iterator's values\n --> src/main.rs:5:10\n  |\n5 |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  |          ^^^^--------------------------------------------------^\n  |          |   |\n  |          |   this function returns `()`, which is likely not what you wanted\n  |          |   called `Iterator::map` with callable that returns `()`\n  |          after this call to map, the resulting iterator is `impl Iterator<Item = ()>`, which means the only information carried by the iterator is the number of items\n  |\n  = note: `Iterator::map`, like many of the methods on `Iterator`, gets executed lazily, meaning that its effects won't be visible until it is iterated\n  = note: `#[warn(map_unit_fn)]` (part of `#[warn(unused)]`) on by default\nhelp: you might have meant to use `Iterator::for_each`\n  |\n5 -         .map(|id| println!(\"sending reminder for booking {id}\"));\n5 +         .for_each(|id| println!(\"sending reminder for booking {id}\"));\n  |",
+    "exit": 0
+  },
+  "55e685c5a7dceaff": {
+    "stdout": "line 2: #0 /var/www/app/Actions/ConfirmBooking.php(41)\nline 3: [2026-11-30 09:41:04] production.INFO: Booking confirmed\nline 4: [2026-11-30 11:30:12] production.ERROR: cURL error 28",
+    "exit": 0
+  },
+  "f23810f4e52d9d5a": {
+    "stdout": "[\"ERROR\", \"INFO\", \"ERROR\", \"CRITICAL\"]",
+    "exit": 0
+  },
+  "d8e55256149bf20d": {
+    "stdout": "{\"Aarhus loft\": 12500, \"Nyhavn flat\": 15010}",
+    "exit": 0
+  },
+  "a00e0d4977557c37": {
+    "stdout": "Ok([3, 7, 2])\nErr(ParseIntError { kind: InvalidDigit })",
+    "exit": 0
+  },
+  "9249042793877bd2": {
+    "stdout": "longest 14, any month-long: false, first week-long at Some(1)",
+    "exit": 0
+  },
+  "ce781e36fdbbe391": {
+    "stdout": "{\"id\":5521,\"guest\":\"Lina\",\"nights\":3,\"total_cents\":45030}\n{\n  \"id\": 5521,\n  \"guest\": \"Lina\",\n  \"nights\": 3,\n  \"total_cents\": 45030\n}",
+    "exit": 0
+  },
+  "05eea0b398d1aeb6": {
+    "stdout": "Booking { id: 5521, guest: \"Lina\", nights: 3 }\n#5521: Lina stays 3 nights",
+    "exit": 0
+  },
+  "1a71aab2d1dcd04e": {
+    "stdout": "rejected: missing field `nights` at line 1 column 29\nrejected: invalid type: string \"three\", expected u32 at line 1 column 47\nrejected: invalid value: integer `-1`, expected u32 at line 1 column 42\nrejected: EOF while parsing an object at line 1 column 41",
+    "exit": 0
+  },
+  "b32a1d20e311b313": {
+    "stdout": "Payout { booking_id: 5521, total_cents: 45030, kind: \"host\" }\n{\"bookingId\":5521,\"totalCents\":45030,\"type\":\"host\"}",
+    "exit": 0
+  },
+  "eee81b1fa3b32a1a": {
+    "stdout": "#5521 scored 5, comment Some(\"Lovely flat\"), tags [\"clean\"]\n#5530 scored 4, comment None, tags []",
+    "exit": 0
+  },
+  "dce1a79f4ef357ea": {
+    "stdout": "2 of 41:\n  #1 Confirmed\n  #2 Pending\nrejected: unknown variant `refunded`, expected one of `pending`, `confirmed`, `cancelled` at line 1 column 40",
+    "exit": 0
+  },
+  "3e8bbecb79620c1e": {
+    "stdout": "event evt_1QX2, attempt 2, booking None",
+    "exit": 0
+  },
+  "b0212146fcfa6b2e": {
+    "stdout": "Some(\"Illuminate\\\\Database\\\\QueryException\")\nNone",
+    "exit": 0
+  },
+  "eed4168f75397e71": {
+    "stdout": "headers: StringRecord([\"evaluation_id\", \"school\", \"question\", \"score\", \"comment\"])\n5 fields: StringRecord([\"1001\", \"Alexandria STEM\", \"Q1\", \"5\", \"Clear explanations\"])\n5 fields: StringRecord([\"1001\", \"Alexandria STEM\", \"Q2\", \"4\", \"\"])\n5 fields: StringRecord([\"1002\", \"Cairo Language School\", \"Q1\", \"3\", \"Too fast\"])\n5 fields: StringRecord([\"1002\", \"Cairo Language School\", \"Q2\", \"five\", \"\"])\n5 fields: StringRecord([\"1003\", \"Giza Primary\", \"Q1\", \"9\", \"\"])\n5 fields: StringRecord([\"1003\", \"Giza Primary\", \"Q2\", \"2\", \"Needs more examples, and a slower pace\"])",
+    "exit": 0
+  },
+  "da5b6b35af382fe0": {
+    "stdout": "1001 Alexandria STEM Q1: 5 Some(\"Clear explanations\")\n1001 Alexandria STEM Q2: 4 None\n1002 Cairo Language School Q1: 3 Some(\"Too fast\")",
+    "stderr": "Error: Error(Deserialize { pos: Some(Position { byte: 157, line: 5, record: 4 }), err: DeserializeError { field: Some(3), kind: ParseInt(ParseIntError { kind: InvalidDigit }) } })",
+    "exit": 1
+  },
+  "ba9765d5bf9b0aa9": {
+    "stdout": "#1001 Alexandria STEM Q1: 5 Some(\"Clear explanations\")\n#1001 Alexandria STEM Q2: 4 None\n#1002 Cairo Language School Q1: 3 Some(\"Too fast\")\n#1003 Giza Primary Q1: 9 None\n#1003 Giza Primary Q2: 2 Some(\"Needs more examples, and a slower pace\")",
+    "stderr": "skipped line 5: CSV deserialize error: record 4 (line: 5, byte: 157): field 3: invalid digit found in string\n5 rows read, 1 skipped",
+    "exit": 0
+  },
+  "035fd2d9a0806baf": {
+    "stdout": "#1001 Alexandria STEM Q1: 5 Some(\"Clear explanations\")\n#1001 Alexandria STEM Q2: 4 None\n#1002 Cairo Language School Q1: 3 Some(\"Too fast\")\n#1003 Giza Primary Q2: 2 Some(\"Needs more examples, and a slower pace\")",
+    "stderr": "skipped line 5: CSV deserialize error: record 4 (line: 5, byte: 157): field 3: invalid digit found in string\nskipped line 6: score 9 is outside 1 to 5\n4 rows read, 2 skipped",
+    "exit": 0
+  },
+  "d5e1b194d6b094b7": {
+    "stdout": "school,answers,average_tenths\nAlexandria STEM,2,45\n\"Giza Primary, east campus\",1,20",
+    "exit": 0
+  },
+  "020dcfa1e86bae42": {
+    "stdout": "#1001 Alexandria STEM Q1: 5 Some(\"Clear explanations\")\n#1002 Cairo Language School Q1: 3 None",
+    "exit": 0
+  },
+  "81a2539751b47a93": {
+    "stdout": "school,answers,average_tenths\nAlexandria STEM,2,45\nCairo Language School,1,30\nGiza Primary,1,20",
+    "stderr": "skipped line 5: CSV deserialize error: record 4 (line: 5, byte: 157): field 3: invalid digit found in string\nskipped line 6: score 9 is outside 1 to 5",
+    "exit": 0
+  },
+  "d51474863ae34e39": {
+    "stdout": "total 3000000",
+    "exit": 0
+  },
+  "e7820b12d5fc673f": {
+    "compiler": "error[E0277]: `Rc<String>` cannot be sent between threads safely\n --> src/main.rs:8:32\n  |\n8 |     let handle = thread::spawn(move || println!(\"{shared}\"));\n  |                  ------------- -------^^^^^^^^^^^^^^^^^^^^^\n  |                  |             |\n  |                  |             `Rc<String>` cannot be sent between threads safely\n  |                  |             within this `{closure@src/main.rs:8:32: 8:39}`\n  |                  required by a bound introduced by this call\n  |\n  = help: within `{closure@src/main.rs:8:32: 8:39}`, the trait `Send` is not implemented for `Rc<String>`\nnote: required because it's used within this closure\n --> src/main.rs:8:32\n  |\n8 |     let handle = thread::spawn(move || println!(\"{shared}\"));\n  |                                ^^^^^^^\nnote: required by a bound in `spawn`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/thread/functions.rs:125:0\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "02ac27fc1693a378": {
+    "stdout": "1800000 words, in parallel 1800000",
+    "exit": 0
+  },
+  "83e35abed079bffe": {
+    "compiler": "error[E0596]: cannot borrow `total` as mutable, as it is a captured variable in a `Fn` closure\n --> src/main.rs:7:40\n  |\n5 |     let mut total: u64 = 0;\n  |         --------- `total` declared here, outside the closure\n6 |\n7 |     scores.par_iter().for_each(|score| total += score);\n  |                       -----------------^^^^^----------\n  |                       |        |       |\n  |                       |        |       cannot borrow as mutable\n  |                       |        in this closure\n  |                       expects `Fn` instead of `FnMut`\n\nFor more information about this error, try `rustc --explain E0596`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "bc5ea3e174ccf8e5": {
+    "stdout": "\"Too  FAST!!\" → \"too fast\"\n\"Clear explanations, thank you.\" → \"clear explanations thank you\"\n\"شرح واضح جدا\" → \"شرح واضح جدا\"\n\"\" → \"\"",
+    "exit": 0
+  },
+  "82812c08c0a66d68": {
+    "stdout": "batch of 3: [\"too fast\", \"clear thank you\", \"needs more examples\"]\nbatch of 2: [\"ok\", \"great teacher\"]",
+    "exit": 0
+  },
+  "7a82a4796e38c24e": {},
+  "bd37071697ba3a09": {},
+  "6e6de3c2abd57c96": {},
+  "f49a50ae8c33167c": {},
+  "c9c8d4b3e43a45dd": {},
+  "ae7ad55b024701fa": {
+    "test": "running 8 tests\ntest convert::tests::reports_the_line_each_rejected_row_starts_on ... ok\ntest convert::tests::writes_good_rows_and_rejects_bad_ones ... ok\ntest row::tests::a_comment_of_only_punctuation_becomes_none ... ok\ntest convert::tests::the_batch_size_does_not_change_the_result ... ok\ntest row::tests::cleans_a_good_answer ... ok\ntest row::tests::keeps_arabic_words_apart ... ok\ntest row::tests::rejects_bad_question_codes ... ok\ntest row::tests::rejects_scores_outside_the_scale ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 0
+  },
+  "89bec912a7f0433b": {
+    "stdout": "",
+    "stderr": "csv2json: 8 rows, 5 written to answers.jsonl, 3 rejected (see errors.csv)",
+    "exit": 0
+  },
+  "f1f3900ecf0dff12": {
+    "stdout": "{\"evaluation_id\":1001,\"school\":\"Alexandria STEM\",\"question\":\"Q1\",\"score\":5,\"comment\":\"clear explanations\",\"words\":2}\n{\"evaluation_id\":1001,\"school\":\"Alexandria STEM\",\"question\":\"Q2\",\"score\":4,\"comment\":null,\"words\":0}\n{\"evaluation_id\":1002,\"school\":\"Cairo Language School\",\"question\":\"Q1\",\"score\":3,\"comment\":\"too fast\",\"words\":2}\n{\"evaluation_id\":1003,\"school\":\"Giza Primary\",\"question\":\"Q2\",\"score\":2,\"comment\":\"needs more examples and a slower pace\",\"words\":7}\n{\"evaluation_id\":1005,\"school\":\"Aswan Secondary\",\"question\":\"Q1\",\"score\":4,\"comment\":\"شرح واضح جدا شكرا\",\"words\":4}",
+    "stderr": "csv2json: 8 rows, 5 written to stdout, 3 rejected (add --errors <file> to see why)",
+    "exit": 0
+  },
+  "ff9455f8d7aa968c": {
+    "stdout": "line,reason\n5,\"CSV deserialize error: record 4 (line: 5, byte: 162): field 3: invalid digit found in string\"\n6,score 9 is outside 1 to 5\n9,\"CSV deserialize error: record 7 (line: 9, byte: 286): expected field, but got end of row\"",
+    "stderr": "csv2json: 8 rows, 5 written to answers.jsonl, 3 rejected (listed above)",
+    "exit": 0
+  },
+  "e614d53966a98d69": {
+    "stdout": "",
+    "stderr": "csv2json: cannot create out/answers.jsonl: No such file or directory (os error 2)",
+    "exit": 1
+  },
+  "49fa91e492f678cf": {
+    "stdout": "",
+    "stderr": "error: invalid value '0' for '--batch <BATCH>': number would be zero for non-zero type\n\nFor more information, try '--help'.",
+    "exit": 2
+  },
+  "bbc32bae949642fc": {
+    "stdout": "rejected: 'four': invalid digit found in string",
+    "exit": 0
+  },
+  "5a9df99d5f5277f5": {
+    "stdout": "scores: [5, 3, 2]\nrejected: 'four': invalid digit found in string\nrejected: '': cannot parse integer from empty string",
+    "exit": 0
+  },
+  "fb610e408e669805": {
+    "compiler": "error[E0502]: cannot borrow `rejected` as immutable because it is also borrowed as mutable\n  --> src/main.rs:9:16\n   |\n 3 |     let mut reject = |line: u64, reason: &str| {\n   |                      ------------------------- mutable borrow occurs here\n 4 |         rejected += 1;\n   |         -------- first borrow occurs due to use of `rejected` in closure\n...\n 9 |     println!(\"{rejected} rejected so far\");\n   |                ^^^^^^^^ immutable borrow occurs here\n10 |     reject(9, \"missing fields\");\n   |     ------ mutable borrow later used here\n\nFor more information about this error, try `rustc --explain E0502`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "faf560b1fd43ef91": {
+    "stdout": "2 rejected",
+    "stderr": "line 5: score is not a number\nline 9: missing fields",
+    "exit": 0
+  },
+  "e00d52242c26f2e4": {
+    "compiler": "error[E0596]: cannot borrow `cleaned` as mutable, as it is a captured variable in a `Fn` closure\n --> src/main.rs:9:23\n  |\n5 |     let mut cleaned: Vec<String> = Vec::new();\n  |         ----------- `cleaned` declared here, outside the closure\n...\n9 |         .for_each(|c| cleaned.push(c.to_lowercase()));\n  |          -------------^^^^^^^------------------------\n  |          |        |   |\n  |          |        |   cannot borrow as mutable\n  |          |        in this closure\n  |          expects `Fn` instead of `FnMut`\n\nFor more information about this error, try `rustc --explain E0596`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+  },
+  "1cb39bd1026e28fa": {
+    "stdout": "[\"too  fast!!\", \"clear, thank you.\", \"ok\"]",
+    "exit": 0
+  },
+  "e384940cc46ab28b": {
+    "stdout": "#1001: 5 \"Clear explanations\"\nrejected: missing field `comment` at line 1 column 35",
+    "exit": 0
+  },
+  "921622690b0f943a": {
+    "stdout": "#1001: 5 Some(\"Clear explanations\")\n#1002: 3 None",
+    "exit": 0
+  },
+  "9cbeee6b2f18b4d4": {
+    "stdout": "8 rows in, 6 rows out: [\"r1\", \"r2\", \"r3\", \"r4\", \"r5\", \"r6\"]",
+    "exit": 0
+  },
+  "160f9e4cc5e4b0d0": {
+    "stdout": "8 rows in, 8 rows out: [\"r1\", \"r2\", \"r3\", \"r4\", \"r5\", \"r6\", \"r7\", \"r8\"]",
+    "exit": 0
   }
 }

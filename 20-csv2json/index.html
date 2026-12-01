@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Build csv2json: Rust for PHP developers, week 3 day 6 | Rust Playbook</title>
+<meta name="description" content="Build day: csv2json in Rust. Stream a 1-million-row survey export, validate and normalise every answer in parallel batches with rayon, write JSON Lines and a CSV of rejected rows, then benchmark it against the same tool in PHP 8.3.">
+<link rel="canonical" href="https://sha-hin.github.io/rust-playbook/20-csv2json/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Mohamed Shahin">
+<meta name="theme-color" content="#f1f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1218" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Rust Playbook">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build csv2json: Rust for PHP developers, week 3 day 6 | Rust Playbook">
+<meta property="og:description" content="Build day: csv2json in Rust. Stream a 1-million-row survey export, validate and normalise every answer in parallel batches with rayon, write JSON Lines and a CSV of rejected rows, then benchmark it against the same tool in PHP 8.3.">
+<meta property="og:url" content="https://sha-hin.github.io/rust-playbook/20-csv2json/">
+<meta property="og:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rust Playbook: Rust for Laravel developers in 5 weeks">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build csv2json: Rust for PHP developers, week 3 day 6 | Rust Playbook">
+<meta name="twitter:description" content="Build day: csv2json in Rust. Stream a 1-million-row survey export, validate and normalise every answer in parallel batches with rayon, write JSON Lines and a CSV of rejected rows, then benchmark it against the same tool in PHP 8.3.">
+<meta name="twitter:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg?v=e2c88b3775" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=66af98b80c">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="37b7903a-c779-475f-b20f-18fe98cd4d70" data-domains="sha-hin.github.io"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 3, Day 6: Build csv2json","description":"Build day: csv2json in Rust. Stream a 1-million-row survey export, validate and normalise every answer in parallel batches with rayon, write JSON Lines and a CSV of rejected rows, then benchmark it against the same tool in PHP 8.3.","url":"https://sha-hin.github.io/rust-playbook/20-csv2json/","mainEntityOfPage":"https://sha-hin.github.io/rust-playbook/20-csv2json/","image":"https://sha-hin.github.io/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"isPartOf":{"@id":"https://sha-hin.github.io/rust-playbook/#website"},"about":["csv","serde","rayon","benchmark","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.github.io/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 3, Day 6: Build csv2json","item":"https://sha-hin.github.io/rust-playbook/20-csv2json/"}]}]}</script>
+</head>
+<body data-page="20-csv2json" data-prefix="../">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#8a94a3"/></marker>
+<marker id="arx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#d1453b"/></marker>
+</defs></svg>
+<div class="wrap">
+<div class="topbar">
+<a class="brand" href="../">Rust Playbook</a>
+<div class="tools">
+<button type="button" class="searchbtn" aria-label="Search lessons and concepts (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><span class="keys" aria-hidden="true"><kbd class="k-mod">Ctrl</kbd><kbd>K</kbd></span></button>
+<button type="button" class="iconbtn theme-toggle" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</div>
+<main>
+<article class="chapter"><header class="chead">
+<p class="crumbs"><a href="../">Course</a> › Week 3 · Iterators, real data, speed › Day 6 · lesson 20 of 35 · 55 min reading + 2–3 h practice</p>
+<h1>Build csv2json</h1>
+<p class="subtitle">100K survey rows to JSON Lines with validation, benchmarked against PHP.</p>
+<p class="tags"><span class="ptag">csv</span><span class="ptag">serde</span><span class="ptag">rayon</span><span class="ptag">benchmark</span></p>
+</header>
+<details class="toc scene-toc"><summary>On this page</summary><ol><li><a href="#task">The task</a></li><li><a href="#the-layout">The layout</a></li><li><a href="#step-1-dependencies">Step 1: dependencies</a></li><li><a href="#step-2-what-can-stop-a-run">Step 2: what can stop a run</a></li><li><a href="#step-3-one-answer-validated-and-cleaned">Step 3: one answer, validated and cleaned</a></li><li><a href="#step-4-stream-batch-convert-in-parallel-write-in">Step 4: stream, batch, convert in parallel, write in order</a></li><li><a href="#step-5-main-rs">Step 5: main.rs</a></li><li><a href="#run-the-tests">Run the tests</a></li><li><a href="#run-it">Run it</a></li><li><a href="#the-benchmark-the-same-tool-in-php">The benchmark: the same tool in PHP</a></li><li><a href="#php">Where it fits in Laravel</a></li><li><a href="#practice">Practice</a></li><li><a href="#remember">Remember</a></li></ol></details>
+<section class="lead"><p>This week’s tool joins everything the week taught: closures and iterators, serde, the csv crate and rayon. It turns a school-evaluation export into JSON Lines, one validated answer per line, the format an AI analysis pipeline or a bulk insert reads most easily.</p><p>Then the question the course started with: is it worth it? The same tool in PHP, the same input, measured on the same machine.</p></section>
+<section class="incident task" id="task" aria-label="The task">
+<p class="inc-head"><span class="inc-dot" aria-hidden="true"></span>#data<span class="inc-when">Wednesday 15:40</span></p>
+<p class="inc-msg"><span class="inc-who">Sara · data</span>The weekly evaluation export is over a million answers now. The Laravel import job reads it with <code>collect()</code>, hits the memory limit at about 600K rows, and when it does finish, a few bad rows have quietly become score 0.</p><p class="inc-msg"><span class="inc-who">Sara · data</span>What the analysis pipeline wants: JSON Lines, comments cleaned (lower-case, no punctuation, and Arabic must survive), and <b>every</b> rejected row listed with its line number so the schools can fix their data.</p>
+</section>
+<section id="the-layout"><h2>The layout</h2><p>The same shape as logstat v2: a library that does the work, a thin <code>main.rs</code>.</p><div class="blocks"><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">csv2json/</span></div>
+<pre class="code"><code><span class="t">csv2json/</span>
+<span class="c">├──</span> Cargo.toml
+<span class="c">└──</span> <span class="t">src/</span>
+    <span class="c">├──</span> main.rs      <span class="c">(flags, files, the summary line)</span>
+    <span class="c">├──</span> lib.rs       <span class="c">(declares the modules)</span>
+    <span class="c">├──</span> error.rs     <span class="c">(ConvertError: what stops a run)</span>
+    <span class="c">├──</span> row.rs       <span class="c">(Answer in, Cleaned out: validation and normalising)</span>
+    <span class="c">└──</span> convert.rs   <span class="c">(stream, batch, convert in parallel, write in order)</span></code></pre>
+</div></div></div></section>
+<section id="step-1-dependencies"><h2>Step 1: dependencies</h2><div class="blocks"><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">terminal</span></div>
+<pre class="code"><code><span class="f">cargo</span> new csv2json &amp;&amp; cd csv2json
+<span class="f">cargo</span> add clap <span class="v">--features</span> derive
+<span class="f">cargo</span> add serde <span class="v">--features</span> derive
+<span class="f">cargo</span> add csv rayon serde_json thiserror</code></pre>
+</div></div><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">Cargo.toml</span></div>
+<pre class="code"><code><span class="k">[package]</span>
+<span class="t">name</span> = <span class="s">&quot;csv2json&quot;</span>
+<span class="t">version</span> = <span class="s">&quot;0.1.0&quot;</span>
+<span class="t">edition</span> = <span class="s">&quot;2024&quot;</span>
+<span class="k">
+[dependencies]</span>
+<span class="t">clap</span> = { <span class="t">version</span> = <span class="s">&quot;4.6.10&quot;</span>, <span class="t">features</span> = [<span class="s">&quot;derive&quot;</span>] }
+<span class="t">csv</span> = <span class="s">&quot;1.4.0&quot;</span>
+<span class="t">rayon</span> = <span class="s">&quot;1.12.0&quot;</span>
+<span class="t">serde</span> = { <span class="t">version</span> = <span class="s">&quot;1.0.229&quot;</span>, <span class="t">features</span> = [<span class="s">&quot;derive&quot;</span>] }
+<span class="t">serde_json</span> = <span class="s">&quot;1.0.154&quot;</span>
+<span class="t">thiserror</span> = <span class="s">&quot;2.0.21&quot;</span>
+<span class="k">
+[profile.release]</span>
+<span class="t">codegen-units</span> = <span class="n">1</span></code></pre>
+</div><p>The <code>[profile.release]</code> line is optional: it makes the release build slower to compile and a little faster to run, by letting the compiler optimise the whole crate at once. The benchmark below uses it.</p></div></div></section>
+<section id="step-2-what-can-stop-a-run"><h2>Step 2: what can stop a run</h2><div class="blocks"><div class="block"><p>A bad row is <b>not</b> an error here: it is expected, reported and skipped. <code>ConvertError</code> is only for what makes the whole run impossible: a file that cannot be opened or created, a CSV that cannot be read, a disk that cannot be written to.</p><p><code>#[from]</code> (from the <a href="../14-checkpoint-2/">Week 2 checkpoint</a>) lets <code>?</code> convert <code>csv::Error</code> and <code>io::Error</code> on its own. <code>Open</code> and <code>Create</code> carry the path instead, because “No such file or directory” without the file name helps nobody.</p><div class="codebox">
+<div class="filehead"><span class="path">src/error.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="k">use</span> std::io;
+
+<span class="k">use</span> thiserror::<span class="t">Error</span>;
+
+<span class="c">/// Everything that stops a conversion. A bad row is not an error: it is reported and skipped.</span>
+<span class="c">#[derive(Debug, Error)]</span>
+<span class="k">pub</span> <span class="k">enum</span> <span class="t">ConvertError</span> {
+    <span class="c">#[error(&quot;cannot open {path}: {source}&quot;)]</span>
+    <span class="t">Open</span> { path: <span class="t">String</span>, source: io::<span class="t">Error</span> },
+
+    <span class="c">#[error(&quot;cannot create {path}: {source}&quot;)]</span>
+    <span class="t">Create</span> { path: <span class="t">String</span>, source: io::<span class="t">Error</span> },
+
+    <span class="c">#[error(&quot;cannot read the CSV: {0}&quot;)]</span>
+    <span class="t">Csv</span>(<span class="c">#[from]</span> csv::<span class="t">Error</span>),
+
+    <span class="c">#[error(&quot;cannot write the output: {0}&quot;)]</span>
+    <span class="t">Write</span>(<span class="c">#[from]</span> io::<span class="t">Error</span>),
+}</code></pre>
+</div></div></div></section>
+<section id="step-3-one-answer-validated-and-cleaned"><h2>Step 3: one answer, validated and cleaned</h2><div class="blocks"><div class="block"><p><code>Answer</code> is the row as exported, <code>Cleaned</code> the row as written. <code>clean</code> takes ownership of an <code>Answer</code> (it is not needed afterwards) and returns a <code>Cleaned</code> or the reason it was rejected, as a <code>String</code>.</p><p>Three <code>Option</code> methods do the comment in one chain. <code>as_deref()</code> turns <code>Option&lt;String&gt;</code> into <code>Option&lt;&amp;str&gt;</code>, a borrow, without moving the String. <code>map(normalise)</code> runs <code>normalise</code> on the text if there is one; a function name works wherever a closure is expected. <code>filter(…)</code> turns <code>Some(&quot;&quot;)</code> into <code>None</code>, so a comment that was only punctuation is written as missing, not as an empty string.</p><p><code>normalise</code> is the <a href="../19-rayon/">rayon lesson’s</a> function, unchanged, and its last test is the Arabic comma case from that lesson.</p><div class="codebox">
+<div class="filehead"><span class="path">src/row.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="k">use</span> serde::{<span class="t">Deserialize</span>, <span class="t">Serialize</span>};
+
+<span class="c">/// One answer, as exported: evaluation_id,school,question,score,comment</span>
+<span class="c">#[derive(Deserialize)]</span>
+<span class="k">pub</span> <span class="k">struct</span> <span class="t">Answer</span> {
+    <span class="k">pub</span> evaluation_id: <span class="k">u64</span>,
+    <span class="k">pub</span> school: <span class="t">String</span>,
+    <span class="k">pub</span> question: <span class="t">String</span>,
+    <span class="k">pub</span> score: <span class="k">u8</span>,
+    <span class="k">pub</span> comment: <span class="t">Option</span>&lt;<span class="t">String</span>&gt;,
+}
+
+<span class="c">/// One answer, as written to the JSON Lines file.</span>
+<span class="c">#[derive(Serialize)]</span>
+<span class="k">pub</span> <span class="k">struct</span> <span class="t">Cleaned</span> {
+    <span class="k">pub</span> evaluation_id: <span class="k">u64</span>,
+    <span class="k">pub</span> school: <span class="t">String</span>,
+    <span class="k">pub</span> question: <span class="t">String</span>,
+    <span class="k">pub</span> score: <span class="k">u8</span>,
+    <span class="k">pub</span> comment: <span class="t">Option</span>&lt;<span class="t">String</span>&gt;,
+    <span class="k">pub</span> words: <span class="k">usize</span>,
+}
+
+<span class="c">/// The rules a type cannot express. Returns the cleaned answer, or why it was rejected.</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="f">clean</span>(answer: <span class="t">Answer</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">Cleaned</span>, <span class="t">String</span>&gt; {
+    <span class="k">if</span> !(<span class="n">1</span>..=<span class="n">5</span>).<span class="f">contains</span>(&amp;answer.score) {
+        <span class="k">return</span> <span class="t">Err</span>(<span class="f">format!</span>(<span class="s">&quot;score {} is outside 1 to 5&quot;</span>, answer.score));
+    }
+    <span class="k">let</span> school = answer.school.<span class="f">trim</span>();
+    <span class="k">if</span> school.<span class="f">is_empty</span>() {
+        <span class="k">return</span> <span class="t">Err</span>(<span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;school is empty&quot;</span>));
+    }
+    <span class="k">if</span> !<span class="f">is_question</span>(&amp;answer.question) {
+        <span class="k">return</span> <span class="t">Err</span>(<span class="f">format!</span>(<span class="s">&quot;question '{}' is not like Q1&quot;</span>, answer.question));
+    }
+
+    <span class="k">let</span> comment = answer
+        .comment
+        .<span class="f">as_deref</span>()
+        .<span class="f">map</span>(normalise)
+        .<span class="f">filter</span>(|c| !c.<span class="f">is_empty</span>());
+    <span class="k">let</span> words = comment.<span class="f">as_deref</span>().<span class="f">map_or</span>(<span class="n">0</span>, |c| c.<span class="f">split</span>(<span class="s">' '</span>).<span class="f">count</span>());
+    <span class="t">Ok</span>(<span class="t">Cleaned</span> {
+        evaluation_id: answer.evaluation_id,
+        school: school.<span class="f">to_string</span>(),
+        question: answer.question,
+        score: answer.score,
+        comment,
+        words,
+    })
+}
+
+<span class="c">/// &quot;Q&quot; followed by one or more digits.</span>
+<span class="k">fn</span> <span class="f">is_question</span>(text: &amp;<span class="k">str</span>) -&gt; <span class="k">bool</span> {
+    <span class="k">match</span> text.<span class="f">strip_prefix</span>(<span class="s">'Q'</span>) {
+        <span class="t">Some</span>(digits) =&gt; !digits.<span class="f">is_empty</span>() &amp;&amp; digits.<span class="f">chars</span>().<span class="f">all</span>(|c| c.<span class="f">is_ascii_digit</span>()),
+        <span class="t">None</span> =&gt; <span class="k">false</span>,
+    }
+}
+
+<span class="c">/// Lower-case letters and digits; anything else becomes one space: &quot;Too  FAST!!&quot; → &quot;too fast&quot;.</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="f">normalise</span>(comment: &amp;<span class="k">str</span>) -&gt; <span class="t">String</span> {
+    <span class="k">let</span> <span class="k">mut</span> out = <span class="t">String</span>::<span class="f">with_capacity</span>(comment.<span class="f">len</span>());
+    <span class="k">for</span> c <span class="k">in</span> comment.<span class="f">chars</span>() {
+        <span class="k">if</span> c.<span class="f">is_alphanumeric</span>() {
+            out.<span class="f">extend</span>(c.<span class="f">to_lowercase</span>());
+        } <span class="k">else</span> <span class="k">if</span> !out.<span class="f">is_empty</span>() &amp;&amp; !out.<span class="f">ends_with</span>(<span class="s">' '</span>) {
+            out.<span class="f">push</span>(<span class="s">' '</span>);
+        }
+    }
+    out.<span class="f">trim_end</span>().<span class="f">to_string</span>()
+}
+
+<span class="c">#[cfg(test)]</span>
+<span class="k">mod</span> tests {
+    <span class="k">use</span> <span class="k">super</span>::*;
+
+    <span class="k">fn</span> <span class="f">answer</span>(score: <span class="k">u8</span>, question: &amp;<span class="k">str</span>, comment: <span class="t">Option</span>&lt;&amp;<span class="k">str</span>&gt;) -&gt; <span class="t">Answer</span> {
+        <span class="t">Answer</span> {
+            evaluation_id: <span class="n">1001</span>,
+            school: <span class="t">String</span>::<span class="f">from</span>(<span class="s">&quot;  Alexandria STEM &quot;</span>),
+            question: question.<span class="f">to_string</span>(),
+            score,
+            comment: comment.<span class="f">map</span>(<span class="t">String</span>::from),
+        }
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">cleans_a_good_answer</span>() {
+        <span class="k">let</span> cleaned = <span class="f">clean</span>(<span class="f">answer</span>(<span class="n">5</span>, <span class="s">&quot;Q1&quot;</span>, <span class="t">Some</span>(<span class="s">&quot;Too  FAST!!&quot;</span>))).<span class="f">unwrap</span>();
+        <span class="f">assert_eq!</span>(cleaned.school, <span class="s">&quot;Alexandria STEM&quot;</span>);
+        <span class="f">assert_eq!</span>(cleaned.comment.<span class="f">as_deref</span>(), <span class="t">Some</span>(<span class="s">&quot;too fast&quot;</span>));
+        <span class="f">assert_eq!</span>(cleaned.words, <span class="n">2</span>);
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">a_comment_of_only_punctuation_becomes_none</span>() {
+        <span class="k">let</span> cleaned = <span class="f">clean</span>(<span class="f">answer</span>(<span class="n">4</span>, <span class="s">&quot;Q2&quot;</span>, <span class="t">Some</span>(<span class="s">&quot;!!!&quot;</span>))).<span class="f">unwrap</span>();
+        <span class="f">assert_eq!</span>(cleaned.comment, <span class="t">None</span>);
+        <span class="f">assert_eq!</span>(cleaned.words, <span class="n">0</span>);
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">rejects_scores_outside_the_scale</span>() {
+        <span class="f">assert!</span>(<span class="f">clean</span>(<span class="f">answer</span>(<span class="n">0</span>, <span class="s">&quot;Q1&quot;</span>, <span class="t">None</span>)).<span class="f">is_err</span>());
+        <span class="f">assert!</span>(<span class="f">clean</span>(<span class="f">answer</span>(<span class="n">6</span>, <span class="s">&quot;Q1&quot;</span>, <span class="t">None</span>)).<span class="f">is_err</span>());
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">rejects_bad_question_codes</span>() {
+        <span class="k">for</span> question <span class="k">in</span> [<span class="s">&quot;1&quot;</span>, <span class="s">&quot;Q&quot;</span>, <span class="s">&quot;Qa&quot;</span>, <span class="s">&quot;q1&quot;</span>, <span class="s">&quot;&quot;</span>] {
+            <span class="f">assert!</span>(
+                <span class="f">clean</span>(<span class="f">answer</span>(<span class="n">3</span>, question, <span class="t">None</span>)).<span class="f">is_err</span>(),
+                <span class="s">&quot;accepted: {question}&quot;</span>
+            );
+        }
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">keeps_arabic_words_apart</span>() {
+        <span class="f">assert_eq!</span>(<span class="f">normalise</span>(<span class="s">&quot;شرح،واضح&quot;</span>), <span class="s">&quot;شرح واضح&quot;</span>);
+    }
+}</code></pre>
+</div><p><code>map_or(0, …)</code> gives 0 for <code>None</code> and the closure’s result for <code>Some</code>: the number of words, counted only when there is a comment.</p></div></div></section>
+<section id="step-4-stream-batch-convert-in-parallel-write-in"><h2>Step 4: stream, batch, convert in parallel, write in order</h2><div class="blocks"><div class="block"><p>The heart of the tool is the batch loop from the <a href="../19-rayon/">rayon lesson</a>. Three decisions make it survive a real export:</p><div class="tablewrap"><table><thead><tr><th scope="col">Decision</th><th scope="col">Why</th></tr></thead>
+<tbody><tr><th scope="row"><code>flexible(true)</code></th><td>A row with too few fields (like <code>1004,Luxor Prep</code>) would otherwise be a <code>csv::Error</code> that ends the whole run. Now it reaches <code>deserialize</code>, fails there, and is rejected like any other bad row.</td></tr><tr><th scope="row"><code>ByteRecord</code> instead of <code>StringRecord</code></th><td>A <code>StringRecord</code> must be valid UTF-8, so one row with a broken byte would also end the run. A <code>ByteRecord</code> is raw bytes; the UTF-8 check moves into <code>deserialize</code>, per row.</td></tr><tr><th scope="row"><code>record.position()</code> for the line number</th><td>The line the row <b>starts</b> on, as an editor shows it. The <code>enumerate() + 2</code> trick from the <a href="../18-csv/">CSV lesson</a> goes wrong as soon as a quoted comment contains a line break.</td></tr></tbody></table></div></div><div class="block"><p><code>convert</code> takes <code>impl Read</code> and <code>impl Write</code> (the <a href="../11-traits/">traits lesson</a>): <code>main</code> passes files, the tests pass a <code>&amp;[u8]</code> and two <code>Vec&lt;u8&gt;</code>, which implement those traits, so the whole pipeline is tested in memory.</p><p>Inside <code>convert_row</code>, <code>reject</code> is a closure that captures <code>line</code>: every way a row can fail turns into a <code>Rejected</code> with the right line through the same three characters, <code>map_err(reject)</code>.</p><div class="codebox">
+<div class="filehead"><span class="path">src/convert.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="k">use</span> std::io::{<span class="t">Read</span>, <span class="t">Write</span>};
+
+<span class="k">use</span> csv::{<span class="t">ByteRecord</span>, <span class="t">ReaderBuilder</span>, <span class="t">Trim</span>};
+<span class="k">use</span> rayon::prelude::*;
+<span class="k">use</span> serde::<span class="t">Serialize</span>;
+
+<span class="k">use</span> <span class="k">crate</span>::error::<span class="t">ConvertError</span>;
+<span class="k">use</span> <span class="k">crate</span>::row::{<span class="t">Answer</span>, clean};
+
+<span class="c">/// What happened to the rows.</span>
+<span class="c">#[derive(Debug, Default, PartialEq)]</span>
+<span class="k">pub</span> <span class="k">struct</span> <span class="t">Summary</span> {
+    <span class="k">pub</span> rows: <span class="k">u64</span>,
+    <span class="k">pub</span> written: <span class="k">u64</span>,
+    <span class="k">pub</span> rejected: <span class="k">u64</span>,
+}
+
+<span class="c">/// A row that was not written, and why: one line of the errors CSV.</span>
+<span class="c">#[derive(Serialize)]</span>
+<span class="k">struct</span> <span class="t">Rejected</span> {
+    line: <span class="k">u64</span>,
+    reason: <span class="t">String</span>,
+}
+
+<span class="c">/// Streams the CSV in batches: each batch is converted on every core, then written in order.</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="f">convert</span>(
+    input: <span class="k">impl</span> <span class="t">Read</span>,
+    <span class="k">mut</span> output: <span class="k">impl</span> <span class="t">Write</span>,
+    errors: <span class="k">impl</span> <span class="t">Write</span>,
+    batch_size: <span class="k">usize</span>,
+) -&gt; <span class="t">Result</span>&lt;<span class="t">Summary</span>, <span class="t">ConvertError</span>&gt; {
+    <span class="c">// flexible: a row with too few fields becomes a rejected row, not the end of the run.</span>
+    <span class="k">let</span> <span class="k">mut</span> reader = <span class="t">ReaderBuilder</span>::<span class="f">new</span>()
+        .<span class="f">trim</span>(<span class="t">Trim</span>::<span class="t">All</span>)
+        .<span class="f">flexible</span>(<span class="k">true</span>)
+        .<span class="f">from_reader</span>(input);
+    <span class="k">let</span> headers = reader.<span class="f">byte_headers</span>()?.<span class="f">clone</span>();
+    <span class="k">let</span> <span class="k">mut</span> rejects = csv::<span class="t">Writer</span>::<span class="f">from_writer</span>(errors);
+    <span class="k">let</span> <span class="k">mut</span> summary = <span class="t">Summary</span>::<span class="f">default</span>();
+    <span class="k">let</span> <span class="k">mut</span> batch: <span class="t">Vec</span>&lt;<span class="t">ByteRecord</span>&gt; = <span class="t">Vec</span>::<span class="f">with_capacity</span>(batch_size);
+
+    <span class="c">// Byte records: a row with invalid UTF-8 is rejected on its own instead of stopping the run.</span>
+    <span class="k">for</span> record <span class="k">in</span> reader.<span class="f">byte_records</span>() {
+        batch.<span class="f">push</span>(record?);
+        <span class="k">if</span> batch.<span class="f">len</span>() == batch_size {
+            <span class="f">write_batch</span>(&amp;batch, &amp;headers, &amp;<span class="k">mut</span> output, &amp;<span class="k">mut</span> rejects, &amp;<span class="k">mut</span> summary)?;
+            batch.<span class="f">clear</span>();
+        }
+    }
+    <span class="f">write_batch</span>(&amp;batch, &amp;headers, &amp;<span class="k">mut</span> output, &amp;<span class="k">mut</span> rejects, &amp;<span class="k">mut</span> summary)?; <span class="c">// the last, smaller batch</span>
+
+    output.<span class="f">flush</span>()?;
+    rejects.<span class="f">flush</span>()?;
+    <span class="t">Ok</span>(summary)
+}
+
+<span class="k">fn</span> <span class="f">write_batch</span>(
+    batch: &amp;[<span class="t">ByteRecord</span>],
+    headers: &amp;<span class="t">ByteRecord</span>,
+    output: &amp;<span class="k">mut</span> <span class="k">impl</span> <span class="t">Write</span>,
+    rejects: &amp;<span class="k">mut</span> csv::<span class="t">Writer</span>&lt;<span class="k">impl</span> <span class="t">Write</span>&gt;,
+    summary: &amp;<span class="k">mut</span> <span class="t">Summary</span>,
+) -&gt; <span class="t">Result</span>&lt;(), <span class="t">ConvertError</span>&gt; {
+    <span class="k">let</span> converted: <span class="t">Vec</span>&lt;<span class="t">Result</span>&lt;<span class="t">String</span>, <span class="t">Rejected</span>&gt;&gt; = batch
+        .<span class="f">par_iter</span>()
+        .<span class="f">map</span>(|record| <span class="f">convert_row</span>(record, headers))
+        .<span class="f">collect</span>();
+
+    <span class="k">for</span> result <span class="k">in</span> converted {
+        summary.rows += <span class="n">1</span>;
+        <span class="k">match</span> result {
+            <span class="t">Ok</span>(json) =&gt; {
+                <span class="f">writeln!</span>(output, <span class="s">&quot;{json}&quot;</span>)?;
+                summary.written += <span class="n">1</span>;
+            }
+            <span class="t">Err</span>(rejected) =&gt; {
+                rejects.<span class="f">serialize</span>(&amp;rejected)?;
+                summary.rejected += <span class="n">1</span>;
+            }
+        }
+    }
+    <span class="t">Ok</span>(())
+}
+
+<span class="c">/// One row to one line of JSON, or the reason it was rejected.</span>
+<span class="k">fn</span> <span class="f">convert_row</span>(record: &amp;<span class="t">ByteRecord</span>, headers: &amp;<span class="t">ByteRecord</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">String</span>, <span class="t">Rejected</span>&gt; {
+    <span class="c">// The line the row starts on, as an editor shows it, even if a quoted field spans several lines.</span>
+    <span class="k">let</span> line = record.<span class="f">position</span>().<span class="f">map_or</span>(<span class="n">0</span>, |p| p.<span class="f">line</span>());
+    <span class="k">let</span> reject = |reason: <span class="t">String</span>| <span class="t">Rejected</span> { line, reason };
+
+    <span class="k">let</span> answer: <span class="t">Answer</span> = record
+        .<span class="f">deserialize</span>(<span class="t">Some</span>(headers))
+        .<span class="f">map_err</span>(|error| <span class="f">reject</span>(error.<span class="f">to_string</span>()))?;
+    <span class="k">let</span> cleaned = <span class="f">clean</span>(answer).<span class="f">map_err</span>(reject)?;
+    serde_json::<span class="f">to_string</span>(&amp;cleaned).<span class="f">map_err</span>(|error| <span class="f">reject</span>(error.<span class="f">to_string</span>()))
+}
+
+<span class="c">#[cfg(test)]</span>
+<span class="k">mod</span> tests {
+    <span class="k">use</span> <span class="k">super</span>::*;
+
+    <span class="k">const</span> <span class="t">CSV</span>: &amp;<span class="k">str</span> = <span class="s">&quot;evaluation_id,school,question,score,comment
+1001,Alexandria STEM,Q1,5,Clear explanations
+1002,Cairo Language School,Q2,five,
+1003,Giza Primary,Q1,9,
+1003,Giza Primary,Q2,2,\&quot;Needs more examples,
+and a slower pace\&quot;
+1004,Luxor Prep
+&quot;</span>;
+
+    <span class="k">fn</span> <span class="f">run</span>(batch_size: <span class="k">usize</span>) -&gt; (<span class="t">Summary</span>, <span class="t">String</span>, <span class="t">String</span>) {
+        <span class="k">let</span> <span class="k">mut</span> output: <span class="t">Vec</span>&lt;<span class="k">u8</span>&gt; = <span class="t">Vec</span>::<span class="f">new</span>();
+        <span class="k">let</span> <span class="k">mut</span> errors: <span class="t">Vec</span>&lt;<span class="k">u8</span>&gt; = <span class="t">Vec</span>::<span class="f">new</span>();
+        <span class="k">let</span> summary = <span class="f">convert</span>(<span class="t">CSV</span>.<span class="f">as_bytes</span>(), &amp;<span class="k">mut</span> output, &amp;<span class="k">mut</span> errors, batch_size).<span class="f">unwrap</span>();
+        (
+            summary,
+            <span class="t">String</span>::<span class="f">from_utf8</span>(output).<span class="f">unwrap</span>(),
+            <span class="t">String</span>::<span class="f">from_utf8</span>(errors).<span class="f">unwrap</span>(),
+        )
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">writes_good_rows_and_rejects_bad_ones</span>() {
+        <span class="k">let</span> (summary, output, _) = <span class="f">run</span>(<span class="n">2</span>);
+        <span class="f">assert_eq!</span>(
+            summary,
+            <span class="t">Summary</span> {
+                rows: <span class="n">5</span>,
+                written: <span class="n">2</span>,
+                rejected: <span class="n">3</span>
+            }
+        );
+        <span class="f">assert_eq!</span>(output.<span class="f">lines</span>().<span class="f">count</span>(), <span class="n">2</span>);
+        <span class="f">assert!</span>(output.<span class="f">contains</span>(<span class="s">r#&quot;&quot;</span>comment<span class="s">&quot;:&quot;</span>needs more examples and a slower pace<span class="s">&quot;&quot;</span>#));
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">reports_the_line_each_rejected_row_starts_on</span>() {
+        <span class="k">let</span> (_, _, errors) = <span class="f">run</span>(<span class="n">2</span>);
+        <span class="k">let</span> lines: <span class="t">Vec</span>&lt;&amp;<span class="k">str</span>&gt; = errors
+            .<span class="f">lines</span>()
+            .<span class="f">map</span>(|l| l.<span class="f">split</span>(<span class="s">','</span>).<span class="f">next</span>().<span class="f">unwrap</span>())
+            .<span class="f">collect</span>();
+        <span class="f">assert_eq!</span>(lines, [<span class="s">&quot;line&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;4&quot;</span>, <span class="s">&quot;7&quot;</span>]);
+    }
+
+    <span class="c">#[test]</span>
+    <span class="k">fn</span> <span class="f">the_batch_size_does_not_change_the_result</span>() {
+        <span class="f">assert_eq!</span>(<span class="f">run</span>(<span class="n">1</span>), <span class="f">run</span>(<span class="n">10_000</span>));
+    }
+}</code></pre>
+</div><p>The parallel part is one expression: <code>batch.par_iter().map(…).collect()</code>. Writing stays sequential, after it, so the output is in the input order whatever order the cores finished in. The third test proves it: a batch of 1 and a batch of 10,000 give identical results.</p></div></div></section>
+<section id="step-5-main-rs"><h2>Step 5: main.rs</h2><div class="blocks"><div class="block"><p><code>NonZeroUsize</code> is a <code>usize</code> that cannot be 0: clap rejects <code>--batch 0</code> before the program starts, with no check of your own. <code>.get()</code> gives the plain number back.</p><p><code>Box&lt;dyn Write&gt;</code> holds “some type that implements <code>Write</code>, decided at runtime”: stdout when the path is <code>-</code> (the usual convention for command-line tools), a file otherwise, and <code>io::sink()</code>, a writer that discards everything, when <code>--errors</code> is not given. <code>impl Write</code> needs one type known at compile time; <code>dyn</code> is for when the type depends on a value.</p><p><code>BufWriter</code> collects small writes into large ones. Without it, every line of JSON would be a separate write to the disk.</p><div class="codebox">
+<div class="filehead"><span class="path">src/lib.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="c">//! csv2json: convert a survey export to JSON Lines, validating every row on every core.</span>
+
+<span class="k">pub</span> <span class="k">mod</span> convert;
+<span class="k">pub</span> <span class="k">mod</span> error;
+<span class="k">pub</span> <span class="k">mod</span> row;</code></pre>
+</div></div><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="k">use</span> std::fs::<span class="t">File</span>;
+<span class="k">use</span> std::io::{<span class="k">self</span>, <span class="t">BufReader</span>, <span class="t">BufWriter</span>, <span class="t">Write</span>};
+<span class="k">use</span> std::num::<span class="t">NonZeroUsize</span>;
+<span class="k">use</span> std::process::<span class="t">ExitCode</span>;
+
+<span class="k">use</span> clap::<span class="t">Parser</span>;
+<span class="k">use</span> csv2json::convert::{<span class="t">Summary</span>, convert};
+<span class="k">use</span> csv2json::error::<span class="t">ConvertError</span>;
+
+<span class="c">/// Convert a survey export (CSV) to JSON Lines, validating every row.</span>
+<span class="c">#[derive(Parser)]</span>
+<span class="c">#[command(version)]</span>
+<span class="k">struct</span> <span class="t">Args</span> {
+    <span class="c">/// The CSV export: evaluation_id,school,question,score,comment</span>
+    input: <span class="t">String</span>,
+
+    <span class="c">/// Where to write the JSON Lines, one answer per line (&quot;-&quot; for stdout)</span>
+    <span class="c">#[arg(short, long)]</span>
+    output: <span class="t">String</span>,
+
+    <span class="c">/// Also write every rejected row, with its line and the reason, to this CSV (&quot;-&quot; for stdout)</span>
+    <span class="c">#[arg(long)]</span>
+    errors: <span class="t">Option</span>&lt;<span class="t">String</span>&gt;,
+
+    <span class="c">/// How many rows to convert in parallel at a time</span>
+    <span class="c">#[arg(long, default_value = &quot;10000&quot;)]</span>
+    batch: <span class="t">NonZeroUsize</span>,
+}
+
+<span class="k">fn</span> <span class="f">main</span>() -&gt; <span class="t">ExitCode</span> {
+    <span class="k">let</span> args = <span class="t">Args</span>::<span class="f">parse</span>();
+    <span class="k">match</span> <span class="f">run</span>(&amp;args) {
+        <span class="t">Ok</span>(summary) =&gt; {
+            <span class="f">report</span>(&amp;args, &amp;summary);
+            <span class="t">ExitCode</span>::<span class="t">SUCCESS</span>
+        }
+        <span class="t">Err</span>(error) =&gt; {
+            <span class="f">eprintln!</span>(<span class="s">&quot;csv2json: {error}&quot;</span>);
+            <span class="t">ExitCode</span>::<span class="t">FAILURE</span>
+        }
+    }
+}
+
+<span class="k">fn</span> <span class="f">run</span>(args: &amp;<span class="t">Args</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">Summary</span>, <span class="t">ConvertError</span>&gt; {
+    <span class="k">let</span> input = <span class="t">File</span>::<span class="f">open</span>(&amp;args.input).<span class="f">map_err</span>(|source| <span class="t">ConvertError</span>::<span class="t">Open</span> {
+        path: args.input.<span class="f">clone</span>(),
+        source,
+    })?;
+    <span class="k">let</span> output = <span class="f">create</span>(&amp;args.output)?;
+    <span class="k">let</span> errors = <span class="k">match</span> &amp;args.errors {
+        <span class="t">Some</span>(path) =&gt; <span class="f">create</span>(path)?,
+        <span class="t">None</span> =&gt; <span class="t">Box</span>::<span class="f">new</span>(io::<span class="f">sink</span>()), <span class="c">// a writer that discards everything</span>
+    };
+    <span class="f">convert</span>(<span class="t">BufReader</span>::<span class="f">new</span>(input), output, errors, args.batch.<span class="f">get</span>())
+}
+
+<span class="c">/// Box&lt;dyn Write&gt;: &quot;some writer&quot;, decided at runtime: stdout for &quot;-&quot;, otherwise a new file.</span>
+<span class="k">fn</span> <span class="f">create</span>(path: &amp;<span class="k">str</span>) -&gt; <span class="t">Result</span>&lt;<span class="t">Box</span>&lt;<span class="k">dyn</span> <span class="t">Write</span>&gt;, <span class="t">ConvertError</span>&gt; {
+    <span class="k">if</span> path == <span class="s">&quot;-&quot;</span> {
+        <span class="k">return</span> <span class="t">Ok</span>(<span class="t">Box</span>::<span class="f">new</span>(<span class="t">BufWriter</span>::<span class="f">new</span>(io::<span class="f">stdout</span>())));
+    }
+    <span class="k">let</span> file = <span class="t">File</span>::<span class="f">create</span>(path).<span class="f">map_err</span>(|source| <span class="t">ConvertError</span>::<span class="t">Create</span> {
+        path: path.<span class="f">to_string</span>(),
+        source,
+    })?;
+    <span class="t">Ok</span>(<span class="t">Box</span>::<span class="f">new</span>(<span class="t">BufWriter</span>::<span class="f">new</span>(file)))
+}
+
+<span class="k">fn</span> <span class="f">report</span>(args: &amp;<span class="t">Args</span>, summary: &amp;<span class="t">Summary</span>) {
+    <span class="f">eprint!</span>(
+        <span class="s">&quot;csv2json: {} rows, {} written to {}, {} rejected&quot;</span>,
+        summary.rows,
+        summary.written,
+        <span class="k">if</span> args.output == <span class="s">&quot;-&quot;</span> {
+            <span class="s">&quot;stdout&quot;</span>
+        } <span class="k">else</span> {
+            &amp;args.output
+        },
+        summary.rejected
+    );
+    <span class="k">match</span> (&amp;args.errors, summary.rejected) {
+        (_, <span class="n">0</span>) =&gt; <span class="f">eprintln!</span>(),
+        (<span class="t">Some</span>(path), _) <span class="k">if</span> path == <span class="s">&quot;-&quot;</span> =&gt; <span class="f">eprintln!</span>(<span class="s">&quot; (listed above)&quot;</span>),
+        (<span class="t">Some</span>(path), _) =&gt; <span class="f">eprintln!</span>(<span class="s">&quot; (see {path})&quot;</span>),
+        (<span class="t">None</span>, _) =&gt; <span class="f">eprintln!</span>(<span class="s">&quot; (add --errors &lt;file&gt; to see why)&quot;</span>),
+    }
+}</code></pre>
+</div><p><code>match (&amp;args.errors, summary.rejected)</code> matches on a pair, so the three endings of the summary line are three readable arms. <code>(_, 0)</code> comes first: no rejections, nothing to add.</p></div></div></section>
+<section id="run-the-tests"><h2>Run the tests</h2><div class="blocks"><div class="block"><div class="output"><span>$ cargo test</span><pre><code>running 8 tests
+test convert::tests::reports_the_line_each_rejected_row_starts_on ... <span class="g">ok</span>
+test convert::tests::writes_good_rows_and_rejects_bad_ones ... <span class="g">ok</span>
+test row::tests::a_comment_of_only_punctuation_becomes_none ... <span class="g">ok</span>
+test convert::tests::the_batch_size_does_not_change_the_result ... <span class="g">ok</span>
+test row::tests::cleans_a_good_answer ... <span class="g">ok</span>
+test row::tests::keeps_arabic_words_apart ... <span class="g">ok</span>
+test row::tests::rejects_bad_question_codes ... <span class="g">ok</span>
+test row::tests::rejects_scores_outside_the_scale ... <span class="g">ok</span>
+
+test result: <span class="g">ok</span>. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre></div><p>The CSV in the tests has every kind of row the sample below has: a word for a score, a score outside the scale, a comment over two lines, and a row with missing fields.</p></div></div></section>
+<section id="run-it"><h2>Run it</h2><p>The sample: 8 answers, 3 of them bad, one comment over two lines, one in Arabic.</p><div class="blocks"><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">survey.csv</span></div>
+<pre class="code"><code>evaluation_id,school,question,score,comment
+1001,Alexandria STEM,Q1,5,Clear explanations
+1001,Alexandria STEM,Q2,4,
+1002,Cairo Language School,Q1,3,&quot;Too  FAST!!&quot;
+1002,Cairo Language School,Q2,five,
+1003,Giza Primary,Q1,9,
+1003,Giza Primary,Q2,2,&quot;Needs more examples,
+and a slower pace&quot;
+1004,Luxor Prep
+1005,Aswan Secondary,Q1,4,&quot;شرح واضح جدا، شكرا&quot;</code></pre>
+</div></div><div class="block"><div class="output"><span>$ cargo run -- survey.csv -o answers.jsonl --errors errors.csv</span><pre><code>csv2json: 8 rows, 5 written to answers.jsonl, 3 rejected (see errors.csv)</code></pre></div><p>The summary goes to stderr, so it never mixes with data.</p></div><div class="block"><div class="output"><span>$ cargo run -- survey.csv -o -</span><pre><code>{&quot;evaluation_id&quot;:1001,&quot;school&quot;:&quot;Alexandria STEM&quot;,&quot;question&quot;:&quot;Q1&quot;,&quot;score&quot;:5,&quot;comment&quot;:&quot;clear explanations&quot;,&quot;words&quot;:2}
+{&quot;evaluation_id&quot;:1001,&quot;school&quot;:&quot;Alexandria STEM&quot;,&quot;question&quot;:&quot;Q2&quot;,&quot;score&quot;:4,&quot;comment&quot;:null,&quot;words&quot;:0}
+{&quot;evaluation_id&quot;:1002,&quot;school&quot;:&quot;Cairo Language School&quot;,&quot;question&quot;:&quot;Q1&quot;,&quot;score&quot;:3,&quot;comment&quot;:&quot;too fast&quot;,&quot;words&quot;:2}
+{&quot;evaluation_id&quot;:1003,&quot;school&quot;:&quot;Giza Primary&quot;,&quot;question&quot;:&quot;Q2&quot;,&quot;score&quot;:2,&quot;comment&quot;:&quot;needs more examples and a slower pace&quot;,&quot;words&quot;:7}
+{&quot;evaluation_id&quot;:1005,&quot;school&quot;:&quot;Aswan Secondary&quot;,&quot;question&quot;:&quot;Q1&quot;,&quot;score&quot;:4,&quot;comment&quot;:&quot;شرح واضح جدا شكرا&quot;,&quot;words&quot;:4}
+csv2json: 8 rows, 5 written to stdout, 3 rejected (add --errors &lt;file&gt; to see why)</code></pre></div><p><code>-o -</code> sends the JSON Lines to stdout, to see them. The two-line comment is one line of JSON, punctuation gone, and the Arabic comment kept its words with the Arabic comma removed. Without <code>--errors</code>, the summary says how to see why rows were rejected.</p></div><div class="block"><div class="output"><span>$ cargo run -- survey.csv -o answers.jsonl --errors -</span><pre><code>line,reason
+5,&quot;CSV deserialize error: record 4 (line: 5, byte: 162): field 3: invalid digit found in string&quot;
+6,score 9 is outside 1 to 5
+9,&quot;CSV deserialize error: record 7 (line: 9, byte: 286): expected field, but got end of row&quot;
+csv2json: 8 rows, 5 written to answers.jsonl, 3 rejected (listed above)</code></pre></div><p>The rejected rows, each with the line it starts on. Line 9 is <code>1004,Luxor Prep</code>: line 7 and 8 are the two-line comment, which <code>enumerate() + 2</code> would have miscounted.</p></div><div class="block"><div class="output failed"><span>$ cargo run -- survey.csv -o out/answers.jsonl</span><pre><code>csv2json: cannot create out/answers.jsonl: No such file or directory (os error 2)
+<span class="exit">exit code 1</span></code></pre></div><p>A folder that does not exist: one sentence with the path, exit code 1, and no half-written output.</p></div><div class="block"><div class="output failed"><span>$ cargo run -- survey.csv -o answers.jsonl --batch 0</span><pre><code><span class="e">error: invalid value '0' for '--batch &lt;BATCH&gt;': number would be zero for non-zero type</span>
+
+For more information, try '--help'.
+<span class="exit">exit code 2</span></code></pre></div></div></div></section>
+<section id="the-benchmark-the-same-tool-in-php"><h2>The benchmark: the same tool in PHP</h2><p>To compare fairly, the PHP version does the same work: stream with <code>fgetcsv</code>, the same five rules, the same normalising with <code>mb_strtolower</code> and a Unicode regex, <code>json_encode</code> per line, every rejected row written with its line. On the generated files, both tools write <b>byte-for-byte identical</b> JSON Lines and reject the same lines.</p><div class="blocks"><div class="block"><h3>Generating the input</h3><div class="codebox">
+<div class="filehead"><span class="path">generate.php</span></div>
+<pre class="code"><code>&lt;?php
+
+<span class="c">// Usage: php generate.php 100000 &gt; survey.csv</span>
+<span class="c">// A school-evaluation export with realistic free text and about 1 bad row in 1,000.</span>
+
+<span class="v">$rows</span> = (<span class="k">int</span>) (<span class="v">$argv</span>[<span class="n">1</span>] ?? <span class="n">100_000</span>);
+<span class="f">mt_srand</span>(<span class="n">42</span>);
+
+<span class="v">$schools</span> = [<span class="s">'Alexandria STEM'</span>, <span class="s">'Cairo Language School'</span>, <span class="s">'Giza Primary'</span>, <span class="s">'Luxor Prep'</span>, <span class="s">'Aswan Secondary'</span>];
+<span class="v">$comments</span> = [
+    <span class="s">'Clear explanations, thank you.'</span>,
+    <span class="s">'Too  FAST!! Needs more examples.'</span>,
+    <span class="s">'شرح واضح جدا، شكرا'</span>,
+    <span class="s">'The teacher was patient and the homework was useful'</span>,
+    <span class="s">''</span>,
+    <span class="s">''</span>,
+];
+
+<span class="v">$out</span> = <span class="f">fopen</span>(<span class="s">'php://stdout'</span>, <span class="s">'w'</span>);
+<span class="f">fputcsv</span>(<span class="v">$out</span>, [<span class="s">'evaluation_id'</span>, <span class="s">'school'</span>, <span class="s">'question'</span>, <span class="s">'score'</span>, <span class="s">'comment'</span>], escape: <span class="s">''</span>);
+<span class="k">for</span> (<span class="v">$i</span> = <span class="n">0</span>; <span class="v">$i</span> &lt; <span class="v">$rows</span>; <span class="v">$i</span>++) {
+    <span class="v">$score</span> = <span class="f">mt_rand</span>(<span class="n">1</span>, <span class="n">1000</span>) === <span class="n">1</span> ? <span class="s">'five'</span> : (<span class="k">string</span>) <span class="f">mt_rand</span>(<span class="n">1</span>, <span class="n">5</span>);   <span class="c">// ~0.1% bad scores</span>
+    <span class="f">fputcsv</span>(<span class="v">$out</span>, [
+        <span class="f">intdiv</span>(<span class="v">$i</span>, <span class="n">10</span>) + <span class="n">1000</span>,
+        <span class="v">$schools</span>[<span class="f">mt_rand</span>(<span class="n">0</span>, <span class="f">count</span>(<span class="v">$schools</span>) - <span class="n">1</span>)],
+        <span class="s">'Q'</span> . (<span class="v">$i</span> % <span class="n">10</span> + <span class="n">1</span>),
+        <span class="v">$score</span>,
+        <span class="v">$comments</span>[<span class="f">mt_rand</span>(<span class="n">0</span>, <span class="f">count</span>(<span class="v">$comments</span>) - <span class="n">1</span>)],
+    ], escape: <span class="s">''</span>);
+}</code></pre>
+</div></div><div class="block"><h3>csv2json in PHP</h3><div class="codebox">
+<div class="filehead"><span class="path">csv2json.php</span></div>
+<pre class="code"><code>&lt;?php
+
+<span class="c">// The same job as the Rust csv2json: php csv2json.php survey.csv answers.jsonl errors.csv</span>
+
+[<span class="v">$_</span>, <span class="v">$inputPath</span>, <span class="v">$outputPath</span>, <span class="v">$errorsPath</span>] = <span class="v">$argv</span>;
+
+<span class="v">$input</span> = <span class="f">fopen</span>(<span class="v">$inputPath</span>, <span class="s">'r'</span>) ?: <span class="f">exit</span>(<span class="s">&quot;cannot open $inputPath\n&quot;</span>);
+<span class="v">$output</span> = <span class="f">fopen</span>(<span class="v">$outputPath</span>, <span class="s">'w'</span>);
+<span class="v">$errors</span> = <span class="f">fopen</span>(<span class="v">$errorsPath</span>, <span class="s">'w'</span>);
+<span class="f">fputcsv</span>(<span class="v">$errors</span>, [<span class="s">'line'</span>, <span class="s">'reason'</span>], escape: <span class="s">''</span>);
+
+<span class="v">$headers</span> = <span class="f">fgetcsv</span>(<span class="v">$input</span>, escape: <span class="s">''</span>);
+<span class="v">$line</span> = <span class="n">1</span>;
+<span class="v">$rows</span> = <span class="v">$written</span> = <span class="v">$rejected</span> = <span class="n">0</span>;
+
+<span class="k">while</span> ((<span class="v">$fields</span> = <span class="f">fgetcsv</span>(<span class="v">$input</span>, escape: <span class="s">''</span>)) !== <span class="k">false</span>) {
+    <span class="v">$line</span>++;
+    <span class="v">$rows</span>++;
+    <span class="v">$row</span> = <span class="f">count</span>(<span class="v">$fields</span>) === <span class="f">count</span>(<span class="v">$headers</span>) ? <span class="f">array_combine</span>(<span class="v">$headers</span>, <span class="f">array_map</span>(<span class="s">'trim'</span>, <span class="v">$fields</span>)) : <span class="k">null</span>;
+    <span class="v">$reason</span> = <span class="k">match</span> (<span class="k">true</span>) {
+        <span class="v">$row</span> === <span class="k">null</span> =&gt; <span class="s">'wrong number of fields'</span>,
+        !<span class="f">ctype_digit</span>(<span class="v">$row</span>[<span class="s">'score'</span>]) =&gt; <span class="s">&quot;score '{$row['score']}' is not a number&quot;</span>,
+        (<span class="k">int</span>) <span class="v">$row</span>[<span class="s">'score'</span>] &lt; <span class="n">1</span> || (<span class="k">int</span>) <span class="v">$row</span>[<span class="s">'score'</span>] &gt; <span class="n">5</span> =&gt; <span class="s">&quot;score {$row['score']} is outside 1 to 5&quot;</span>,
+        <span class="v">$row</span>[<span class="s">'school'</span>] === <span class="s">''</span> =&gt; <span class="s">'school is empty'</span>,
+        !<span class="f">preg_match</span>(<span class="s">'/^Q\d+$/'</span>, <span class="v">$row</span>[<span class="s">'question'</span>]) =&gt; <span class="s">&quot;question '{$row['question']}' is not like Q1&quot;</span>,
+        <span class="k">default</span> =&gt; <span class="k">null</span>,
+    };
+    <span class="k">if</span> (<span class="v">$reason</span> !== <span class="k">null</span>) {
+        <span class="f">fputcsv</span>(<span class="v">$errors</span>, [<span class="v">$line</span>, <span class="v">$reason</span>], escape: <span class="s">''</span>);
+        <span class="v">$rejected</span>++;
+        <span class="k">continue</span>;
+    }
+
+    <span class="v">$comment</span> = <span class="f">trim</span>(<span class="f">preg_replace</span>(<span class="s">'/[^\p{L}\p{N}]+/u'</span>, <span class="s">' '</span>, <span class="f">mb_strtolower</span>(<span class="v">$row</span>[<span class="s">'comment'</span>])));
+    <span class="f">fwrite</span>(<span class="v">$output</span>, <span class="f">json_encode</span>([
+        <span class="s">'evaluation_id'</span> =&gt; (<span class="k">int</span>) <span class="v">$row</span>[<span class="s">'evaluation_id'</span>],
+        <span class="s">'school'</span> =&gt; <span class="v">$row</span>[<span class="s">'school'</span>],
+        <span class="s">'question'</span> =&gt; <span class="v">$row</span>[<span class="s">'question'</span>],
+        <span class="s">'score'</span> =&gt; (<span class="k">int</span>) <span class="v">$row</span>[<span class="s">'score'</span>],
+        <span class="s">'comment'</span> =&gt; <span class="v">$comment</span> === <span class="s">''</span> ? <span class="k">null</span> : <span class="v">$comment</span>,
+        <span class="s">'words'</span> =&gt; <span class="v">$comment</span> === <span class="s">''</span> ? <span class="n">0</span> : <span class="f">count</span>(<span class="f">explode</span>(<span class="s">' '</span>, <span class="v">$comment</span>)),
+    ], <span class="t">JSON_UNESCAPED_UNICODE</span> | <span class="t">JSON_THROW_ON_ERROR</span>) . <span class="s">&quot;\n&quot;</span>);
+    <span class="v">$written</span>++;
+}
+
+<span class="f">fwrite</span>(<span class="t">STDERR</span>, <span class="s">&quot;csv2json.php: $rows rows, $written written, $rejected rejected\n&quot;</span>);</code></pre>
+</div></div><div class="block"><h3>The numbers</h3><p>Measured on the machine this site is built on: <b>2 cores</b>, Linux, PHP 8.3.6 CLI, Rust 1.97 with <code>--release</code>. Each run twice; the table shows the typical one.</p><div class="tablewrap"><table><thead><tr><th scope="col">Input</th><th scope="col">Tool</th><th scope="col">Time</th><th scope="col">Peak memory</th></tr></thead>
+<tbody><tr><th scope="row">100K rows (5.4 MB)</th><td>PHP 8.3</td><td>0.5 s</td><td>32 MB</td></tr><tr><th scope="row">100K rows (5.4 MB)</th><td>Rust csv2json</td><td>0.1 s</td><td>13 MB</td></tr><tr><th scope="row">1M rows (55 MB)</th><td>PHP 8.3</td><td>4.9 s</td><td>32 MB</td></tr><tr><th scope="row">1M rows (55 MB)</th><td>PHP 8.3 with the JIT on</td><td>4.2–4.6 s</td><td>36 MB</td></tr><tr><th scope="row">1M rows (55 MB)</th><td>Rust csv2json, 1 core (<code>RAYON_NUM_THREADS=1</code>)</td><td>1.6–1.8 s</td><td>13 MB</td></tr><tr><th scope="row">1M rows (55 MB)</th><td>Rust csv2json, 2 cores</td><td>1.3 s</td><td>13 MB</td></tr></tbody></table></div><p>What the numbers say, honestly. Both tools stream, so both keep memory flat: the 600K-row crash in Sara’s message came from <code>collect()</code>, not from PHP itself, and <code>LazyCollection</code> would fix that part. Rust is about <b>3 to 4 times faster</b> here, and most of that is not parallelism: on one core it is still about 3 times faster than PHP. On a machine with more cores the gap grows, because only the Rust version uses them.</p><p>For a weekly 100K-row export, half a second of PHP is fine, and rewriting it in Rust would be a waste. At millions of rows a day, or when the same validation runs inside an HTTP request, the difference starts to pay. That judgement, not the language, is the skill.</p></div><div class="block"><h3>Run it yourself</h3><div class="codebox">
+<div class="filehead"><span class="path">terminal</span></div>
+<pre class="code"><code><span class="f">php</span> generate.php 1000000 &gt; survey.csv
+<span class="f">cargo</span> build <span class="v">--release</span>
+<span class="f">
+time</span> php csv2json.php survey.csv php.jsonl php-errors.csv
+<span class="f">time</span> ./target/release/csv2json survey.csv <span class="v">-o</span> rust.jsonl <span class="v">--errors</span> rust-errors.csv
+<span class="f">
+cmp</span> php.jsonl rust.jsonl &amp;&amp; echo <span class="s">&quot;identical&quot;</span></code></pre>
+</div><p>For peak memory on macOS use <code>/usr/bin/time -l</code> instead of <code>time</code>, on Linux <code>/usr/bin/time -v</code>.</p></div></div></section>
+<section id="php" class="laravel"><h2>Where it fits in Laravel</h2><p>Nothing in the Laravel app has to change shape to use this. The import job calls the binary and reads its result, which is the whole of Week 4:</p><div class="blocks"><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">app/Jobs/ImportEvaluationExport.php (part)</span></div>
+<pre class="code"><code>&lt;?php
+
+<span class="v">$result</span> = <span class="t">Process</span>::<span class="f">timeout</span>(<span class="n">600</span>)-&gt;<span class="f">run</span>([
+    <span class="f">base_path</span>(<span class="s">'bin/csv2json'</span>), <span class="v">$csvPath</span>, <span class="s">'-o'</span>, <span class="v">$jsonlPath</span>, <span class="s">'--errors'</span>, <span class="v">$errorsPath</span>,
+]);
+
+<span class="k">if</span> (<span class="v">$result</span>-&gt;<span class="f">failed</span>()) {
+    <span class="k">throw</span> <span class="k">new</span> <span class="f">RuntimeException</span>(<span class="s">'csv2json: '</span> . <span class="f">trim</span>(<span class="v">$result</span>-&gt;<span class="f">errorOutput</span>()));
+}</code></pre>
+</div><p>The PHP side keeps the queue, the retries, the notifications and the database; Rust does the one heavy loop. That split is the realistic way a Laravel team adopts Rust.</p></div></div></section>
+<section class="tests" id="practice"><details><summary><span>Practice</span><small>Two extensions, each with a test first</small></summary>
+<div class="testbody"><div class="blocks"><div class="block"><h3>Extension 1: --fail-on-reject</h3><p>For a CI check of the export format: with <code>--fail-on-reject</code>, exit with code 3 when any row was rejected, after writing everything as usual.</p></div><div class="block"><details class="solution"><summary>Show a solution for extension 1</summary><div class="codebox">
+<div class="filehead"><span class="path">src/main.rs (parts)</span></div>
+<pre class="code"><code>    <span class="c">/// Exit with code 3 if any row was rejected</span>
+    <span class="c">#[arg(long)]</span>
+    fail_on_reject: <span class="k">bool</span>,
+
+<span class="c">// in main:</span>
+        <span class="t">Ok</span>(summary) =&gt; {
+            <span class="f">report</span>(&amp;args, &amp;summary);
+            <span class="k">if</span> args.fail_on_reject &amp;&amp; summary.rejected &gt; <span class="n">0</span> {
+                <span class="t">ExitCode</span>::<span class="f">from</span>(<span class="n">3</span>)
+            } <span class="k">else</span> {
+                <span class="t">ExitCode</span>::<span class="t">SUCCESS</span>
+            }
+        }</code></pre>
+</div><p>A <code>bool</code> field with <code>#[arg(long)]</code> becomes a flag that takes no value: present means <code>true</code>.</p></details></div><div class="block"><h3>Extension 2: shorter reasons</h3><p>A rejected row’s reason repeats the position: <code>CSV deserialize error: record 3 (line: 4, …): field 3: invalid digit found in string</code>. The line is already in its own column. Make the reason <code>score: invalid digit found in string</code>: <code>csv::Error</code> has <code>kind()</code>, and for a deserialize error <code>csv::ErrorKind::Deserialize { err, .. }</code> holds a <code>DeserializeError</code> with <code>field()</code> (the column index) and <code>kind()</code>. Map the index to the header name with <code>headers.get(i)</code>.</p></div></div></div></details></section>
+<section class="remember" id="remember"><h2>Remember</h2><ul><li>Stream in batches: read a batch, process it in parallel, write it in order, and never forget the last partial batch.</li><li>Rust is worth it for the heavy loop; keep the queue, retries and database work in Laravel.</li></ul>
+<button type="button" class="donebtn" data-scene="20" hidden>Mark this day as done</button></section>
+<section class="nextup"><p>Tomorrow is the Week 3 checkpoint: flat memory on a million rows, and bad rows that never stop a run.</p><nav class="pager" aria-label="Lessons">
+<a rel="prev" href="../19-rayon/"><small>← Week 3 · Day 5</small>Parallelism with rayon</a>
+<a rel="next" href="../21-checkpoint-3/"><small>Week 3 · Day 7 →</small>Week 3 checkpoint</a>
+</nav></section></article>
+</main>
+<footer class="credit">By <a href="https://sha-hin.github.io" data-umami-event="Visit portfolio">Mohamed Shahin</a> · PHP / Laravel developer · <a href="https://github.com/sha-hin/rust-playbook" data-umami-event="View source">Source on GitHub</a></footer>
+</div>
+<script id="course-data" type="application/json">{"lessons":[{"n":0,"title":"Day 0: Set up Rust","tags":["rustup","cargo","rust-analyzer","Rustlings"],"slug":"00-setup","ready":true,"label":"Day 0"},{"n":1,"title":"Cargo and your first program","tags":["cargo","Cargo.toml","println!"],"slug":"01-cargo","ready":true,"label":"Week 1 · Day 1"},{"n":2,"title":"Variables, types and functions","tags":["let","mut","shadowing","integer types","functions","if","loops"],"slug":"02-basics","ready":true,"label":"Week 1 · Day 2"},{"n":3,"title":"Ownership: who owns a value","tags":["ownership","move","String","Clone","Copy","drop"],"slug":"03-ownership","ready":true,"label":"Week 1 · Day 3"},{"n":4,"title":"Borrowing and slices","tags":["references","&mut","borrow checker","&str","slices"],"slug":"04-borrowing","ready":true,"label":"Week 1 · Day 4"},{"n":5,"title":"Structs, enums and match","tags":["struct","impl","enum","match","Option","if let"],"slug":"05-structs-enums","ready":true,"label":"Week 1 · Day 5"},{"n":6,"title":"Build logstat v1","tags":["std::env::args","std::fs","BufRead","process exit codes"],"slug":"06-logstat-v1","ready":true,"label":"Week 1 · Day 6"},{"n":7,"title":"Week 1 checkpoint","tags":["ownership","borrowing","match"],"slug":"07-checkpoint-1","ready":true,"label":"Week 1 · Day 7"},{"n":8,"title":"Modules and project layout","tags":["mod","pub","use","lib.rs","crates"],"slug":"08-modules","ready":true,"label":"Week 2 · Day 1"},{"n":9,"title":"Vec, String and HashMap","tags":["Vec","String","&str","HashMap","entry API"],"slug":"09-collections","ready":true,"label":"Week 2 · Day 2"},{"n":10,"title":"Result and the ? operator","tags":["Result","?","panic!","unwrap","error types"],"slug":"10-errors","ready":true,"label":"Week 2 · Day 3"},{"n":11,"title":"Generics and traits","tags":["generics","traits","impl Trait","trait bounds","derive"],"slug":"11-traits","ready":true,"label":"Week 2 · Day 4"},{"n":12,"title":"Lifetimes and tests","tags":["lifetimes","'a","#[test]","assert_eq!","cargo test"],"slug":"12-lifetimes-tests","ready":true,"label":"Week 2 · Day 5"},{"n":13,"title":"Build logstat v2","tags":["clap","thiserror","error enum","unit tests"],"slug":"13-logstat-v2","ready":true,"label":"Week 2 · Day 6"},{"n":14,"title":"Week 2 checkpoint","tags":["clippy","Result","traits"],"slug":"14-checkpoint-2","ready":true,"label":"Week 2 · Day 7"},{"n":15,"title":"Closures","tags":["closures","Fn","FnMut","FnOnce","move"],"slug":"15-closures","ready":true,"label":"Week 3 · Day 1"},{"n":16,"title":"Iterators","tags":["Iterator","map","filter","collect","fold"],"slug":"16-iterators","ready":true,"label":"Week 3 · Day 2"},{"n":17,"title":"serde and JSON","tags":["serde","serde_json","Serialize","Deserialize"],"slug":"17-serde","ready":true,"label":"Week 3 · Day 3"},{"n":18,"title":"Streaming CSV","tags":["csv","streaming","BufReader","error reports"],"slug":"18-csv","ready":true,"label":"Week 3 · Day 4"},{"n":19,"title":"Parallelism with rayon","tags":["rayon","par_iter","threads","Send","Sync"],"slug":"19-rayon","ready":true,"label":"Week 3 · Day 5"},{"n":20,"title":"Build csv2json","tags":["csv","serde","rayon","benchmark"],"slug":"20-csv2json","ready":true,"label":"Week 3 · Day 6"},{"n":21,"title":"Week 3 checkpoint","tags":["iterators","streaming"],"slug":"21-checkpoint-3","ready":true,"label":"Week 3 · Day 7"},{"n":22,"title":"async, await and tokio","tags":["async","await","tokio","spawn","join!"],"slug":"22-async","ready":false,"label":"Week 4 · Day 1"},{"n":23,"title":"HTTP with reqwest","tags":["reqwest","timeouts","buffer_unordered"],"slug":"23-reqwest","ready":false,"label":"Week 4 · Day 2"},{"n":24,"title":"Databases with sqlx","tags":["sqlx","PgPool","query_as!","transactions"],"slug":"24-sqlx","ready":false,"label":"Week 4 · Day 3"},{"n":25,"title":"Config and logging","tags":["dotenvy","tracing","exit codes"],"slug":"25-config-logging","ready":false,"label":"Week 4 · Day 4"},{"n":26,"title":"Calling Rust from Laravel","tags":["Process facade","stdin","stdout","stderr"],"slug":"26-laravel-process","ready":false,"label":"Week 4 · Day 5"},{"n":27,"title":"Build the Laravel worker","tags":["tokio","sqlx","Process"],"slug":"27-worker","ready":false,"label":"Week 4 · Day 6"},{"n":28,"title":"Week 4 checkpoint","tags":["failure handling"],"slug":"28-checkpoint-4","ready":false,"label":"Week 4 · Day 7"},{"n":29,"title":"Routing and handlers","tags":["axum","Router","Path","Query"],"slug":"29-axum-routing","ready":false,"label":"Week 5 · Day 1"},{"n":30,"title":"JSON in and out, with validation","tags":["Json","validator","422"],"slug":"30-axum-json","ready":false,"label":"Week 5 · Day 2"},{"n":31,"title":"Shared state","tags":["State","AppState","PgPool"],"slug":"31-axum-state","ready":false,"label":"Week 5 · Day 3"},{"n":32,"title":"Errors as responses","tags":["IntoResponse","AppError","status codes"],"slug":"32-axum-errors","ready":false,"label":"Week 5 · Day 4"},{"n":33,"title":"Middleware","tags":["tower-http","middleware","graceful shutdown"],"slug":"33-axum-middleware","ready":false,"label":"Week 5 · Day 5"},{"n":34,"title":"Build the service","tags":["axum","tokio::spawn","Http facade"],"slug":"34-service","ready":false,"label":"Week 5 · Day 6"},{"n":35,"title":"Tests and final checkpoint","tags":["integration tests","oneshot"],"slug":"35-checkpoint-5","ready":false,"label":"Week 5 · Day 7"}],"concepts":[{"name":"cargo","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"Cargo.toml","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"println!","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"let","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"mut","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"shadowing","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"integer types","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"functions","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"if","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"loops","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"ownership","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"move","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"String","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Clone","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Copy","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"drop","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"references","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&mut","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"borrow checker","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&str","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"slices","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"struct","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"impl","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"enum","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"match","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"Option","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"if let","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"mod","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"pub","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"use","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"lib.rs","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"crates","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"Vec","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"HashMap","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"entry API","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"Result","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"?","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"panic!","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"unwrap","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"error types","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"generics","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"traits","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"impl Trait","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"trait bounds","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"derive","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"lifetimes","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"'a","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"#[test]","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"assert_eq!","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"cargo test","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"closures","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"Fn","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"FnMut","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"FnOnce","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"Iterator","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"map","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"filter","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"collect","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"fold","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"serde","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"serde_json","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"Serialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"Deserialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"csv","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"streaming","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"BufReader","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"error reports","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"rayon","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"par_iter","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"threads","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"Send","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"Sync","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"async","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"await","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"tokio","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"spawn","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"join!","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":false},{"name":"reqwest","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"timeouts","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"buffer_unordered","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":false},{"name":"sqlx","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"PgPool","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"query_as!","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"transactions","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":false},{"name":"dotenvy","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"tracing","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"exit codes","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":false},{"name":"Process facade","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdin","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stdout","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"stderr","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":false},{"name":"axum","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Router","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Path","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Query","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":false},{"name":"Json","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"validator","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"422","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":false},{"name":"State","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"AppState","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":false},{"name":"IntoResponse","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"AppError","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"status codes","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":false},{"name":"tower-http","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"middleware","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false},{"name":"graceful shutdown","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":false}]}</script>
+<script src="../assets/site.js?v=d6f8148d61" defer></script>
+</body>
+</html>

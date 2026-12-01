@@ -8,6 +8,11 @@
   hand, no advanced lifetimes.
 - Time budget: 2–3 hours a day including the Book chapter and Rustlings. A lesson page reads in 10–25 min.
 
+- The structure may change: the author may add a week (a Laravel + Rust package) or turn each week into a
+  “Day” whose seven pages are called “Lesson”, as in Pattern Playbook. Do not restructure until asked, but
+  write so that change is cheap: refer to earlier material by topic with a link (`[the borrowing lesson](L#04)`),
+  not as “Day 4” or “yesterday”; keep “Tomorrow:” to the `next` line only; never call a page the last or final one.
+
 ## One small concept at a time
 - Each numbered section teaches one idea. Never introduce two new ideas in the same example. If an example
   needs something not taught yet, either teach it first in its own section or pick another example.

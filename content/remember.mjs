@@ -16,4 +16,11 @@ export default {
   12: ['Write a lifetime only when the compiler asks, and then it is the `\'a` in its `help:` line.', 'Tests live in a `#[cfg(test)] mod tests` at the bottom of the file they test; test the edges, not only the happy path.'],
   13: ['A CLI is a struct of flags for clap, a library that returns a `Result`, and a `main` that maps it to output and an exit code.', 'Pass `impl BufRead` instead of a file, and the same function is testable with plain text.'],
   14: ['A compiler error means the code is wrong; a passing build does not mean it is right: tests and clippy cover the rest.'],
+  15: ['A closure borrows what it uses unless it is `move`; use `move` when it must outlive the place it was made.', 'Accept closures with `impl Fn`, `impl FnMut` or `impl FnOnce`, the loosest your function can work with.'],
+  16: ['Adapters (`map`, `filter`) do nothing until a consumer (`collect`, `sum`, `for`) pulls the items through.', '`filter_map` parses and drops failures in one step; collecting into `Result<Vec<_>, _>` stops at the first error.'],
+  17: ['Describe the data as a struct and derive `Serialize` / `Deserialize`: the type is the validation.', '`Option` for fields that may be missing, `rename_all` for an API’s naming, `Value` only for shapes you cannot know.'],
+  18: ['Stream CSV row by row with `deserialize()`, and decide on purpose: reject the batch or report each bad row and continue.', 'Report bad rows on stderr with their line numbers, and always say how many were skipped.'],
+  19: ['Change `iter()` to `par_iter()` for CPU-bound work on many items; measure with `--release` before keeping it.', 'Never share mutable state across threads: `map` and let rayon `collect`, `sum` or `reduce`.'],
+  20: ['Stream in batches: read a batch, process it in parallel, write it in order, and never forget the last partial batch.', 'Rust is worth it for the heavy loop; keep the queue, retries and database work in Laravel.'],
+  21: ['The bugs that compile are the ones tests must cover: early returns, partial batches, optional fields.'],
 };
