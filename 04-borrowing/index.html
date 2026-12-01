@@ -232,7 +232,7 @@ false</code></pre></div><p><code>&amp;from_file</code> is a <code>&amp;String</c
     <span class="k">let</span> first_letter = &amp;city[<span class="n">0</span>..<span class="n">1</span>];
     <span class="f">println!</span>(<span class="s">&quot;{first_letter}&quot;</span>);
 }</code></pre>
-</div><div class="output failed"><span>$ cargo run</span><pre><code>thread 'main' (32493) panicked at src/main.rs:4:29:
+</div><div class="output failed"><span>$ cargo run</span><pre><code>thread 'main' (22729) panicked at src/main.rs:4:29:
 end byte index 1 is not a char boundary; it is inside 'Æ' (bytes 0..2 of string)
 <span class="t">note</span>: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 <span class="exit">exit code 101</span></code></pre></div><p>This compiles, then <b>panics</b>: the program stops with a message and exit code 101. <code>Æ</code> takes two bytes, so <code>0..1</code> cuts it in half. Slicing by fixed positions is fine for known ASCII formats like the log timestamp above; for human text, use methods that work in characters, like <code>.chars()</code>, which you will meet with iterators in Week 3.</p></div></div></section>

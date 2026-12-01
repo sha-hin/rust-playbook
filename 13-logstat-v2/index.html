@@ -558,8 +558,8 @@ test entry::tests::rejects_everything_else ... <span class="g">ok</span>
 test filter::tests::accepts_a_date ... <span class="g">ok</span>
 test filter::tests::rejects_what_is_not_a_date ... <span class="g">ok</span>
 test report::tests::counts_entries_and_other_lines ... <span class="g">ok</span>
-test report::tests::ranks_messages ... <span class="g">ok</span>
 test report::tests::filters_by_level_and_date ... <span class="g">ok</span>
+test report::tests::ranks_messages ... <span class="g">ok</span>
 
 test result: <span class="g">ok</span>. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre></div><p>Nine tests across three modules, each next to the code it checks. This is what Lina asked for: change the parser, run <code>cargo test</code>, and know.</p></div></div></section>
 <section id="run-it"><h2>Run it</h2><p>The sample is last week’s log plus four entries from the next morning. Same binary, different flags:</p><div class="blocks"><div class="block"><div class="output"><span>$ cargo run -- --help</span><pre><code>Count a Laravel log by level

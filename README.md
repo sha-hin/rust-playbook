@@ -40,7 +40,12 @@ node build/build.mjs        # regenerates the pages, sitemap and 404 from the re
 upsets clippy; if a block marked `broken` compiles or fails with a different error code; or if a program
 exits with an unexpected code. `build.mjs` refuses to build a page whose code has no recorded result.
 
-Requires Node 22 and a Rust toolchain (`rustup`).
+Requires Node 22 and a Rust toolchain (`rustup`). From Week 4 on, the checker also needs:
+
+- **Postgres** at `$CHECK_DATABASE_URL` (default `postgres://postgres@127.0.0.1:5432/nordic`); each block
+  that uses it resets its own tables first;
+- **port 8000 free**: the checker starts `build/fixtures/api.mjs`, a small Laravel-style API, there;
+- **PHP** for `php -l` on the Laravel code (it is syntax-checked, never executed).
 
 ## License
 

@@ -497,12 +497,12 @@ and a slower pace\&quot;
 <section id="run-the-tests"><h2>Run the tests</h2><div class="blocks"><div class="block"><div class="output"><span>$ cargo test</span><pre><code>running 8 tests
 test convert::tests::reports_the_line_each_rejected_row_starts_on ... <span class="g">ok</span>
 test convert::tests::the_batch_size_does_not_change_the_result ... <span class="g">ok</span>
-test convert::tests::writes_good_rows_and_rejects_bad_ones ... <span class="g">ok</span>
 test row::tests::a_comment_of_only_punctuation_becomes_none ... <span class="g">ok</span>
+test convert::tests::writes_good_rows_and_rejects_bad_ones ... <span class="g">ok</span>
 test row::tests::cleans_a_good_answer ... <span class="g">ok</span>
 test row::tests::keeps_arabic_words_apart ... <span class="g">ok</span>
-test row::tests::rejects_bad_question_codes ... <span class="g">ok</span>
 test row::tests::rejects_scores_outside_the_scale ... <span class="g">ok</span>
+test row::tests::rejects_bad_question_codes ... <span class="g">ok</span>
 
 test result: <span class="g">ok</span>. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre></div><p>The CSV in the tests has every kind of row the sample below has: a word for a score, a score outside the scale, a comment over two lines, and a row with missing fields.</p></div></div></section>
 <section id="run-it"><h2>Run it</h2><p>The sample: 8 answers, 3 of them bad, one comment over two lines, one in Arabic.</p><div class="blocks"><div class="block"><div class="codebox">

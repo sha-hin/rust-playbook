@@ -193,7 +193,7 @@ failures:
 
 <span class="e">---- tests::handles_a_dotted_environment_name stdout ----</span>
 
-thread 'tests::handles_a_dotted_environment_name' (4679) panicked at src/lib.rs:17:9:
+thread 'tests::handles_a_dotted_environment_name' (27383) panicked at src/lib.rs:17:9:
 assertion `left == right` failed
   left: Some((&quot;eu.ERROR&quot;, &quot;Deadlock found&quot;))
  right: Some((&quot;ERROR&quot;, &quot;Deadlock found&quot;))
@@ -241,8 +241,8 @@ test result: <span class="e">FAILED</span>. 0 passed; 1 failed; 0 ignored; 0 mea
     }
 }</code></pre>
 </div><div class="output"><span>$ cargo test</span><pre><code>running 3 tests
-test tests::explains_what_was_wrong ... <span class="g">ok</span>
 test tests::accepts_a_valid_number ... <span class="g">ok</span>
+test tests::explains_what_was_wrong ... <span class="g">ok</span>
 test tests::rejects_zero_and_too_many ... <span class="g">ok</span>
 
 test result: <span class="g">ok</span>. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre></div><p>Comparing the whole <code>Err</code> checks the message too. With your own error enum, add <code>#[derive(Debug, PartialEq)]</code> to it and compare variants the same way.</p><p><code>unwrap()</code> is fine inside tests: if it panics, the test fails with a clear message, which is what you want there.</p></div></div></section>

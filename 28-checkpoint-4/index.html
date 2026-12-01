@@ -185,7 +185,7 @@
     <span class="f">print_statuses</span>(&amp;pool).<span class="k">await</span>?;
     <span class="t">Ok</span>(())
 }</code></pre>
-</div><div class="output"><span>$ cargo run</span><pre><code>saved #1042
+</div><div class="output failed"><span>cargo clippy --message-format=short</span><pre><code><span class="w">src/main.rs:29:5: warning: non-binding `let` on a future</span></code></pre></div><div class="output"><span>$ cargo run</span><pre><code>saved #1042
   #1042: pending
   #1043: pending
   #1045: pending</code></pre></div></div><div class="block"><details class="solution"><summary>Show the solution</summary><p><b>One sentence:</b> an async function only runs when its future is awaited, and <code>let _ =</code> threw the future away, along with any error it would have returned.</p><p><b>The fix:</b> <code>mark_analysed(&amp;pool, 1042).await?;</code>. The <a href="../22-async/">async lesson</a> showed the compiler warning about an unused future; <code>let _ =</code> is how you tell the compiler you discard a value on purpose, so it stays quiet. clippy’s <code>let_underscore_future</code> lint still catches it, which is one more reason clippy runs before every commit. Never use <code>let _ =</code> on a future or a <code>Result</code>.</p><div class="codebox">
