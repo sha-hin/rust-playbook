@@ -179,6 +179,11 @@ function resultHtml(b) {
   if (r.compiler) return outputBox('cargo build', codeHtml(r.compiler, 'rustc'), 'compiler');
   const warnings = r.clippy ? outputBox('cargo clippy --message-format=short', codeHtml(r.clippy, 'rustc'), 'failed')
     : r.warnings ? outputBox('cargo build', codeHtml(r.warnings, 'rustc'), 'failed') : '';
+  if (r.serve) {
+    const quote = a => (/^[\w./:=@-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`);   // ? and & need quotes in a shell
+    const boxes = r.serve.map(({ args, out, wait }) => wait ? `<p class="wait">${esc(`${wait / 1000} s later:`)}</p>` : outputBox(`$ curl ${args.map(quote).join(' ')}`, codeHtml(out, 'http'), /^HTTP\/[\d.]+ [45]/.test(out) ? 'failed' : ''));
+    return warnings + boxes.join('') + (r.log ? outputBox('the server’s log (stderr), after Ctrl-C', codeHtml(r.log, 'rustc'), '') : '');
+  }
   if (r.test !== undefined) {
     const t = b.test === true ? {} : b.test;
     return warnings + outputBox(['$ cargo test', ...(t.args || [])].join(' '), codeHtml(r.test, 'rustc'), r.exit ? 'failed' : '');

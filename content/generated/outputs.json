@@ -1025,5 +1025,710 @@
     "stdout": "{\"analysed\":[1042,1043]}",
     "stderr": "worker starting, 2 evaluations",
     "exit": 0
+  },
+  "b4400ddd7a5fd189": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/health"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncontent-length: 2\n\nok"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/nothing-here"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-length: 0"
+      }
+    ],
+    "log": "listening on http://127.0.0.1:3000\nstopped"
+  },
+  "e4ad4dde9e510b91": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/version"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 47\n\n{\"name\":\"evaluation-service\",\"version\":\"0.1.0\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/maintenance"
+        ],
+        "out": "HTTP/1.1 503 Service Unavailable\ncontent-type: text/plain; charset=utf-8\ncontent-length: 20\n\ndown for maintenance"
+      }
+    ],
+    "log": "listening on http://127.0.0.1:3000\nstopped"
+  },
+  "415b84c8be7b1819": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings/5522"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 56\n\n{\"id\":5522,\"guest\":\"Omar\",\"nights\":7,\"status\":\"pending\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings/9999"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-length: 0"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings/abc"
+        ],
+        "out": "HTTP/1.1 400 Bad Request\ncontent-type: text/plain; charset=utf-8\ncontent-length: 42\n\nInvalid URL: Cannot parse `abc` to a `u64`"
+      }
+    ],
+    "log": "listening on http://127.0.0.1:3000\nstopped"
+  },
+  "2c7129b746d41596": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 16\n\n[5521,5522,5523]"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings?status=confirmed"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 11\n\n[5521,5523]"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings?status=confirmed&min_nights=3"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 6\n\n[5521]"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings?min_nights=many"
+        ],
+        "out": "HTTP/1.1 400 Bad Request\ncontent-type: text/plain; charset=utf-8\ncontent-length: 77\n\nFailed to deserialize query string: min_nights: invalid digit found in string"
+      }
+    ],
+    "log": "listening on http://127.0.0.1:3000\nstopped"
+  },
+  "543905e36940752c": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/bookings"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncontent-length: 12\n\nthe bookings"
+      },
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "http://127.0.0.1:3000/api/bookings"
+        ],
+        "out": "HTTP/1.1 201 Created\ncontent-type: text/plain; charset=utf-8\ncontent-length: 7\n\ncreated"
+      },
+      {
+        "args": [
+          "-si",
+          "-X",
+          "DELETE",
+          "http://127.0.0.1:3000/api/bookings"
+        ],
+        "out": "HTTP/1.1 405 Method Not Allowed\nallow: GET,HEAD,POST\ncontent-length: 0"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-length: 0"
+      }
+    ],
+    "log": "listening on http://127.0.0.1:3000\nstopped"
+  },
+  "c04024ac0ab70957": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 61\n\n{\"data\":[5521,5522],\"current_page\":1,\"last_page\":2,\"total\":3}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings?page=2"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 56\n\n{\"data\":[5523],\"current_page\":2,\"last_page\":2,\"total\":3}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/bookings?page=9&per_page=500"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 66\n\n{\"data\":[5521,5522,5523],\"current_page\":1,\"last_page\":1,\"total\":3}"
+      }
+    ],
+    "log": "listening on http://127.0.0.1:3000\nstopped"
+  },
+  "53e933b2ddbd3260": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [1042, 1043], \"requested_by\": \"nightly\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 201 Created\ncontent-type: application/json\ncontent-length: 42\n\n{\"evaluations\":2,\"requested_by\":\"nightly\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-d",
+          "{\"evaluation_ids\": [1042]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 415 Unsupported Media Type\ncontent-type: text/plain; charset=utf-8\ncontent-length: 54\n\nExpected request with `Content-Type: application/json`"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [1042], \"requested_by\": ",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 400 Bad Request\ncontent-type: text/plain; charset=utf-8\ncontent-length: 101\n\nFailed to parse the request body as JSON: requested_by: EOF while parsing a value at line 1 column 43"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": \"1042\", \"requested_by\": \"nightly\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: text/plain; charset=utf-8\ncontent-length: 142\n\nFailed to deserialize the JSON body into the target type: evaluation_ids: invalid type: string \"1042\", expected a sequence at line 1 column 25"
+      }
+    ]
+  },
+  "023341957c13093a": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [1042, 1043], \"requested_by\": \"nightly\", \"notify\": \"sara@example.com\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 201 Created\ncontent-type: text/plain; charset=utf-8\ncontent-length: 53\n\n2 evaluations for nightly, notifying sara@example.com"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [], \"requested_by\": \"\", \"notify\": \"sara\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 382\n\n{\"evaluation_ids\":[{\"code\":\"length\",\"message\":\"Send between 1 and 500 evaluation ids.\",\"params\":{\"value\":[],\"max\":500,\"min\":1}}],\"requested_by\":[{\"code\":\"length\",\"message\":\"The requested by field must be 1 to 100 characters.\",\"params\":{\"min\":1,\"max\":100,\"value\":\"\"}}],\"notify\":[{\"code\":\"email\",\"message\":\"The notify field must be a valid email address.\",\"params\":{\"value\":\"sara\"}}]}"
+      }
+    ]
+  },
+  "a933cfde1166fc74": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [], \"requested_by\": \"\", \"notify\": \"sara\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 255\n\n{\"message\":\"Send between 1 and 500 evaluation ids.\",\"errors\":{\"evaluation_ids\":[\"Send between 1 and 500 evaluation ids.\"],\"notify\":[\"The notify field must be a valid email address.\"],\"requested_by\":[\"The requested by field must be 1 to 100 characters.\"]}}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [1042, 1043], \"requested_by\": \"nightly\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 201 Created\ncontent-type: text/plain; charset=utf-8\ncontent-length: 43\n\n2 evaluations for nightly, notifying nobody"
+      }
+    ]
+  },
+  "5fbc5662f0a8e183": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [1042, 1043], \"requested_by\": \"nightly\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 201 Created\ncontent-type: text/plain; charset=utf-8\ncontent-length: 43\n\n2 evaluations for nightly, notifying nobody"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": [], \"requested_by\": \"nightly\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 123\n\n{\"message\":\"Send between 1 and 500 evaluation ids.\",\"errors\":{\"evaluation_ids\":[\"Send between 1 and 500 evaluation ids.\"]}}"
+      },
+      {
+        "args": [
+          "-si",
+          "-d",
+          "{\"evaluation_ids\": [1042]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 415 Unsupported Media Type\ncontent-type: application/json\ncontent-length: 68\n\n{\"message\":\"Expected request with `Content-Type: application/json`\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"evaluation_ids\": \"1042\", \"requested_by\": \"nightly\"}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 158\n\n{\"message\":\"Failed to deserialize the JSON body into the target type: evaluation_ids: invalid type: string \\\"1042\\\", expected a sequence at line 1 column 25\"}"
+      }
+    ]
+  },
+  "c8d9fa171146c4d7": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/1042"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 78\n\n{\"id\":1042,\"school\":\"Alexandria STEM\",\"status\":\"analysed\",\"average_tenths\":43}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/1043"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 85\n\n{\"id\":1043,\"school\":\"Cairo Language School\",\"status\":\"pending\",\"average_tenths\":null}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/9999"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-length: 0"
+      }
+    ]
+  },
+  "b9f99cfcbdd9cb3c": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 166\n\n[{\"id\":1042,\"school\":\"Alexandria STEM\",\"status\":\"analysed\",\"average_tenths\":43},{\"id\":1043,\"school\":\"Cairo Language School\",\"status\":\"pending\",\"average_tenths\":null}]"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations?status=pending"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 164\n\n[{\"id\":1043,\"school\":\"Cairo Language School\",\"status\":\"pending\",\"average_tenths\":null},{\"id\":1044,\"school\":\"Giza Primary\",\"status\":\"pending\",\"average_tenths\":null}]"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations?status=pending&limit=1"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 87\n\n[{\"id\":1043,\"school\":\"Cairo Language School\",\"status\":\"pending\",\"average_tenths\":null}]"
+      }
+    ]
+  },
+  "239824cf147075ed": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/receive"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncontent-length: 8\n\nreceived"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/receive"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncontent-length: 8\n\nreceived"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/receive"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncontent-length: 8\n\nreceived"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/stats"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 22\n\n{\"batches_received\":3}"
+      }
+    ]
+  },
+  "12b1dca937da0689": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/summary"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 26\n\n{\"analysed\":1,\"pending\":2}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/1042"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncontent-length: 14\n\none evaluation"
+      }
+    ]
+  },
+  "2a6a7d6e66ab05f5": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/1042"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 57\n\n{\"id\":1042,\"school\":\"Alexandria STEM\",\"status\":\"pending\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/9999"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 35\n\n{\"message\":\"Evaluation not found.\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"nightly-2026-12-01\", \"evaluation_ids\": [1042, 1043]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 201 Created\ncontent-type: application/json\ncontent-length: 8\n\n{\"id\":1}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"nightly-2026-12-01\", \"evaluation_ids\": [1042, 1043]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 409 Conflict\ncontent-type: application/json\ncontent-length: 34\n\n{\"message\":\"That already exists.\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/1042/answers"
+        ],
+        "out": "HTTP/1.1 500 Internal Server Error\ncontent-type: application/json\ncontent-length: 26\n\n{\"message\":\"Server Error\"}"
+      }
+    ],
+    "log": "ERROR evaluations: request failed detail=error returned from database: column \"flagged\" does not exist at line 3722"
+  },
+  "ebace19480182bbd": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/evaluations/1042"
+        ],
+        "out": "HTTP/1.1 503 Service Unavailable\ncontent-type: application/json\nretry-after: 5\ncontent-length: 72\n\n{\"message\":\"The service is temporarily unavailable. Try again shortly.\"}"
+      }
+    ]
+  },
+  "f1e45a61d1e95e47": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/health"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\ncontent-length: 2\n\nok"
+      },
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: text/plain; charset=utf-8\ncontent-length: 6\n\nqueued"
+      }
+    ],
+    "log": "DEBUG request{method=GET uri=/health version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=GET uri=/health version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=200\nDEBUG request{method=GET uri=/health version=HTTP/1.1}: tower_http::trace::on_eos: end of stream stream_duration=0 ms\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=202\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_eos: end of stream stream_duration=0 ms"
+  },
+  "7290b4a56f38051a": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/slow"
+        ],
+        "out": "HTTP/1.1 408 Request Timeout\naccess-control-allow-origin: https://admin.nordic.test\ncontent-length: 0"
+      }
+    ],
+    "log": " INFO evaluations: listening on 127.0.0.1:3000\nDEBUG request{method=GET uri=/slow version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=GET uri=/slow version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=1002 ms status=408\n INFO evaluations: SIGINT received\n INFO evaluations: stopped"
+  },
+  "eafb28ac93f6ef86": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 401 Unauthorized\ncontent-type: application/json\naccess-control-allow-origin: https://admin.nordic.test\ncontent-length: 30\n\n{\"message\":\"Unauthenticated.\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: text/plain; charset=utf-8\naccess-control-allow-origin: https://admin.nordic.test\ncontent-length: 6\n\nqueued"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/health"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/plain; charset=utf-8\naccess-control-allow-origin: https://admin.nordic.test\ncontent-length: 2\n\nok"
+      }
+    ],
+    "log": " INFO evaluations: listening on 127.0.0.1:3000\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=401\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_eos: end of stream stream_duration=0 ms\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=202\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_eos: end of stream stream_duration=0 ms\nDEBUG request{method=GET uri=/health version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=GET uri=/health version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=200\nDEBUG request{method=GET uri=/health version=HTTP/1.1}: tower_http::trace::on_eos: end of stream stream_duration=0 ms\n INFO evaluations: SIGINT received\n INFO evaluations: stopped"
+  },
+  "ecc9f663deca4552": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-X",
+          "OPTIONS",
+          "-H",
+          "Origin: https://admin.nordic.test",
+          "-H",
+          "Access-Control-Request-Method: POST",
+          "-H",
+          "Access-Control-Request-Headers: x-api-key",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 200 OK\naccess-control-allow-methods: GET,POST\naccess-control-allow-headers: content-type,x-api-key\naccess-control-allow-origin: https://admin.nordic.test\nallow: POST\ncontent-length: 0"
+      }
+    ],
+    "log": " INFO evaluations: listening on 127.0.0.1:3000\nDEBUG request{method=OPTIONS uri=/batches version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=OPTIONS uri=/batches version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=200\n INFO evaluations: SIGINT received\n INFO evaluations: stopped"
+  },
+  "8b69d7634907340d": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: text/plain; charset=utf-8\naccess-control-allow-origin: https://admin.nordic.test\ncontent-length: 6\n\nqueued"
+      }
+    ],
+    "log": " INFO evaluations: listening on 127.0.0.1:3000\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=0 ms status=202\nDEBUG request{method=POST uri=/batches version=HTTP/1.1}: tower_http::trace::on_eos: end of stream stream_duration=0 ms\n INFO evaluations: SIGINT received\n INFO evaluations: stopped"
+  },
+  "117412896c7a2437": {},
+  "72302b01761fd7a5": {},
+  "f6f1ee131cbb53f6": {},
+  "a7fcce2a7af7a77a": {},
+  "ce0876972eda4178": {},
+  "1d78f1074e3a6f95": {},
+  "9ac4680da44558eb": {},
+  "1c69bc750a86c27f": {
+    "test": "running 2 tests\ntest process::tests::averages_in_tenths ... ok\ntest process::tests::groups_answers_and_reports_what_cannot_be_analysed ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "exit": 0
+  },
+  "d5def4d7d7a7c71c": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1043, 1042, 1044, 1045, 1045, 9999]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\nlocation: /batches/1\ncontent-length: 116\n\n{\"id\":1,\"reference\":\"dashboard-7f3e\",\"status\":\"queued\",\"total\":5,\"analysed\":0,\"failed\":0,\"error\":null,\"failures\":[]}"
+      },
+      {
+        "wait": 1000
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/batches/1"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 247\n\n{\"id\":1,\"reference\":\"dashboard-7f3e\",\"status\":\"done\",\"total\":5,\"analysed\":3,\"failed\":2,\"error\":null,\"failures\":[{\"evaluation_id\":1044,\"reason\":\"no answers\",\"retryable\":false},{\"evaluation_id\":9999,\"reason\":\"no such evaluation\",\"retryable\":false}]}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1043, 1042, 1044, 1045, 1045, 9999]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\nlocation: /batches/1\ncontent-length: 247\n\n{\"id\":1,\"reference\":\"dashboard-7f3e\",\"status\":\"done\",\"total\":5,\"analysed\":3,\"failed\":2,\"error\":null,\"failures\":[{\"evaluation_id\":1044,\"reason\":\"no answers\",\"retryable\":false},{\"evaluation_id\":9999,\"reason\":\"no such evaluation\",\"retryable\":false}]}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1046]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 409 Conflict\ncontent-type: application/json\ncontent-length: 68\n\n{\"message\":\"This reference was already used for other evaluations.\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"\", \"evaluation_ids\": []}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 188\n\n{\"message\":\"Send between 1 and 500 evaluation ids.\",\"errors\":{\"evaluation_ids\":[\"Send between 1 and 500 evaluation ids.\"],\"reference\":[\"The reference field must be 1 to 100 characters.\"]}}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/batches/99"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 30\n\n{\"message\":\"Batch not found.\"}"
+      }
+    ],
+    "log": " INFO analysis_service: listening address=127.0.0.1:3000\n INFO analysis_service::process: batch started batch_id=1 evaluations=3 skipped=2\n INFO analysis_service::process: batch done batch_id=1 analysed=3 failed=2\n INFO analysis_service: SIGINT received\n INFO analysis_service: stopped"
+  },
+  "cc9b10f81f9e4ea2": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-91c2\", \"evaluation_ids\": [1045, 1046]}",
+          "http://127.0.0.1:3000/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\nlocation: /batches/1\ncontent-length: 116\n\n{\"id\":1,\"reference\":\"dashboard-91c2\",\"status\":\"queued\",\"total\":2,\"analysed\":0,\"failed\":0,\"error\":null,\"failures\":[]}"
+      },
+      {
+        "wait": 1500
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/batches/1"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 165\n\n{\"id\":1,\"reference\":\"dashboard-91c2\",\"status\":\"failed\",\"total\":2,\"analysed\":0,\"failed\":0,\"error\":\"The analysis API is unavailable. Nothing was saved.\",\"failures\":[]}"
+      }
+    ],
+    "log": " INFO analysis_service: listening address=127.0.0.1:3000\n INFO analysis_service::process: batch started batch_id=1 evaluations=2 skipped=0\n WARN analysis_service::analysis: retrying evaluation_id=1045 attempt=1 reason=analysis API unreachable: error sending request for url (http://127.0.0.1:8999/api/analyse)\n WARN analysis_service::analysis: retrying evaluation_id=1046 attempt=1 reason=analysis API unreachable: error sending request for url (http://127.0.0.1:8999/api/analyse)\n WARN analysis_service::analysis: retrying evaluation_id=1045 attempt=2 reason=analysis API unreachable: error sending request for url (http://127.0.0.1:8999/api/analyse)\n WARN analysis_service::analysis: retrying evaluation_id=1046 attempt=2 reason=analysis API unreachable: error sending request for url (http://127.0.0.1:8999/api/analyse)\nERROR analysis_service::process: batch failed batch_id=1 error=the analysis API is unavailable: analysis API unreachable: error sending request for url (http://127.0.0.1:8999/api/analyse)\n INFO analysis_service: SIGINT received\n INFO analysis_service: stopped"
+  },
+  "6eaaa814a6788357": {
+    "serve": [
+      {
+        "wait": 1000
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/batches/1"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 115\n\n{\"id\":1,\"reference\":\"nightly-cut-off\",\"status\":\"done\",\"total\":2,\"analysed\":2,\"failed\":0,\"error\":null,\"failures\":[]}"
+      }
+    ],
+    "log": " INFO analysis_service: resuming batch batch_id=1\n INFO analysis_service: listening address=127.0.0.1:3000\n INFO analysis_service::process: batch started batch_id=1 evaluations=2 skipped=0\n INFO analysis_service::process: batch done batch_id=1 analysed=2 failed=0\n INFO analysis_service: SIGINT received\n INFO analysis_service: stopped"
+  },
+  "c2d87e6c35970ac9": {
+    "stdout": "",
+    "stderr": "ERROR analysis_service: cannot run the service error=configuration: SERVICE_API_KEY must be at least 16 characters",
+    "exit": 1
   }
 }

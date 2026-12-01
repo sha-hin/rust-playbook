@@ -14,7 +14,10 @@
 //   crate (package name, 'hello' by default), deps (lines for [dependencies]), files (other source
 //   files of the same project: { 'src/parse.rs': '...' }), fragment (not compiled: a piece of a file),
 //   db (SQL run against the local Postgres before the block is built and run, to reset its tables),
-//   run.env (environment variables for the run; null removes one).
+//   run.env (environment variables for the run; null removes one),
+//   run.serve: { port, requests: [[curl args…] or { wait: ms }, …] } for a server: the program is started, each request is
+//   sent with curl, the responses are recorded (without the Date header, which changes every second), and
+//   the server is stopped with Ctrl-C (SIGINT); its log is recorded too.
 // PHP blocks marked `lint: true` are checked with php -l (they are never run: no Laravel here).
 //
 // Week 4 and 5 programs also need:
@@ -23,8 +26,9 @@
 
 import { readdirSync, writeFileSync, readFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
-import { spawnSync, fork } from 'node:child_process';
+import { spawnSync, spawn, fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rustBlocks, blockKey, filePathOf, codeBlocks } from './blocks.mjs';
@@ -112,7 +116,7 @@ for (const file of files) {
     const result = {};
     if (b.clippy) result.clippy = clean(lint.stderr);   // shown on the page, labelled with the command that prints it
     if (stderr) result.warnings = stderr;          // allowWarnings: the warning is part of the lesson, so it is shown
-    if (b.run) {
+    if (b.run && !b.run.serve) {
       const run = b.run === true ? {} : b.run;
       for (const [p, content] of Object.entries(run.files || {})) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), content); }
       const exec = cargo(['run', '--quiet', '--', ...(run.args || [])], dir, run.stdin, run.env || {});
@@ -123,6 +127,44 @@ for (const file of files) {
       if (stderr && err.startsWith(stderr)) err = err.slice(stderr.length).replace(/^\s+/, ''); // cargo run repeats the build warnings
       if (err) result.stderr = err;
       result.exit = exit;
+    }
+    if (b.run && b.run.serve) {
+      const run = b.run;
+      const vars = { ...env, DATABASE_URL, CARGO_TARGET_DIR: TARGET, CARGO_TERM_COLOR: 'never' };
+      for (const [k, v] of Object.entries(run.env || {})) { if (v === null) delete vars[k]; else vars[k] = v; }
+      for (const [p, content] of Object.entries(run.files || {})) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), content); }
+      // The built binary itself, not `cargo run`: Ctrl-C must reach the server, not cargo.
+      const server = spawn(join(TARGET, 'debug', name), [], { cwd: dir, env: vars, stdio: ['ignore', 'pipe', 'pipe'] });
+      let log = '';
+      server.stdout.on('data', d => { log += d; });
+      server.stderr.on('data', d => { log += d; });
+      const exited = new Promise(resolve => server.on('exit', resolve));
+      let up = false;
+      for (let i = 0; i < 100 && !up; i++) {
+        // A bare TCP connection, not an HTTP request, so the probe leaves no line in the server's log.
+        up = await new Promise(resolve => {
+          const socket = connect(run.serve.port, '127.0.0.1', () => { socket.destroy(); resolve(true); });
+          socket.on('error', () => resolve(false));
+        });
+        if (!up) await new Promise(r => setTimeout(r, 200));
+      }
+      if (!up) { server.kill('SIGKILL'); failures.push(`${where}: the server did not start on port ${run.serve.port}:\n${log}`); continue; }
+      const responses = [];
+      for (const args of run.serve.requests) {
+        // { wait: ms } pauses between requests, to let background work finish before the next one.
+        if (!Array.isArray(args)) { await new Promise(r => setTimeout(r, args.wait)); responses.push({ wait: args.wait }); continue; }
+        const out = spawnSync('curl', args, { encoding: 'utf8', timeout: 30_000 });
+        const text = (out.stdout + out.stderr).replace(/\r/g, '').split('\n').filter(l => !/^date: /i.test(l)).join('\n').replace(/\s+$/, '');
+        responses.push({ args, out: text });
+      }
+      server.kill('SIGINT');
+      const code = await Promise.race([exited, new Promise(r => setTimeout(() => r('timeout'), 10_000))]);
+      if (code === 'timeout') { server.kill('SIGKILL'); failures.push(`${where}: the server did not stop within 10 s of Ctrl-C`); continue; }
+      result.serve = responses;
+      const serverLog = clean(log);
+      if (serverLog) result.log = serverLog;
+      results[key] = result;
+      continue;
     }
     if (b.test) {
       const t = b.test === true ? {} : b.test;

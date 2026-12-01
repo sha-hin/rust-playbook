@@ -21,9 +21,12 @@ for (const name of readdirSync(DIR).filter(f => f.endsWith('.mjs')).sort()) {
   let src = readFileSync(file, 'utf8');
   const lesson = (await import(`${pathToFileURL(file).href}?t=${Date.now()}`)).default;
   for (const b of codeBlocks(lesson)) {
-    if (langOf(b) !== 'rust' || b.fragment) continue;
+    // An indented fragment (a method shown inside its impl) keeps its indentation, so it is left as written.
+    if (langOf(b) !== 'rust' || (b.fragment && /^\s/.test(b.code))) continue;
     const fmt = spawnSync('rustfmt', ['--edition', '2024', '--emit', 'stdout', '--quiet'], { input: b.code.replace(/\n?$/, '\n'), encoding: 'utf8' });
-    if (fmt.status !== 0) { problems.push(`${name}: rustfmt failed:\n${fmt.stderr}`); continue; }
+    // A fragment is formatted only if it is made of whole items (a struct, an impl, functions);
+    // a piece of a function body does not parse on its own and is left as written.
+    if (fmt.status !== 0) { if (!b.fragment) problems.push(`${name}: rustfmt failed:\n${fmt.stderr}`); continue; }
     const out = fmt.stdout.replace(/\n$/, '');
     if (out === b.code.replace(/\n$/, '')) continue;
     if (!src.includes(b.code) && src.includes(out)) continue;   // the same code in another block, already formatted

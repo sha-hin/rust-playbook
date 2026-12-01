@@ -336,3 +336,4 @@ details.solution[open]>summary{margin-bottom:8px}
 .task .inc-head{color:var(--ticket-fg)} .task .inc-dot{background:var(--ticket-fg)}
 .lead p{max-width:68ch}
 .output.input pre{border-left-color:var(--acc)}
+.wait{margin:14px 0 0;font:500 12px var(--mono);color:var(--muted)}

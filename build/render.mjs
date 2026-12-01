@@ -100,6 +100,13 @@ const LANGS = {
     [String.raw`(?<= \.\.\. )ok$|(?<=test result: )ok(?=\.)`, 'g'],                   // cargo test: passing
     [String.raw`(?<= \.\.\. )FAILED$|(?<=test result: )FAILED(?=\.)|^---- [^\n]* stdout ----$`, 'e'],
   ],
+  // curl -i output: the status line, headers, then the body.
+  http: [
+    [String.raw`^HTTP\/[\d.]+ [23]\d\d[^\n]*`, 'g'],
+    [String.raw`^HTTP\/[\d.]+ [45]\d\d[^\n]*`, 'e'],
+    [String.raw`^[\w-]+(?=: )`, 't'],
+    [String.raw`"(?:\\.|[^"\\])*"`, 's'],
+  ],
   text: [],
   yaml: [
     [String.raw`(?:^|(?<=\s))#[^\n]*`, 'c'],
