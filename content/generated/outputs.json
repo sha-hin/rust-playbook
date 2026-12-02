@@ -1873,5 +1873,137 @@
       }
     ],
     "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  1.8ms\nPOST    422  /api/batches  2.6ms\nPOST    422  /api/batches  2.3ms\nPOST    400  /api/batches  1.0ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "6cb16a7fbbf2c614": {
+    "commands": [
+      {
+        "args": [
+          "make:migration",
+          "create_evaluations_table"
+        ],
+        "out": "Migration created at `database/migrations/2026_12_02_013407_create_evaluations_table.rs`.",
+        "exit": 0
+      }
+    ]
+  },
+  "790acc2c2da8dc71": {
+    "commands": [
+      {
+        "args": [
+          "migrate"
+        ],
+        "out": "Migrating `0001_01_01_000000_create_users_table`...\nMigrating `0001_01_01_000001_create_cache_table`...\nMigrating `0001_01_01_000002_create_jobs_table`...\nMigrating `2026_12_07_000000_create_evaluations_table`...\n4 migrations ran.",
+        "exit": 0
+      }
+    ]
+  },
+  "368aa6f2bc12d2e8": {},
+  "6a560df84cf9e5e3": {},
+  "a6ad35a0a340a2df": {
+    "commands": [
+      {
+        "args": [
+          "migrate",
+          "--seed"
+        ],
+        "out": "Migrating `0001_01_01_000000_create_users_table`...\nMigrating `0001_01_01_000001_create_cache_table`...\nMigrating `0001_01_01_000002_create_jobs_table`...\nMigrating `2026_12_07_000000_create_evaluations_table`...\n4 migrations ran.\ndatabase  613.9ms\nDatabase seeded.",
+        "exit": 0
+      }
+    ]
+  },
+  "a8a00d74f0149d5a": {},
+  "62ed128b0926f658": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/1"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 162\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: d0f48c64ef34e3c0c4d052be15275cb1\n\n{\"id\":1,\"school\":\"Alexandria STEM\",\"status\":\"pending\",\"average_tenths\":null,\"created_at\":\"2026-12-02T01:34:36.892125Z\",\"updated_at\":\"2026-12-02T01:34:36.892125Z\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/99"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 24dbfd7be976e26a3b0adbdd84c90c95\n\n{\"message\":\"Not Found\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/abc"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 73ede8e514510a555af1231d3366338c\n\n{\"message\":\"Not Found\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/evaluations/1  7.6ms\nGET     404  /api/evaluations/99  2.3ms\nGET     404  /api/evaluations/abc  0.9ms"
+  },
+  "6015df91400b7771": {},
+  "838c18942477a513": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/pending"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 333\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: be6e9d3ba852e9cd8593a5313b3a3184\n\n[{\"id\":1,\"school\":\"Alexandria STEM\",\"status\":\"pending\",\"average_tenths\":null,\"created_at\":\"2026-12-02T01:34:47.984837Z\",\"updated_at\":\"2026-12-02T01:34:47.984837Z\"},{\"id\":2,\"school\":\"Cairo Language School\",\"status\":\"pending\",\"average_tenths\":null,\"created_at\":\"2026-12-02T01:34:47.986222Z\",\"updated_at\":\"2026-12-02T01:34:47.986222Z\"}]"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/evaluations/pending  7.5ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "13de45c4348f5f61": {},
+  "d7a8bcdd9fd902a2": {},
+  "641e7241a4e932eb": {},
+  "c151a17f3af8b5a7": {},
+  "28764aa015e7477e": {},
+  "b0a35579613fc954": {},
+  "519815d0c168d27d": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/1/answers"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 498\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 42394090e251a45bbea170f801266a07\n\n{\"id\":1,\"school\":\"Alexandria STEM\",\"status\":\"pending\",\"average_tenths\":null,\"created_at\":\"2026-12-02T01:35:29.706822Z\",\"updated_at\":\"2026-12-02T01:35:29.706822Z\",\"answers\":[{\"id\":1,\"evaluation_id\":1,\"question\":\"Q1\",\"score\":5,\"comment\":\"Clear explanations\",\"created_at\":\"2026-12-02T01:35:29.708287Z\",\"updated_at\":\"2026-12-02T01:35:29.708287Z\"},{\"id\":2,\"evaluation_id\":1,\"question\":\"Q2\",\"score\":4,\"comment\":null,\"created_at\":\"2026-12-02T01:35:29.710044Z\",\"updated_at\":\"2026-12-02T01:35:29.710044Z\"}]}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/1"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 162\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 05a1f74a73498b3bf3ecb8867543f6a2\n\n{\"id\":1,\"school\":\"Alexandria STEM\",\"status\":\"pending\",\"average_tenths\":null,\"created_at\":\"2026-12-02T01:35:29.706822Z\",\"updated_at\":\"2026-12-02T01:35:29.706822Z\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/evaluations/1/answers  9.3ms\nGET     200  /api/evaluations/1  1.9ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "2890796642d12975": {},
+  "1b60129dc1119b24": {},
+  "496bed7dda1862d4": {},
+  "14cac4de1c0e8284": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1, 2]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 164\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 2805a92d48b296e79659f0495c486003\n\n{\"id\":1,\"reference\":\"dashboard-7f3e\",\"status\":\"queued\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:35:54.990828Z\",\"updated_at\":\"2026-12-02T01:35:54.990828Z\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1, 2]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 116\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 64b7586f55e9ef0d61bd3512e567af8f\n\n{\"message\":\"The reference has already been taken.\",\"errors\":{\"reference\":[\"The reference has already been taken.\"]}}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  10.0ms\nPOST    422  /api/batches  2.9ms\nStopping. Waiting up to 20s for the work in progress."
   }
 }

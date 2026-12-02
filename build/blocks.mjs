@@ -23,7 +23,7 @@ export const rustBlocks = lesson => codeBlocks(lesson).filter(b => langOf(b) ===
 // The file inside the project: the shown path without its note, e.g. "src/main.rs (before)" → "src/main.rs".
 export const filePathOf = b => {
   const p = (b.path || 'src/main.rs').replace(/ \(.*\)$/, '').trim();
-  const at = p.search(/(^|\/)(src|tests|examples)\//);
+  const at = p.search(/(^|\/)(src|tests|examples|database)\//);
   return at < 0 ? 'src/main.rs' : p.slice(at).replace(/^\//, '');
 };
 

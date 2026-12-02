@@ -75,6 +75,9 @@ const files = ['00-setup.mjs', ...readdirSync(join(ROOT, 'content', 'lessons')).
 const { RUST_BACKTRACE, RUST_LIB_BACKTRACE, RUST_LOG, ...env } = process.env;
 const cargo = (args, cwd, input, extra = {}, app = false) => {
   const vars = { ...env, DATABASE_URL: app ? APP_DATABASE_URL : DATABASE_URL, CARGO_TARGET_DIR: TARGET, CARGO_TERM_COLOR: 'never' };
+  // App blocks share one target dir across many copies of the skeleton; incremental builds there have
+  // crashed rustc (an incremental-compilation ICE), so they build without it.
+  if (app) vars.CARGO_INCREMENTAL = '0';
   for (const [k, v] of Object.entries(extra)) { if (v === null) delete vars[k]; else vars[k] = v; }
   return spawnSync('cargo', args, { cwd, input, encoding: 'utf8', env: vars, timeout: 600_000 });
 };
