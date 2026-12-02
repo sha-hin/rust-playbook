@@ -38,4 +38,5 @@ export default {
   34: ['Answer 202 at once and do slow work in a spawned task that records every outcome, with a limit on how many run together.', 'A client-chosen reference makes a POST safe to retry; resume unfinished work at startup.'],
   35: ['Test the router with `oneshot` and a database per test; a test is the cheapest guard against a refactor that changes who can reach a route.'],
   36: ['Laravel Rust is Laravel’s own framework written in Rust, on axum and tokio: a new application, not a bridge to a PHP one.', '`src/app.rs` is `bootstrap/app.php`; every `laravel` command compiles the application, then runs it.'],
+  37: ['Rules live on the input struct (`#[laravel::input]` + `#[validate]`); a handler that takes `Valid<T>` only ever sees valid input.', 'A route parameter’s type is its constraint: a value that does not parse is a 404.'],
 };

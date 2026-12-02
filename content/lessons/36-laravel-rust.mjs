@@ -198,5 +198,5 @@ laravel dev`,
       },
     ],
   },
-  next: 'Tomorrow: routes and handlers properly. Handler modules, route parameters, a model bound from the URI, and input validated by its type.',
+  next: 'Tomorrow: routes and handlers properly. Handler modules, route parameters, and input validated by its type.',
 };

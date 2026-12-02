@@ -1794,5 +1794,84 @@
       }
     ],
     "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/status  1.5ms\nGET     404  /api/nothing-here  2.5ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "814f2163c2c87ee9": {},
+  "2fa7d9cdfde2d5ef": {},
+  "add25cf2d1f2d6c0": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/1042/export/csv"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 71\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: d7a18c73f4755f8413fa4dbb4229e29c\n\n{\"evaluation\":1042,\"format\":\"csv\",\"url\":\"/exports/evaluation-1042.csv\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/1042/export/pdf"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 84a2951077f53b1892804668ba0eb43d\n\n{\"message\":\"Not Found\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "http://127.0.0.1:3000/api/evaluations/abc/export/csv"
+        ],
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 7bca27d3e6da15e81c046ba0d7101eeb\n\n{\"message\":\"Not Found\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/evaluations/1042/export/csv  1.2ms\nGET     404  /api/evaluations/1042/export/pdf  1.4ms\nGET     404  /api/evaluations/abc/export/csv  1.1ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "0a53a7c2fd3148a4": {},
+  "5f0095267212686d": {},
+  "83c85f8d3bcc272f": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1042, 1043]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 46\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 083cb8c5032ed6f78a61fcd5736517c7\n\n{\"reference\":\"dashboard-7f3e\",\"evaluations\":2}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"\", \"evaluation_ids\": [1042, 1042, 0]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 265\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 32c0f7fb74052059b029e3712f97a1f5\n\n{\"message\":\"The reference field is required. (and 2 more errors)\",\"errors\":{\"reference\":[\"The reference field is required.\"],\"evaluation_ids\":[\"The evaluation ids field has a duplicate value.\"],\"evaluation_ids.2\":[\"The evaluation_ids.2 field must be at least 1.\"]}}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": \"1042\"}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 131\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: ba843ddcadae09278dbbc4e8029bff46\n\n{\"message\":\"The evaluation ids field must be an array.\",\"errors\":{\"evaluation_ids\":[\"The evaluation ids field must be an array.\"]}}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": ",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 400 Bad Request\ncontent-type: application/json\ncontent-length: 78\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: d222efa95c5bee274c256594887d2c97\n\n{\"message\":\"Invalid JSON body: EOF while parsing a value at line 1 column 14\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  2.0ms\nPOST    422  /api/batches  1.7ms\nPOST    422  /api/batches  2.2ms\nPOST    400  /api/batches  1.0ms\nStopping. Waiting up to 20s for the work in progress."
   }
 }
