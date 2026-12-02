@@ -1,4 +1,4 @@
-// The course: 5 weeks, 7 days each, one lesson page per day. Days 1–5 teach, Day 6 builds the
+// The course: 6 weeks, 7 days each, one lesson page per day. Days 1–5 teach, Day 6 builds the
 // week's tool, Day 7 is the checkpoint. A lesson is published when `ready` is true and its file exists
 // in content/lessons/<slug>.mjs.
 //
@@ -75,7 +75,7 @@ export const LESSONS = [
 ];
 
 // Published lessons. Everything else shows as "Soon" on the overview.
-const READY = new Set(Array.from({ length: 41 }, (_, i) => i + 1));
+const READY = new Set(Array.from({ length: 42 }, (_, i) => i + 1));
 for (const l of LESSONS) l.ready = READY.has(l.n);
 
 export const weekOf = lesson => WEEKS.find(w => w.n === lesson.week);

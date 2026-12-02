@@ -113,7 +113,7 @@ function page({ title, description, url, prefix, pageId, type, jsonld, main }) {
 <meta property="og:image" content="${SITE}assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${BRAND}: Rust for Laravel developers in 5 weeks">
+<meta property="og:image:alt" content="${BRAND}: Rust for Laravel developers in 6 weeks">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
@@ -324,9 +324,9 @@ function hubHtml() {
   }).join('');
 
   return `<section class="hero">
-<p class="eyebrow">Rust 1.97 · 2024 edition · for PHP and Laravel developers</p>
-<h1>Rust in 5 weeks, for Laravel developers</h1>
-<p class="intro">Learn to read and write Rust, build real command-line tools, and plug Rust into a Laravel app two ways: a fast binary an artisan command runs, and an axum service Laravel calls over HTTP. One small concept at a time, every idea compared with the PHP you already know.</p>
+<p class="eyebrow">Rust 1.100 · 2024 edition · for PHP and Laravel developers</p>
+<h1>Rust in 6 weeks, for Laravel developers</h1>
+<p class="intro">Learn to read and write Rust, build real command-line tools, and plug Rust into a Laravel app two ways: a fast binary an artisan command runs, and an axum service Laravel calls over HTTP. Then build the same service on Laravel Rust, Laravel’s own framework for Rust. One small concept at a time, every idea compared with the PHP you already know.</p>
 <p class="cta"><a class="btn" href="${SETUP.slug}/" data-umami-event="Start course">Start here</a></p>
 </section>
 <section class="how" aria-label="How each day works">
@@ -336,7 +336,7 @@ function hubHtml() {
 <div><b>4. Practice</b>Rustlings and a short exercise, with the solution folded.</div>
 </section>
 <section id="chapters" class="course"><h2>The plan</h2>
-<p class="hint">2 to 3 hours a day. Days 1–5 teach, Day 6 builds the week’s tool, Day 7 is the checkpoint. Every program on this site was compiled with Rust 1.97, and every error and output is what cargo really printed. ${ready.length} of ${TOTAL} days are published.</p>
+<p class="hint">2 to 3 hours a day. Days 1–5 teach, Day 6 builds the week’s tool, Day 7 is the checkpoint. Every program on this site was compiled with Rust 1.100.1, and every error and output is what cargo really printed. ${ready.length} of ${TOTAL} days are published.</p>
 <a class="crow found" href="${SETUP.slug}/"><span class="cn">0</span><span class="ct">${esc(SETUP.title)}<small>${inline(SETUP.learn)}</small></span><span class="cs go">Read</span></a>
 ${weeks}
 </section>
@@ -348,7 +348,7 @@ for (const entry of readdirSync(ROOT)) {
   if (/^\d\d-/.test(entry) && existsSync(join(ROOT, entry, 'index.html'))) rmSync(join(ROOT, entry), { recursive: true, force: true });
 }
 
-const hubDescription = 'A free Rust course for PHP and Laravel developers: read and write Rust, build CLI tools, and connect Rust to Laravel with a worker binary and an axum service, in 5 weeks.';
+const hubDescription = 'A free Rust course for PHP and Laravel developers: read and write Rust, build CLI tools, and connect Rust to Laravel with a worker binary and an axum service, then build the same service on Laravel Rust, in 6 weeks.';
 writeFileSync(join(ROOT, 'index.html'), page({
   title: 'Rust for Laravel Developers in 5 Weeks | Rust Playbook',
   description: hubDescription,
@@ -358,7 +358,7 @@ writeFileSync(join(ROOT, 'index.html'), page({
     '@graph': [
       { ...website, description: hubDescription, author: person },
       {
-        '@type': 'Course', name: 'Rust for Laravel developers in 5 weeks', description: hubDescription, url: SITE,
+        '@type': 'Course', name: 'Rust for Laravel developers in 6 weeks', description: hubDescription, url: SITE,
         inLanguage: 'en', provider: person, isAccessibleForFree: true, educationalLevel: 'Beginner',
         teaches: CONCEPTS.map(c => c.name),
         hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT85H' },

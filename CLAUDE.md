@@ -1,7 +1,7 @@
 # CLAUDE.md: writing Rust Playbook lessons
 
 ## The course
-- Follows the 5-week plan in `content/course.mjs`: Days 1–5 teach, Day 6 builds the week's tool, Day 7 is
+- Follows the 6-week plan in `content/course.mjs` (Week 6: Laravel Rust): Days 1–5 teach, Day 6 builds the week's tool, Day 7 is
   the checkpoint. Do not add, drop or reorder days or topics without asking the author first.
 - The reader is a PHP / Laravel developer who has never written Rust. Goal: read and write Rust, build
   tools, and connect Rust to Laravel. It is a side skill, not a career switch: no `unsafe`, no macros by

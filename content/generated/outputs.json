@@ -2424,5 +2424,19 @@
       }
     ],
     "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  16.7ms\nGET     200  /api/batches/2  4.3ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "84f4ce839383a361": {},
+  "f643b89e4a9aa46f": {},
+  "38fafd03fa44a4d3": {
+    "test": "running 1 test\ntest the_api_reports_laravels_version ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s\n\n\nrunning 7 tests\ntest a_new_batch_is_queued_once ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unreachable_api_saves_nothing ... ok\ntest batches_need_the_key ... ok\ntest running_the_job_twice_changes_nothing ... ok\ntest the_job_saves_results_and_failures ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\n\ntest result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s\n\n\nrunning 1 test\ntest the_welcome_page_renders ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+    "exit": 0
+  },
+  "a0faa2a6a69c9e5a": {
+    "test": "running 1 test\ntest the_api_reports_laravels_version ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s\n\n\nrunning 7 tests\ntest a_new_batch_is_queued_once ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unreachable_api_saves_nothing ... ok\ntest batches_need_the_key ... ok\ntest running_the_job_twice_changes_nothing ... FAILED\ntest the_job_saves_results_and_failures ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\n\nfailures:\n\n---- running_the_job_twice_changes_nothing stdout ----\n\nthread 'running_the_job_twice_changes_nothing' (5833) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4/src/testing/database.rs:344:9:\nexpected the `analysis_batch_failures` table to have 1 row, but it has 2 rows\n\nat tests/batches.rs:158:9\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    running_the_job_twice_changes_nothing\n\ntest result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s",
+    "exit": 101
+  },
+  "16de6d7385110269": {
+    "test": "running 1 test\ntest a_new_batch_is_queued_once ... FAILED\n\nfailures:\n\n---- a_new_batch_is_queued_once stdout ----\n\nthread 'a_new_batch_is_queued_once' (5981) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/laravel-rust-0.1.4/src/testing/database.rs:344:9:\nexpected the `analysis_batches` table to have a row matching {\"reference\":\"dashboard-1\",\"status\":\"queued\"}, but its only row is:\n{\"reference\":\"dashboard-1\",\"status\":\"done\"}\n\nat tests/batches.rs:54:9\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    a_new_batch_is_queued_once\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.20s",
+    "exit": 101
   }
 }

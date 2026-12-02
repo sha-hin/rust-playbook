@@ -43,4 +43,5 @@ export default {
   39: ['Settings are a `Section` with `#[env(…, required)]`: the application will not start without them.', 'An error type can carry its status (`#[derive(Status)]`); a 5xx shows the client `Server Error` and logs the cause with its context.'],
   40: ['A job is a `Queueable` struct with a `#[job]` impl; give it a stable `name`, `tries` and `backoff`, and a `failed` hook that leaves no record half-done.', '`task::map(items, n, …)` makes n calls at a time and keeps the order.'],
   41: ['`first_or_create(…).found_or_created()` with a unique index makes a POST safe to retry, even at the same moment.', 'A job that can run twice must find out it already ran; save a batch in one `db::transaction`.'],
+  42: ['`#[laravel::test]` with `client::fake`, `queue::fake` and `app.job` reads like a Laravel feature test; a test without its fake also tests what the fake would have stopped.'],
 };

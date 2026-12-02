@@ -1,4 +1,4 @@
-# Rust Playbook: Rust in 5 weeks, for Laravel developers
+# Rust Playbook: Rust in 6 weeks, for Laravel developers
 
 **Live course:** https://sha-hin.github.io/rust-playbook/
 
@@ -6,7 +6,7 @@ A free, day-by-day Rust course for PHP and Laravel developers. Read and write Ru
 command-line tools, and plug Rust into a Laravel app two ways: a worker binary an artisan command runs,
 and an axum service Laravel calls over HTTP.
 
-- 5 weeks, 7 days each, 2 to 3 hours a day
+- 6 weeks, 7 days each, 2 to 3 hours a day (Week 6: Laravel Rust, the official framework, pinned to 0.1.4)
 - Days 1–5 teach one small concept at a time, Day 6 builds the week's tool, Day 7 is the checkpoint
 - Every idea compared with the PHP you already know
 - Every program on the site is compiled with Rust 1.100.1 (2024 edition), and every compiler error and
