@@ -348,9 +348,9 @@ for (const entry of readdirSync(ROOT)) {
   if (/^\d\d-/.test(entry) && existsSync(join(ROOT, entry, 'index.html'))) rmSync(join(ROOT, entry), { recursive: true, force: true });
 }
 
-const hubDescription = 'A free Rust course for PHP and Laravel developers: read and write Rust, build CLI tools, and connect Rust to Laravel with a worker binary and an axum service, then build the same service on Laravel Rust, in 6 weeks.';
+const hubDescription = 'Free 6-week Rust course for Laravel developers: CLI tools, a queue worker, an axum service, and Laravel Rust, with real compiler output.';
 writeFileSync(join(ROOT, 'index.html'), page({
-  title: 'Rust for Laravel Developers in 5 Weeks | Rust Playbook',
+  title: 'Rust for Laravel Developers in 6 Weeks | Rust Playbook',
   description: hubDescription,
   url: SITE, prefix: '', pageId: 'hub', type: 'website',
   jsonld: {
