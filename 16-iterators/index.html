@@ -101,7 +101,7 @@ None</code></pre></div><p>You met this on Week 2’s Day 3: <code>row.split(',')
 <span class="c">  |</span>
 <span class="t">  = note</span>: the type must implement `FromIterator&lt;u64&gt;`
 <span class="t">note</span>: required by a bound in `collect`
-<span class="c"> --&gt; /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/iter/traits/iterator.rs:2077:4</span>
+<span class="c"> --&gt; /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:2073:4</span>
 <span class="t">help</span>: consider giving `with_tax` an explicit type
 <span class="c">  |</span>
 <span class="c">4 |</span>     let with_tax: Vec&lt;_&gt; = nightly_cents.iter().map(|cents| cents + 500).collect();
@@ -138,21 +138,7 @@ For more information about this error, try `rustc --explain E0283`.
 
     <span class="f">println!</span>(<span class="s">&quot;done&quot;</span>);
 }</code></pre>
-</div><div class="output failed"><span>cargo build</span><pre><code><span class="w">warning: unused `Map` that must be used</span>
-<span class="c"> --&gt; src/main.rs:4:5</span>
-<span class="c">  |</span>
-<span class="c">4 |</span> /     ids.iter()
-<span class="c">5 |</span> |         .map(|id| println!(&quot;sending reminder for booking {id}&quot;));
-<span class="c">  |</span> |________________________________________________________________<span class="e">^</span>
-<span class="c">  |</span>
-<span class="t">  = note</span>: iterators are lazy and do nothing unless consumed
-<span class="t">  = note</span>: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
-<span class="t">help</span>: use `let _ = ...` to ignore the resulting value
-<span class="c">  |</span>
-<span class="c">4 |</span>     let _ = ids.iter()
-<span class="c">  |</span>     +++++++
-
-<span class="w">warning: `Iterator::map` call that discard the iterator's values</span>
+</div><div class="output failed"><span>cargo build</span><pre><code><span class="w">warning: `Iterator::map` call that discard the iterator's values</span>
 <span class="c"> --&gt; src/main.rs:5:10</span>
 <span class="c">  |</span>
 <span class="c">5 |</span>         .map(|id| println!(&quot;sending reminder for booking {id}&quot;));
@@ -168,7 +154,21 @@ For more information about this error, try `rustc --explain E0283`.
 <span class="c">  |</span>
 5 -         .map(|id| println!(&quot;sending reminder for booking {id}&quot;));
 5 +         .for_each(|id| println!(&quot;sending reminder for booking {id}&quot;));
-<span class="c">  |</span></code></pre></div><div class="output"><span>$ cargo run</span><pre><code>done</code></pre></div><p>Not a single reminder was printed. Laziness is what makes long chains cheap: in <code>lines.filter(…).map(…).take(10)</code>, each line goes through the whole chain one at a time, nothing is collected in between, and reading stops after the tenth result, even on a 1.4 GB log.</p><p>For side effects, like sending a reminder, use a <code>for</code> loop; the second warning suggests <code>for_each</code>, which does the same thing. Use chains to compute values.</p></div></div></section>
+<span class="c">  |</span>
+
+<span class="w">warning: unused `Map` that must be used</span>
+<span class="c"> --&gt; src/main.rs:4:5</span>
+<span class="c">  |</span>
+<span class="c">4 |</span> /     ids.iter()
+<span class="c">5 |</span> |         .map(|id| println!(&quot;sending reminder for booking {id}&quot;));
+<span class="c">  |</span> |________________________________________________________________<span class="e">^</span>
+<span class="c">  |</span>
+<span class="t">  = note</span>: iterators are lazy and do nothing unless consumed
+<span class="t">  = note</span>: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+<span class="t">help</span>: use `let _ = ...` to ignore the resulting value
+<span class="c">  |</span>
+<span class="c">4 |</span>     let _ = ids.iter()
+<span class="c">  |</span>     +++++++</code></pre></div><div class="output"><span>$ cargo run</span><pre><code>done</code></pre></div><p>Not a single reminder was printed. Laziness is what makes long chains cheap: in <code>lines.filter(…).map(…).take(10)</code>, each line goes through the whole chain one at a time, nothing is collected in between, and reading stops after the tenth result, even on a 1.4 GB log.</p><p>For side effects, like sending a reminder, use a <code>for</code> loop; the first warning suggests <code>for_each</code>, which does the same thing. Use chains to compute values.</p></div></div></section>
 <section id="6-enumerate-and-take"><h2>6. enumerate and take</h2><div class="blocks"><div class="block"><p><code>enumerate</code> pairs each item with its position, counted from 0 (logstat v2 used it for line numbers). <code>take(n)</code> stops after n items, <code>skip(n)</code> jumps over n.</p><div class="codebox">
 <div class="filehead"><span class="path">src/main.rs</span></div>
 <pre class="code"><code><span class="k">fn</span> <span class="f">main</span>() {

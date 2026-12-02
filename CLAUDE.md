@@ -49,5 +49,5 @@
   (`~/.cargo/registry/src/*/laravel-rust-0.1.4/docs`) or its source.
 - Blocks use `app: true` (and `crate: 'nordic'`): built inside the skeleton, formatted at width 120, with
   `run.commands` / `run.setup` for `laravel …` commands. The app listens on 3000 (`SERVER_PORT`).
-- Laravel Rust needs Rust 1.99; until this machine has it, the checker builds app blocks with
-  `--ignore-rust-version` on 1.97. Re-run `node build/check-rust.mjs --all` once 1.99 is installed.
+- Laravel Rust needs Rust 1.99 or later. The whole site is checked on Rust 1.100.1 (`rustup update` gets the
+  current stable); after a toolchain update, run `node build/check-rust.mjs --all` and review what changed.

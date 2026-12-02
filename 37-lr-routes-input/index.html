@@ -124,7 +124,7 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: d7a18c73f4755f8413fa4dbb4229e29c
+<span class="t">x-request-id</span>: 021665d7b763016745655314bb0c900c
 
 {<span class="s">&quot;evaluation&quot;</span>:1042,<span class="s">&quot;format&quot;</span>:<span class="s">&quot;csv&quot;</span>,<span class="s">&quot;url&quot;</span>:<span class="s">&quot;/exports/evaluation-1042.csv&quot;</span>}</code></pre></div><div class="output failed"><span>$ curl -si http://127.0.0.1:3000/api/evaluations/1042/export/pdf</span><pre><code><span class="e">HTTP/1.1 404 Not Found</span>
 <span class="t">content-type</span>: application/json
@@ -133,7 +133,7 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: 84a2951077f53b1892804668ba0eb43d
+<span class="t">x-request-id</span>: d6df647d02f79ead3a921e1c7d6cf0e8
 
 {<span class="s">&quot;message&quot;</span>:<span class="s">&quot;Not Found&quot;</span>}</code></pre></div><div class="output failed"><span>$ curl -si http://127.0.0.1:3000/api/evaluations/abc/export/csv</span><pre><code><span class="e">HTTP/1.1 404 Not Found</span>
 <span class="t">content-type</span>: application/json
@@ -142,12 +142,12 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: 7bca27d3e6da15e81c046ba0d7101eeb
+<span class="t">x-request-id</span>: e68daf50894245b61fc0e449be6e6b76
 
 {<span class="s">&quot;message&quot;</span>:<span class="s">&quot;Not Found&quot;</span>}</code></pre></div><div class="output"><span>the server’s log (stderr), after Ctrl-C</span><pre><code>Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.
 GET     200  /api/evaluations/1042/export/csv  1.2ms
-GET     404  /api/evaluations/1042/export/pdf  1.4ms
-GET     404  /api/evaluations/abc/export/csv  1.1ms
+GET     404  /api/evaluations/1042/export/pdf  1.7ms
+GET     404  /api/evaluations/abc/export/csv  0.9ms
 Stopping. Waiting up to 20s for the work in progress.</code></pre></div><p><code>pdf</code> is not a <code>Format</code> and <code>abc</code> is not an <code>i64</code>, so both are a <code>404</code>, and the handler never ran. That is a difference from plain axum, which answered a parameter that did not parse with <code>400</code> in the <a href="../29-axum-routing/">routing lesson</a>. Laravel’s reading is that <code>/evaluations/abc</code> names no evaluation, so the page is not found.</p><p>If a handler takes an argument the framework cannot build, or puts them in the wrong order, the route line fails to compile with “this function can’t handle requests”. Adding <code>#[laravel::routing::debug_handler]</code> above the handler makes the compiler name the argument at fault.</p></div></div></section>
 <section id="2-input-with-its-rules"><h2>2. Input with its rules</h2><div class="blocks"><div class="block"><p><code>#[laravel::input]</code> marks a struct as request input: it derives <code>Deserialize</code> and <code>Validate</code> for it. Each field carries its rules in <code>#[validate(…)]</code>, in the order they run, like the <code>rules()</code> array of a Form Request, with the names you know: <code>required</code>, <code>max_length</code>, <code>max_items</code>, <code>distinct</code>, and <code>each(…)</code> for the rules of every item of a list.</p><p>The field’s type is a rule too. A <code>String</code> field accepts only text and a <code>Vec&lt;i64&gt;</code> only a list of whole numbers, so there is no <code>string</code> or <code>array</code> rule to write.</p><p><code>Valid&lt;T&gt;</code> is the extractor that reads the body into <code>T</code> and checks every rule. The handler runs only when the input passed; it receives a <code>NewBatch</code>, never an unchecked one. As in Week 5 the body-reading extractor must be the last argument.</p><div class="codebox">
 <div class="filehead"><span class="path">src/http/handlers/batches.rs</span><span class="badge new">new file</span></div>
@@ -217,7 +217,7 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: 083cb8c5032ed6f78a61fcd5736517c7
+<span class="t">x-request-id</span>: d0b6f0f105e0f94b39af09daa84caec9
 
 {<span class="s">&quot;reference&quot;</span>:<span class="s">&quot;dashboard-7f3e&quot;</span>,<span class="s">&quot;evaluations&quot;</span>:2}</code></pre></div><div class="output failed"><span>$ curl -si -H 'content-type: application/json' -d '{&quot;reference&quot;: &quot;&quot;, &quot;evaluation_ids&quot;: [1042, 1042, 0]}' http://127.0.0.1:3000/api/batches</span><pre><code><span class="e">HTTP/1.1 422 Unprocessable Entity</span>
 <span class="t">content-type</span>: application/json
@@ -226,7 +226,7 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: 32c0f7fb74052059b029e3712f97a1f5
+<span class="t">x-request-id</span>: b55e37398c0f65a4486e5ae5b54c358f
 
 {<span class="s">&quot;message&quot;</span>:<span class="s">&quot;The reference field is required. (and 2 more errors)&quot;</span>,<span class="s">&quot;errors&quot;</span>:{<span class="s">&quot;reference&quot;</span>:[<span class="s">&quot;The reference field is required.&quot;</span>],<span class="s">&quot;evaluation_ids&quot;</span>:[<span class="s">&quot;The evaluation ids field has a duplicate value.&quot;</span>],<span class="s">&quot;evaluation_ids.2&quot;</span>:[<span class="s">&quot;The evaluation_ids.2 field must be at least 1.&quot;</span>]}}</code></pre></div><div class="output failed"><span>$ curl -si -H 'content-type: application/json' -d '{&quot;reference&quot;: &quot;dashboard-7f3e&quot;, &quot;evaluation_ids&quot;: &quot;1042&quot;}' http://127.0.0.1:3000/api/batches</span><pre><code><span class="e">HTTP/1.1 422 Unprocessable Entity</span>
 <span class="t">content-type</span>: application/json
@@ -235,7 +235,7 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: ba843ddcadae09278dbbc4e8029bff46
+<span class="t">x-request-id</span>: eac83833a765915493021bc1638a77b8
 
 {<span class="s">&quot;message&quot;</span>:<span class="s">&quot;The evaluation ids field must be an array.&quot;</span>,<span class="s">&quot;errors&quot;</span>:{<span class="s">&quot;evaluation_ids&quot;</span>:[<span class="s">&quot;The evaluation ids field must be an array.&quot;</span>]}}</code></pre></div><div class="output failed"><span>$ curl -si -H 'content-type: application/json' -d '{&quot;reference&quot;: ' http://127.0.0.1:3000/api/batches</span><pre><code><span class="e">HTTP/1.1 400 Bad Request</span>
 <span class="t">content-type</span>: application/json
@@ -244,12 +244,12 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: d222efa95c5bee274c256594887d2c97
+<span class="t">x-request-id</span>: 4a619bd1de6125ff4d732937d229417f
 
 {<span class="s">&quot;message&quot;</span>:<span class="s">&quot;Invalid JSON body: EOF while parsing a value at line 1 column 14&quot;</span>}</code></pre></div><div class="output"><span>the server’s log (stderr), after Ctrl-C</span><pre><code>Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.
-POST    202  /api/batches  2.0ms
-POST    422  /api/batches  1.7ms
-POST    422  /api/batches  2.2ms
+POST    202  /api/batches  1.8ms
+POST    422  /api/batches  2.6ms
+POST    422  /api/batches  2.3ms
 POST    400  /api/batches  1.0ms
 Stopping. Waiting up to 20s for the work in progress.</code></pre></div><p>The <code>422</code> is the body a PHP Laravel API sends: <code>message</code> with the first error and a count of the rest, and <code>errors</code> with every field’s messages, items of a list in dot notation (<code>evaluation_ids.2</code>). In Week 5 that took a <a href="../30-axum-json/">hand-written function</a>; here it is the default. Laravel’s <code>Http</code> client and <code>$response-&gt;json('errors')</code> read it unchanged.</p><p>A body that is not JSON at all is a <code>400</code> with the parser’s message, and a field of the wrong type (<code>&quot;1042&quot;</code> for the list) is a <code>422</code> saying so. The same struct also reads a form post (<code>reference=x&amp;evaluation_ids[]=5</code>): a route in <code>web.rs</code> would redirect back with the errors in the session instead, as a PHP form does.</p></div></div></section>
 <section id="3-who-may-submit-it"><h2>3. Who may submit it</h2><div class="blocks"><div class="block"><p><code>#[validate(anyone)]</code> on the struct says who may submit this input: anyone who can reach the route. It is the <code>authorize()</code> method of a Form Request, and it is not optional. Remove the line and the application no longer compiles: the error reads “<code>NewBatch</code> doesn’t say who may submit it”, and its note lists the choices.</p><p>The choices are <code>anyone</code>, <code>authenticated</code> (any logged-in user), a policy with <code>authorize(Policy::method)</code>, or your own <code>authorize</code> function. A PHP Form Request without an <code>authorize()</code> method lets every request through without a word; here the decision is forced at compile time, before the route can exist.</p><p><code>anyone</code> is right for this route only because the batch routes will sit behind an API key check, the <a href="../39-lr-errors-http/">middleware lesson</a>’s subject. A route that anyone on the internet can reach gets <code>authenticated</code> or a policy.</p></div></div></section>

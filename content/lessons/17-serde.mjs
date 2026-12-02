@@ -262,7 +262,7 @@ fn main() {
             'The `{…}` context at the end of a Laravel log line has a different shape for every message. For that, `serde_json::Value` holds any JSON, like the result of `json_decode($text, true)`. You read it with `["key"]` and convert with `as_u64()`, `as_str()` and friends, each returning an `Option`:',
           ],
           path: 'src/main.rs',
-          deps: DEPS,
+          deps: DEPS.filter(line => !line.startsWith('serde ')), // this program does not use serde
           code: String.raw`use serde_json::Value;
 
 fn main() {

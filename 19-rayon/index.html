@@ -96,13 +96,13 @@
 <span class="c">  |</span>                  required by a bound introduced by this call
 <span class="c">  |</span>
 <span class="t">  = help</span>: within `{closure@src/main.rs:8:32: 8:39}`, the trait `Send` is not implemented for `Rc&lt;String&gt;`
-<span class="t">note</span>: required because it's used within this closure
-<span class="c"> --&gt; src/main.rs:8:32</span>
+<span class="t">note</span>: required because `shared` is used within this closure
+<span class="c"> --&gt; src/main.rs:8:51</span>
 <span class="c">  |</span>
 <span class="c">8 |</span>     let handle = thread::spawn(move || println!(&quot;{shared}&quot;));
-<span class="c">  |</span>                                <span class="e">^^^^^^^</span>
+<span class="c">  |</span>                                                   <span class="e">^^^^^^</span>
 <span class="t">note</span>: required by a bound in `spawn`
-<span class="c"> --&gt; /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/thread/functions.rs:125:0</span>
+<span class="c"> --&gt; /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/functions.rs:125:0</span>
 
 For more information about this error, try `rustc --explain E0277`.
 <span class="e">error: could not compile `hello` (bin &quot;hello&quot;) due to 1 previous error</span></code></pre></div><p>In another language this compiles and corrupts the counter once in a million runs. Here the thread-safe version is one word away: <code>Arc</code> (“atomic reference count”), which <code>Rc</code> is the cheaper single-thread form of. You will use <code>Arc</code> in Week 4 to share a database pool between tasks.</p></div></div></section>
@@ -139,7 +139,7 @@ For more information about this error, try `rustc --explain E0277`.
 
     <span class="f">println!</span>(<span class="s">&quot;{words} words, in parallel {words_parallel}&quot;</span>);
 }</code></pre>
-</div><div class="output"><span>$ cargo run</span><pre><code>1800000 words, in parallel 1800000</code></pre></div><p>Same result, from the same chain, with <code>par_</code> in front. Timed with <code>--release</code> on the 2-core machine this site is built on, the sequential sum took 139 ms and the parallel one 78 ms: 1.8 times faster, not 2, because splitting and combining cost something. With more cores the gap grows; the exercise below measures it on yours.</p><p><code>normalise</code> checks <code>is_alphanumeric()</code>, which is true for Arabic and other letters too, and turns <b>any</b> other character into a space, including non-ASCII punctuation like the Arabic comma <code>،</code>. A rule that only knew ASCII punctuation would silently glue two Arabic words together. Free text from real surveys is not ASCII.</p></div></div></section>
+</div><div class="output"><span>$ cargo run</span><pre><code>1800000 words, in parallel 1800000</code></pre></div><p>Same result, from the same chain, with <code>par_</code> in front. Timed with <code>--release</code> on the 2-core machine this site is built on, the sequential sum took about 155 ms and the parallel one 86 ms (Rust 1.100.1): 1.8 times faster, not 2, because splitting and combining cost something. With more cores the gap grows; the exercise below measures it on yours.</p><p><code>normalise</code> checks <code>is_alphanumeric()</code>, which is true for Arabic and other letters too, and turns <b>any</b> other character into a space, including non-ASCII punctuation like the Arabic comma <code>،</code>. A rule that only knew ASCII punctuation would silently glue two Arabic words together. Free text from real surveys is not ASCII.</p></div></div></section>
 <section id="4-no-shared-counters"><h2>4. No shared counters</h2><div class="blocks"><div class="block"><p>The loop habit, counting into a variable from inside the closure, does not compile with rayon: many threads would write to <code>total</code> at once.</p><div class="codebox broken">
 <div class="filehead"><span class="path">src/main.rs</span><span class="badge">does not compile</span></div>
 <pre class="code rejected"><code><span class="k">use</span> rayon::prelude::*;

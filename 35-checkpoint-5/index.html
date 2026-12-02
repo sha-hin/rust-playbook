@@ -266,7 +266,7 @@ test an_unknown_batch_is_not_found ... <span class="g">ok</span>
 test batches_need_the_key ... <span class="g">ok</span>
 test health_needs_no_key ... <span class="g">ok</span>
 
-test result: <span class="g">ok</span>. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s</code></pre></div><p>Ten tests: the two unit tests the worker brought, in <code>process.rs</code>, and the eight HTTP tests. Each one would have caught a real mistake: a <code>202</code> for a retry starts a second batch; a <code>200</code> for the same reference with other ids hides a bug in the caller; an HTML or plain-text error breaks Laravel’s <code>$response-&gt;json()</code>.</p><p><code>pool.clone()</code> in a test that sends two requests: each <code>router(…)</code> takes a pool, and the clone is a second handle to the same one. <code>oneshot</code> uses the router up, so each request gets a fresh router; building one is cheap.</p></div></div></section>
+test result: <span class="g">ok</span>. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s</code></pre></div><p>Ten tests: the two unit tests the worker brought, in <code>process.rs</code>, and the eight HTTP tests. Each one would have caught a real mistake: a <code>202</code> for a retry starts a second batch; a <code>200</code> for the same reference with other ids hides a bug in the caller; an HTML or plain-text error breaks Laravel’s <code>$response-&gt;json()</code>.</p><p><code>pool.clone()</code> in a test that sends two requests: each <code>router(…)</code> takes a pool, and the clone is a second handle to the same one. <code>oneshot</code> uses the router up, so each request gets a fresh router; building one is cheap.</p></div></div></section>
 <section id="3-problem-a-tidy-up-that-locks-out-the-load-bala"><h2>3. Problem: a tidy-up that locks out the load balancer</h2><div class="blocks"><div class="block"><p>A teammate tidies <code>app</code>, putting the public route first because “it reads better”. The service compiles, every batch request still works, and the change looks harmless in review:</p><div class="codebox">
 <div class="filehead"><span class="path">src/routes.rs (part)</span></div>
 <pre class="code"><code><span class="k">pub</span> <span class="k">fn</span> <span class="f">app</span>(state: <span class="t">AppState</span>) -&gt; <span class="t">Router</span> {
@@ -287,8 +287,8 @@ test result: <span class="g">ok</span>. 2 passed; 0 failed; 0 ignored; 0 measure
 
 
 running 8 tests
-test a_body_that_is_not_json_gets_a_json_answer ... <span class="g">ok</span>
 test a_new_batch_is_accepted ... <span class="g">ok</span>
+test a_body_that_is_not_json_gets_a_json_answer ... <span class="g">ok</span>
 test a_reference_cannot_be_reused_for_other_ids ... <span class="g">ok</span>
 test a_retry_returns_the_same_batch ... <span class="g">ok</span>
 test an_empty_batch_is_invalid ... <span class="g">ok</span>
@@ -300,7 +300,7 @@ failures:
 
 <span class="e">---- health_needs_no_key stdout ----</span>
 
-thread 'health_needs_no_key' (25231) panicked at tests/api.rs:77:5:
+thread 'health_needs_no_key' (10902) panicked at tests/api.rs:77:5:
 assertion `left == right` failed
   left: 401
  right: 200
@@ -310,7 +310,7 @@ assertion `left == right` failed
 failures:
     health_needs_no_key
 
-test result: <span class="e">FAILED</span>. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s</code></pre></div></div><div class="block"><details class="solution"><summary>Show what went wrong</summary><p><code>route_layer</code> applies to every route added <b>before</b> it. Moving <code>/health</code> above it put the health check behind the API key, so the load balancer, which sends no key, gets <code>401</code> and takes every copy of the service out of rotation: an outage from a change that touched no logic. A four-line test caught it before the deploy.</p><p>The fix is to move <code>/health</code> back below <code>route_layer</code>. If the order feels fragile, make it explicit: build the protected routes as their own <code>Router</code> with the layer, and <code>.merge()</code> the public ones into it, so the position of a line no longer decides who needs a key.</p></details></div></div></section>
+test result: <span class="e">FAILED</span>. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s</code></pre></div></div><div class="block"><details class="solution"><summary>Show what went wrong</summary><p><code>route_layer</code> applies to every route added <b>before</b> it. Moving <code>/health</code> above it put the health check behind the API key, so the load balancer, which sends no key, gets <code>401</code> and takes every copy of the service out of rotation: an outage from a change that touched no logic. A four-line test caught it before the deploy.</p><p>The fix is to move <code>/health</code> back below <code>route_layer</code>. If the order feels fragile, make it explicit: build the protected routes as their own <code>Router</code> with the layer, and <code>.merge()</code> the public ones into it, so the position of a line no longer decides who needs a key.</p></details></div></div></section>
 <section id="4-problem-a-limit-that-does-not-limit"><h2>4. Problem: a limit that does not limit</h2><div class="blocks"><div class="block"><p>Someone shortens the start of <code>process::run</code>. It compiles without a warning, and every test still passes:</p><div class="codebox">
 <div class="filehead"><span class="path">src/process.rs (part)</span></div>
 <pre class="code"><code><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">run</span>(state: <span class="t">AppState</span>, batch_id: <span class="k">i64</span>) {

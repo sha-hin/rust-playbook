@@ -8,7 +8,7 @@
     "exit": 0
   },
   "deb12f3a82db38fd": {
-    "compiler": "error[E0425]: cannot find value `booking` in this scope\n --> src/main.rs:4:29\n  |\n4 |     println!(\"{} bookings\", booking);\n  |                             ^^^^^^^\n  |\nhelp: a local variable with a similar name exists\n  |\n4 |     println!(\"{} bookings\", bookings);\n  |                                    +\n\nFor more information about this error, try `rustc --explain E0425`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+    "compiler": "error[E0425]: cannot find value `booking` in this scope\n --> src/main.rs:4:29\n  |\n4 |     println!(\"{} bookings\", booking);\n  |                             ^^^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists\n  |\n4 |     println!(\"{} bookings\", bookings);\n  |                                    +\n\nFor more information about this error, try `rustc --explain E0425`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
   "d345afb8eb411f43": {
     "stdout": "Property: Nyhavn flat\nNights:   3\nGuests:   2",
@@ -144,7 +144,7 @@
   },
   "33d6bf1686d0b8eb": {
     "stdout": "",
-    "stderr": "\nthread 'main' (22729) panicked at src/main.rs:4:29:\nend byte index 1 is not a char boundary; it is inside 'Æ' (bytes 0..2 of string)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+    "stderr": "\nthread 'main' (1035) panicked at src/main.rs:4:29:\nend byte index 1 is not a char boundary; it is inside 'Æ' (bytes 0..2 of string)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
     "exit": 101
   },
   "02152a6932a0c7b3": {
@@ -160,7 +160,7 @@
     "exit": 0
   },
   "29aad9038e8a7f20": {
-    "compiler": "error[E0277]: `LogEntry` doesn't implement `Debug`\n  --> src/main.rs:11:15\n   |\n11 |     println!(\"{entry:?}\");\n   |               ^^^^^^^^^ `LogEntry` cannot be formatted using `{:?}` because it doesn't implement `Debug`\n   |\n   = help: the trait `Debug` is not implemented for `LogEntry`\n   = note: add `#[derive(Debug)]` to `LogEntry` or manually `impl Debug for LogEntry`\nhelp: consider annotating `LogEntry` with `#[derive(Debug)]`\n   |\n 1 + #[derive(Debug)]\n 2 | struct LogEntry {\n   |\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+    "compiler": "error[E0277]: `LogEntry` doesn't implement `Debug`\n  --> src/main.rs:11:15\n   |\n11 |     println!(\"{entry:?}\");\n   |               ^^^^^^^^^ `LogEntry` cannot be formatted using `{:?}` because it doesn't implement `Debug`\n   |\n   = help: the trait `Debug` is not implemented for `LogEntry`\nhelp: consider annotating `LogEntry` with `#[derive(Debug)]`\n   |\n 1 + #[derive(Debug)]\n 2 | struct LogEntry {\n   |\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
   "86deb479763dd28f": {
     "warnings": "warning: fields `level` and `message` are never read\n --> src/main.rs:3:5\n  |\n2 | struct LogEntry {\n  |        -------- fields in this struct\n3 |     level: String,\n  |     ^^^^^\n4 |     message: String,\n  |     ^^^^^^^\n  |\n  = note: `LogEntry` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default",
@@ -310,7 +310,7 @@
     "exit": 0
   },
   "2e0a5191f647dec1": {
-    "compiler": "error[E0277]: the type `str` cannot be indexed by `{integer}`\n --> src/main.rs:3:22\n  |\n3 |     let first = city[0];\n  |                      ^ string indices are ranges of `usize`\n  |\n  = help: the trait `SliceIndex<str>` is not implemented for `{integer}`\n  = note: you can use `.chars().nth()` or `.bytes().nth()`\n          for more information, see chapter 8 in The Book: <https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings>\nhelp: `usize` implements trait `SliceIndex<T>`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/slice/index.rs:214:0\n  |\n  = note: `SliceIndex<[T]>`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/bstr/traits.rs:197:0\n  |\n  = note: `SliceIndex<ByteStr>`\n  = note: required for `String` to implement `Index<{integer}>`\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+    "compiler": "error[E0277]: the type `str` cannot be indexed by `{integer}`\n --> src/main.rs:3:22\n  |\n3 |     let first = city[0];\n  |                      ^ string indices are ranges of `usize`\n  |\n  = help: the trait `SliceIndex<str>` is not implemented for `{integer}`\n  = note: you can use `.chars().nth()` or `.bytes().nth()`\n          for more information, see chapter 8 in The Book: <https://doc.rust-lang.org/book/ch08-02-strings.html#indexing-into-strings>\nhelp: `usize` implements trait `SliceIndex<T>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/index.rs:179:0\n  |\n  = note: `SliceIndex<[T]>`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/bstr/traits.rs:201:0\n  |\n  = note: `SliceIndex<ByteStr>`\n  = note: required for `String` to implement `Index<{integer}>`\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
   "4b2e496444902edf": {
     "stdout": "head:    [2026-11-30 09:41:03] production.ERROR\nmessage: Payment failed {\"booking\":5521}\nstarts with a bracket: true\nwords in head: 3",
@@ -430,7 +430,7 @@
     "exit": 0
   },
   "e2482a1d7a9b24c5": {
-    "test": "running 1 test\ntest tests::handles_a_dotted_environment_name ... FAILED\n\nfailures:\n\n---- tests::handles_a_dotted_environment_name stdout ----\n\nthread 'tests::handles_a_dotted_environment_name' (27383) panicked at src/lib.rs:17:9:\nassertion `left == right` failed\n  left: Some((\"eu.ERROR\", \"Deadlock found\"))\n right: Some((\"ERROR\", \"Deadlock found\"))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::handles_a_dotted_environment_name\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test": "running 1 test\ntest tests::handles_a_dotted_environment_name ... FAILED\n\nfailures:\n\n---- tests::handles_a_dotted_environment_name stdout ----\n\nthread 'tests::handles_a_dotted_environment_name' (5453) panicked at src/lib.rs:17:9:\nassertion `left == right` failed\n  left: Some((\"eu.ERROR\", \"Deadlock found\"))\n right: Some((\"ERROR\", \"Deadlock found\"))\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::handles_a_dotted_environment_name\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
     "exit": 101
   },
   "7a1084df7d437680": {
@@ -507,11 +507,11 @@
     "exit": 0
   },
   "e222aa0ebd154cb5": {
-    "test": "running 2 tests\ntest tests::excludes_the_next_day ... ok\ntest tests::includes_the_day_itself ... FAILED\n\nfailures:\n\n---- tests::includes_the_day_itself stdout ----\n\nthread 'tests::includes_the_day_itself' (31776) panicked at src/lib.rs:12:9:\nassertion failed: on_or_before(\"2026-11-30 09:41:03\", \"2026-11-30\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::includes_the_day_itself\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test": "running 2 tests\ntest tests::excludes_the_next_day ... ok\ntest tests::includes_the_day_itself ... FAILED\n\nfailures:\n\n---- tests::includes_the_day_itself stdout ----\n\nthread 'tests::includes_the_day_itself' (9777) panicked at src/lib.rs:12:9:\nassertion failed: on_or_before(\"2026-11-30 09:41:03\", \"2026-11-30\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    tests::includes_the_day_itself\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
     "exit": 101
   },
   "c9bc05cd2f65cd28": {
-    "test": "running 2 tests\ntest tests::includes_the_day_itself ... ok\ntest tests::excludes_the_next_day ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test": "running 2 tests\ntest tests::excludes_the_next_day ... ok\ntest tests::includes_the_day_itself ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
     "exit": 0
   },
   "6c9046899b02a3ed": {
@@ -562,14 +562,14 @@
     "exit": 0
   },
   "db4e6d924bef0fe4": {
-    "compiler": "error[E0283]: type annotations needed\n --> src/main.rs:4:9\n  |\n4 |     let with_tax = nightly_cents.iter().map(|cents| cents + 500).collect();\n  |         ^^^^^^^^                                                 ------- type must be known at this point\n  |\n  = note: the type must implement `FromIterator<u64>`\nnote: required by a bound in `collect`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/iter/traits/iterator.rs:2077:4\nhelp: consider giving `with_tax` an explicit type\n  |\n4 |     let with_tax: Vec<_> = nightly_cents.iter().map(|cents| cents + 500).collect();\n  |                 ++++++++\n\nFor more information about this error, try `rustc --explain E0283`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+    "compiler": "error[E0283]: type annotations needed\n --> src/main.rs:4:9\n  |\n4 |     let with_tax = nightly_cents.iter().map(|cents| cents + 500).collect();\n  |         ^^^^^^^^                                                 ------- type must be known at this point\n  |\n  = note: the type must implement `FromIterator<u64>`\nnote: required by a bound in `collect`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/iterator.rs:2073:4\nhelp: consider giving `with_tax` an explicit type\n  |\n4 |     let with_tax: Vec<_> = nightly_cents.iter().map(|cents| cents + 500).collect();\n  |                 ++++++++\n\nFor more information about this error, try `rustc --explain E0283`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
   "a36eca7c05a36803": {
     "stdout": "4 entries, 2 errors, 48020 cents",
     "exit": 0
   },
   "6896631bd9c84d9b": {
-    "warnings": "warning: unused `Map` that must be used\n --> src/main.rs:4:5\n  |\n4 | /     ids.iter()\n5 | |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  | |________________________________________________________________^\n  |\n  = note: iterators are lazy and do nothing unless consumed\n  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default\nhelp: use `let _ = ...` to ignore the resulting value\n  |\n4 |     let _ = ids.iter()\n  |     +++++++\n\nwarning: `Iterator::map` call that discard the iterator's values\n --> src/main.rs:5:10\n  |\n5 |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  |          ^^^^--------------------------------------------------^\n  |          |   |\n  |          |   this function returns `()`, which is likely not what you wanted\n  |          |   called `Iterator::map` with callable that returns `()`\n  |          after this call to map, the resulting iterator is `impl Iterator<Item = ()>`, which means the only information carried by the iterator is the number of items\n  |\n  = note: `Iterator::map`, like many of the methods on `Iterator`, gets executed lazily, meaning that its effects won't be visible until it is iterated\n  = note: `#[warn(map_unit_fn)]` (part of `#[warn(unused)]`) on by default\nhelp: you might have meant to use `Iterator::for_each`\n  |\n5 -         .map(|id| println!(\"sending reminder for booking {id}\"));\n5 +         .for_each(|id| println!(\"sending reminder for booking {id}\"));\n  |",
+    "warnings": "warning: `Iterator::map` call that discard the iterator's values\n --> src/main.rs:5:10\n  |\n5 |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  |          ^^^^--------------------------------------------------^\n  |          |   |\n  |          |   this function returns `()`, which is likely not what you wanted\n  |          |   called `Iterator::map` with callable that returns `()`\n  |          after this call to map, the resulting iterator is `impl Iterator<Item = ()>`, which means the only information carried by the iterator is the number of items\n  |\n  = note: `Iterator::map`, like many of the methods on `Iterator`, gets executed lazily, meaning that its effects won't be visible until it is iterated\n  = note: `#[warn(map_unit_fn)]` (part of `#[warn(unused)]`) on by default\nhelp: you might have meant to use `Iterator::for_each`\n  |\n5 -         .map(|id| println!(\"sending reminder for booking {id}\"));\n5 +         .for_each(|id| println!(\"sending reminder for booking {id}\"));\n  |\n\nwarning: unused `Map` that must be used\n --> src/main.rs:4:5\n  |\n4 | /     ids.iter()\n5 | |         .map(|id| println!(\"sending reminder for booking {id}\"));\n  | |________________________________________________________________^\n  |\n  = note: iterators are lazy and do nothing unless consumed\n  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default\nhelp: use `let _ = ...` to ignore the resulting value\n  |\n4 |     let _ = ids.iter()\n  |     +++++++",
     "stdout": "done",
     "exit": 0
   },
@@ -617,7 +617,7 @@
     "stdout": "2 of 41:\n  #1 Confirmed\n  #2 Pending\nrejected: unknown variant `refunded`, expected one of `pending`, `confirmed`, `cancelled` at line 1 column 40",
     "exit": 0
   },
-  "fd6c11c6159e30ec": {
+  "b8471fec70fc7a2e": {
     "stdout": "event evt_1QX2, attempt 2, booking None",
     "exit": 0
   },
@@ -625,7 +625,7 @@
     "stdout": "Some(\"Illuminate\\\\Database\\\\QueryException\")\nNone",
     "exit": 0
   },
-  "ba53b46f85bb8215": {
+  "8a76e8d01f58fef4": {
     "stdout": "headers: StringRecord([\"evaluation_id\", \"school\", \"question\", \"score\", \"comment\"])\n5 fields: StringRecord([\"1001\", \"Alexandria STEM\", \"Q1\", \"5\", \"Clear explanations\"])\n5 fields: StringRecord([\"1001\", \"Alexandria STEM\", \"Q2\", \"4\", \"\"])\n5 fields: StringRecord([\"1002\", \"Cairo Language School\", \"Q1\", \"3\", \"Too fast\"])\n5 fields: StringRecord([\"1002\", \"Cairo Language School\", \"Q2\", \"five\", \"\"])\n5 fields: StringRecord([\"1003\", \"Giza Primary\", \"Q1\", \"9\", \"\"])\n5 fields: StringRecord([\"1003\", \"Giza Primary\", \"Q2\", \"2\", \"Needs more examples, and a slower pace\"])",
     "exit": 0
   },
@@ -662,7 +662,7 @@
     "exit": 0
   },
   "aa84518737578a7c": {
-    "compiler": "error[E0277]: `Rc<String>` cannot be sent between threads safely\n --> src/main.rs:8:32\n  |\n8 |     let handle = thread::spawn(move || println!(\"{shared}\"));\n  |                  ------------- -------^^^^^^^^^^^^^^^^^^^^^\n  |                  |             |\n  |                  |             `Rc<String>` cannot be sent between threads safely\n  |                  |             within this `{closure@src/main.rs:8:32: 8:39}`\n  |                  required by a bound introduced by this call\n  |\n  = help: within `{closure@src/main.rs:8:32: 8:39}`, the trait `Send` is not implemented for `Rc<String>`\nnote: required because it's used within this closure\n --> src/main.rs:8:32\n  |\n8 |     let handle = thread::spawn(move || println!(\"{shared}\"));\n  |                                ^^^^^^^\nnote: required by a bound in `spawn`\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/thread/functions.rs:125:0\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
+    "compiler": "error[E0277]: `Rc<String>` cannot be sent between threads safely\n --> src/main.rs:8:32\n  |\n8 |     let handle = thread::spawn(move || println!(\"{shared}\"));\n  |                  ------------- -------^^^^^^^^^^^^^^^^^^^^^\n  |                  |             |\n  |                  |             `Rc<String>` cannot be sent between threads safely\n  |                  |             within this `{closure@src/main.rs:8:32: 8:39}`\n  |                  required by a bound introduced by this call\n  |\n  = help: within `{closure@src/main.rs:8:32: 8:39}`, the trait `Send` is not implemented for `Rc<String>`\nnote: required because `shared` is used within this closure\n --> src/main.rs:8:51\n  |\n8 |     let handle = thread::spawn(move || println!(\"{shared}\"));\n  |                                                   ^^^^^^\nnote: required by a bound in `spawn`\n --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/functions.rs:125:0\n\nFor more information about this error, try `rustc --explain E0277`.\nerror: could not compile `hello` (bin \"hello\") due to 1 previous error"
   },
   "602086ce59ff5661": {
     "stdout": "1800000 words, in parallel 1800000",
@@ -685,7 +685,7 @@
   "6c1849491b259204": {},
   "2ab94ba0657c698c": {},
   "f92bf8e97b400442": {
-    "test": "running 8 tests\ntest convert::tests::reports_the_line_each_rejected_row_starts_on ... ok\ntest convert::tests::the_batch_size_does_not_change_the_result ... ok\ntest row::tests::a_comment_of_only_punctuation_becomes_none ... ok\ntest convert::tests::writes_good_rows_and_rejects_bad_ones ... ok\ntest row::tests::cleans_a_good_answer ... ok\ntest row::tests::keeps_arabic_words_apart ... ok\ntest row::tests::rejects_scores_outside_the_scale ... ok\ntest row::tests::rejects_bad_question_codes ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test": "running 8 tests\ntest convert::tests::reports_the_line_each_rejected_row_starts_on ... ok\ntest convert::tests::the_batch_size_does_not_change_the_result ... ok\ntest row::tests::a_comment_of_only_punctuation_becomes_none ... ok\ntest row::tests::cleans_a_good_answer ... ok\ntest row::tests::keeps_arabic_words_apart ... ok\ntest row::tests::rejects_bad_question_codes ... ok\ntest row::tests::rejects_scores_outside_the_scale ... ok\ntest convert::tests::writes_good_rows_and_rejects_bad_ones ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
     "exit": 0
   },
   "be1fa3d5d0259207": {
@@ -1186,7 +1186,7 @@
     ],
     "log": "listening on http://127.0.0.1:3000\nstopped"
   },
-  "53e933b2ddbd3260": {
+  "528294164bf988d1": {
     "serve": [
       {
         "args": [
@@ -1254,7 +1254,7 @@
           "{\"evaluation_ids\": [], \"requested_by\": \"\", \"notify\": \"sara\"}",
           "http://127.0.0.1:3000/batches"
         ],
-        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 382\n\n{\"evaluation_ids\":[{\"code\":\"length\",\"message\":\"Send between 1 and 500 evaluation ids.\",\"params\":{\"value\":[],\"max\":500,\"min\":1}}],\"requested_by\":[{\"code\":\"length\",\"message\":\"The requested by field must be 1 to 100 characters.\",\"params\":{\"min\":1,\"max\":100,\"value\":\"\"}}],\"notify\":[{\"code\":\"email\",\"message\":\"The notify field must be a valid email address.\",\"params\":{\"value\":\"sara\"}}]}"
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 382\n\n{\"notify\":[{\"code\":\"email\",\"message\":\"The notify field must be a valid email address.\",\"params\":{\"value\":\"sara\"}}],\"evaluation_ids\":[{\"code\":\"length\",\"message\":\"Send between 1 and 500 evaluation ids.\",\"params\":{\"value\":[],\"min\":1,\"max\":500}}],\"requested_by\":[{\"code\":\"length\",\"message\":\"The requested by field must be 1 to 100 characters.\",\"params\":{\"value\":\"\",\"min\":1,\"max\":100}}]}"
       }
     ]
   },
@@ -1380,7 +1380,7 @@
       }
     ]
   },
-  "239824cf147075ed": {
+  "1f8e0052a2e54d2e": {
     "serve": [
       {
         "args": [
@@ -1520,7 +1520,7 @@
         "out": "HTTP/1.1 408 Request Timeout\naccess-control-allow-origin: https://admin.nordic.test\ncontent-length: 0"
       }
     ],
-    "log": " INFO evaluations: listening on 127.0.0.1:3000\nDEBUG request{method=GET uri=/slow version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=GET uri=/slow version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=1002 ms status=408\n INFO evaluations: SIGINT received\n INFO evaluations: stopped"
+    "log": " INFO evaluations: listening on 127.0.0.1:3000\nDEBUG request{method=GET uri=/slow version=HTTP/1.1}: tower_http::trace::on_request: started processing request\nDEBUG request{method=GET uri=/slow version=HTTP/1.1}: tower_http::trace::on_response: finished processing request latency=1000 ms status=408\n INFO evaluations: SIGINT received\n INFO evaluations: stopped"
   },
   "eafb28ac93f6ef86": {
     "serve": [
@@ -1733,11 +1733,11 @@
   },
   "95915638be05f201": {},
   "a5046b936095413d": {
-    "test": "running 2 tests\ntest process::tests::averages_in_tenths ... ok\ntest process::tests::groups_answers_and_reports_what_cannot_be_analysed ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 8 tests\ntest a_body_that_is_not_json_gets_a_json_answer ... ok\ntest a_new_batch_is_accepted ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\ntest a_retry_returns_the_same_batch ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unknown_batch_is_not_found ... ok\ntest batches_need_the_key ... ok\ntest health_needs_no_key ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s",
+    "test": "running 2 tests\ntest process::tests::averages_in_tenths ... ok\ntest process::tests::groups_answers_and_reports_what_cannot_be_analysed ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 8 tests\ntest a_body_that_is_not_json_gets_a_json_answer ... ok\ntest a_new_batch_is_accepted ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\ntest a_retry_returns_the_same_batch ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unknown_batch_is_not_found ... ok\ntest batches_need_the_key ... ok\ntest health_needs_no_key ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s",
     "exit": 0
   },
   "54d4a1c1d5d01706": {
-    "test": "running 2 tests\ntest process::tests::averages_in_tenths ... ok\ntest process::tests::groups_answers_and_reports_what_cannot_be_analysed ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 8 tests\ntest a_body_that_is_not_json_gets_a_json_answer ... ok\ntest a_new_batch_is_accepted ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\ntest a_retry_returns_the_same_batch ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unknown_batch_is_not_found ... ok\ntest health_needs_no_key ... FAILED\ntest batches_need_the_key ... ok\n\nfailures:\n\n---- health_needs_no_key stdout ----\n\nthread 'health_needs_no_key' (25231) panicked at tests/api.rs:77:5:\nassertion `left == right` failed\n  left: 401\n right: 200\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    health_needs_no_key\n\ntest result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s",
+    "test": "running 2 tests\ntest process::tests::averages_in_tenths ... ok\ntest process::tests::groups_answers_and_reports_what_cannot_be_analysed ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 8 tests\ntest a_new_batch_is_accepted ... ok\ntest a_body_that_is_not_json_gets_a_json_answer ... ok\ntest a_reference_cannot_be_reused_for_other_ids ... ok\ntest a_retry_returns_the_same_batch ... ok\ntest an_empty_batch_is_invalid ... ok\ntest an_unknown_batch_is_not_found ... ok\ntest health_needs_no_key ... FAILED\ntest batches_need_the_key ... ok\n\nfailures:\n\n---- health_needs_no_key stdout ----\n\nthread 'health_needs_no_key' (10902) panicked at tests/api.rs:77:5:\nassertion `left == right` failed\n  left: 401\n right: 200\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    health_needs_no_key\n\ntest result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s",
     "exit": 101
   },
   "9986b2a5d996b410": {
@@ -1776,24 +1776,24 @@
           "-si",
           "http://127.0.0.1:3000/api/status"
         ],
-        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 38\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: be506df01e317f64de2af6c78e936fe1\n\n{\"service\":\"nordic\",\"laravel\":\"0.1.4\"}"
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 38\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: b11720617c647074a5deac0749313130\n\n{\"service\":\"nordic\",\"laravel\":\"0.1.4\"}"
       },
       {
         "args": [
           "-si",
           "http://127.0.0.1:3000/api/nothing-here"
         ],
-        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: ee8ff4e3d0662ec3d4914e02418fa00f\n\n{\"message\":\"Not Found\"}"
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 584e9135c715eda74199698defc272c8\n\n{\"message\":\"Not Found\"}"
       },
       {
         "args": [
           "-si",
           "http://127.0.0.1:3000/up"
         ],
-        "out": "HTTP/1.1 200 OK\ncontent-type: text/html; charset=utf-8\nx-request-id: 19be1ecd7f1b90284a1ea95e9627c48a\ncontent-length: 212\n\n<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Application up</title>\n<style>html{min-height:100%;background:linear-gradient(oklch(84.5% 0.143 164.978),#fff)}</style></head><body></body></html>"
+        "out": "HTTP/1.1 200 OK\ncontent-type: text/html; charset=utf-8\nx-request-id: a44968f979a475ec26b69b6f8085c39d\ncontent-length: 212\n\n<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Application up</title>\n<style>html{min-height:100%;background:linear-gradient(oklch(84.5% 0.143 164.978),#fff)}</style></head><body></body></html>"
       }
     ],
-    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/status  1.5ms\nGET     404  /api/nothing-here  2.5ms\nStopping. Waiting up to 20s for the work in progress."
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/status  1.2ms\nGET     404  /api/nothing-here  2.0ms\nStopping. Waiting up to 20s for the work in progress."
   },
   "814f2163c2c87ee9": {},
   "2fa7d9cdfde2d5ef": {},
@@ -1804,24 +1804,24 @@
           "-si",
           "http://127.0.0.1:3000/api/evaluations/1042/export/csv"
         ],
-        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 71\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: d7a18c73f4755f8413fa4dbb4229e29c\n\n{\"evaluation\":1042,\"format\":\"csv\",\"url\":\"/exports/evaluation-1042.csv\"}"
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 71\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 021665d7b763016745655314bb0c900c\n\n{\"evaluation\":1042,\"format\":\"csv\",\"url\":\"/exports/evaluation-1042.csv\"}"
       },
       {
         "args": [
           "-si",
           "http://127.0.0.1:3000/api/evaluations/1042/export/pdf"
         ],
-        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 84a2951077f53b1892804668ba0eb43d\n\n{\"message\":\"Not Found\"}"
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: d6df647d02f79ead3a921e1c7d6cf0e8\n\n{\"message\":\"Not Found\"}"
       },
       {
         "args": [
           "-si",
           "http://127.0.0.1:3000/api/evaluations/abc/export/csv"
         ],
-        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 7bca27d3e6da15e81c046ba0d7101eeb\n\n{\"message\":\"Not Found\"}"
+        "out": "HTTP/1.1 404 Not Found\ncontent-type: application/json\ncontent-length: 23\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: e68daf50894245b61fc0e449be6e6b76\n\n{\"message\":\"Not Found\"}"
       }
     ],
-    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/evaluations/1042/export/csv  1.2ms\nGET     404  /api/evaluations/1042/export/pdf  1.4ms\nGET     404  /api/evaluations/abc/export/csv  1.1ms\nStopping. Waiting up to 20s for the work in progress."
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nGET     200  /api/evaluations/1042/export/csv  1.2ms\nGET     404  /api/evaluations/1042/export/pdf  1.7ms\nGET     404  /api/evaluations/abc/export/csv  0.9ms\nStopping. Waiting up to 20s for the work in progress."
   },
   "0a53a7c2fd3148a4": {},
   "5f0095267212686d": {},
@@ -1836,7 +1836,7 @@
           "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1042, 1043]}",
           "http://127.0.0.1:3000/api/batches"
         ],
-        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 46\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 083cb8c5032ed6f78a61fcd5736517c7\n\n{\"reference\":\"dashboard-7f3e\",\"evaluations\":2}"
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 46\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: d0b6f0f105e0f94b39af09daa84caec9\n\n{\"reference\":\"dashboard-7f3e\",\"evaluations\":2}"
       },
       {
         "args": [
@@ -1847,7 +1847,7 @@
           "{\"reference\": \"\", \"evaluation_ids\": [1042, 1042, 0]}",
           "http://127.0.0.1:3000/api/batches"
         ],
-        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 265\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 32c0f7fb74052059b029e3712f97a1f5\n\n{\"message\":\"The reference field is required. (and 2 more errors)\",\"errors\":{\"reference\":[\"The reference field is required.\"],\"evaluation_ids\":[\"The evaluation ids field has a duplicate value.\"],\"evaluation_ids.2\":[\"The evaluation_ids.2 field must be at least 1.\"]}}"
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 265\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: b55e37398c0f65a4486e5ae5b54c358f\n\n{\"message\":\"The reference field is required. (and 2 more errors)\",\"errors\":{\"reference\":[\"The reference field is required.\"],\"evaluation_ids\":[\"The evaluation ids field has a duplicate value.\"],\"evaluation_ids.2\":[\"The evaluation_ids.2 field must be at least 1.\"]}}"
       },
       {
         "args": [
@@ -1858,7 +1858,7 @@
           "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": \"1042\"}",
           "http://127.0.0.1:3000/api/batches"
         ],
-        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 131\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: ba843ddcadae09278dbbc4e8029bff46\n\n{\"message\":\"The evaluation ids field must be an array.\",\"errors\":{\"evaluation_ids\":[\"The evaluation ids field must be an array.\"]}}"
+        "out": "HTTP/1.1 422 Unprocessable Entity\ncontent-type: application/json\ncontent-length: 131\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: eac83833a765915493021bc1638a77b8\n\n{\"message\":\"The evaluation ids field must be an array.\",\"errors\":{\"evaluation_ids\":[\"The evaluation ids field must be an array.\"]}}"
       },
       {
         "args": [
@@ -1869,9 +1869,9 @@
           "{\"reference\": ",
           "http://127.0.0.1:3000/api/batches"
         ],
-        "out": "HTTP/1.1 400 Bad Request\ncontent-type: application/json\ncontent-length: 78\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: d222efa95c5bee274c256594887d2c97\n\n{\"message\":\"Invalid JSON body: EOF while parsing a value at line 1 column 14\"}"
+        "out": "HTTP/1.1 400 Bad Request\ncontent-type: application/json\ncontent-length: 78\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 4a619bd1de6125ff4d732937d229417f\n\n{\"message\":\"Invalid JSON body: EOF while parsing a value at line 1 column 14\"}"
       }
     ],
-    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  2.0ms\nPOST    422  /api/batches  1.7ms\nPOST    422  /api/batches  2.2ms\nPOST    400  /api/batches  1.0ms\nStopping. Waiting up to 20s for the work in progress."
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  1.8ms\nPOST    422  /api/batches  2.6ms\nPOST    422  /api/batches  2.3ms\nPOST    400  /api/batches  1.0ms\nStopping. Waiting up to 20s for the work in progress."
   }
 }

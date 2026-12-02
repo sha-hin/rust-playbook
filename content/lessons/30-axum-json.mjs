@@ -80,7 +80,7 @@ export default {
             'One rule of axum: the extractor that reads the **body** must be the last argument, because the body can only be read once.',
           ],
           path: 'src/main.rs',
-          deps: DEPS,
+          deps: DEPS.filter(line => !line.startsWith('validator ')), // this program does not use validator
           code: String.raw`use std::error::Error;
 
 use axum::http::StatusCode;
@@ -198,7 +198,7 @@ ${SERVE}
             post('{"evaluation_ids": [], "requested_by": "", "notify": "sara"}'),
           ]),
           after: [
-            'All three rules failed, and all three are reported. `ValidationErrors` serialises as it is, which is honest but not the shape anyone’s client expects: codes, params, the rejected value. The next section reshapes it.',
+            'All three rules failed, and all three are reported. `ValidationErrors` serialises as it is, which is honest but not the shape anyone’s client expects: codes, params, the rejected value, and the fields in no fixed order, because it keeps them in a `HashMap`. The next section reshapes it.',
             'The handler returns `Response`, the type every `IntoResponse` turns into, because its two branches return different types. `.into_response()` on each branch makes them the same.',
           ],
         },

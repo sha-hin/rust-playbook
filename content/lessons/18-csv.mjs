@@ -59,7 +59,7 @@ cargo add serde --features derive`,
             'The examples today return `Box<dyn Error>` from `main`. It means “any error type”, so `?` works on a CSV error and an I/O error in the same function: the closest thing to catching `\\Throwable`. Fine for short programs; the csv2json build uses a real error enum again.',
           ],
           path: 'src/main.rs',
-          deps: DEPS,
+          deps: DEPS.filter(line => !line.startsWith('serde ')), // this program does not use serde
           code: String.raw`use std::error::Error;
 
 fn main() -> Result<(), Box<dyn Error>> {

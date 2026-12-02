@@ -227,7 +227,7 @@ ${SERVE}
             'State shared by many requests at once can only be changed safely. For a number, an **atomic** integer is the simplest: `fetch_add` increments it as one indivisible step, so two requests adding at the same time both count. It goes in an `Arc` like the config, and needs no `mut`: atomics change through a shared reference by design.',
           ],
           path: 'src/main.rs',
-          deps: DEPS,
+          deps: DEPS.filter(line => !line.startsWith('sqlx ')), // this program does not use sqlx
           code: String.raw`use std::error::Error;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};

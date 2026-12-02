@@ -131,7 +131,7 @@ ${LINES}
           run: true,
           after: [
             'Not a single reminder was printed. Laziness is what makes long chains cheap: in `lines.filter(…).map(…).take(10)`, each line goes through the whole chain one at a time, nothing is collected in between, and reading stops after the tenth result, even on a 1.4 GB log.',
-            'For side effects, like sending a reminder, use a `for` loop; the second warning suggests `for_each`, which does the same thing. Use chains to compute values.',
+            'For side effects, like sending a reminder, use a `for` loop; the first warning suggests `for_each`, which does the same thing. Use chains to compute values.',
           ],
         },
       ],

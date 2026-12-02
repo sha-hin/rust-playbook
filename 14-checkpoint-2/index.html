@@ -265,7 +265,7 @@ failures:
 
 <span class="e">---- tests::includes_the_day_itself stdout ----</span>
 
-thread 'tests::includes_the_day_itself' (31776) panicked at src/lib.rs:12:9:
+thread 'tests::includes_the_day_itself' (9777) panicked at src/lib.rs:12:9:
 assertion failed: on_or_before(&quot;2026-11-30 09:41:03&quot;, &quot;2026-11-30&quot;)
 <span class="t">note</span>: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
@@ -298,8 +298,8 @@ test result: <span class="e">FAILED</span>. 1 passed; 1 failed; 0 ignored; 0 mea
     }
 }</code></pre>
 </div><div class="output"><span>$ cargo test</span><pre><code>running 2 tests
-test tests::includes_the_day_itself ... <span class="g">ok</span>
 test tests::excludes_the_next_day ... <span class="g">ok</span>
+test tests::includes_the_day_itself ... <span class="g">ok</span>
 
 test result: <span class="g">ok</span>. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</code></pre></div><p>The bug is invisible on most days of a log and wrong on exactly the day people check. That is what a test for the edge is for.</p></details></div></div></section>
 <section id="5-it-works-and-clippy-says-no"><h2>5. It works, and clippy says no</h2><div class="blocks"><div class="block"><p>A loop that a PHP developer writes by reflex:</p><div class="codebox">

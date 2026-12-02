@@ -23,8 +23,6 @@
 //   laid over it. Its database is dropped and created again for each run, and run.commands
 //   ([[args…], …]) runs the application's own commands (`laravel migrate` …) and records their output;
 //   run.setup ([[args…]]) runs commands first without showing them; run.serve starts `serve`.
-//   Laravel Rust asks for Rust 1.99; until this machine has it, app blocks are built with
-//   --ignore-rust-version on the installed toolchain.
 // PHP blocks marked `lint: true` are checked with php -l (they are never run: no Laravel here).
 //
 // Week 4 and 5 programs also need:
@@ -76,8 +74,6 @@ const files = ['00-setup.mjs', ...readdirSync(join(ROOT, 'content', 'lessons')).
 // The environment a reader has: no RUST_BACKTRACE or RUST_LOG left over from this machine.
 const { RUST_BACKTRACE, RUST_LIB_BACKTRACE, RUST_LOG, ...env } = process.env;
 const cargo = (args, cwd, input, extra = {}, app = false) => {
-  // Laravel Rust declares rust-version 1.99; this machine has an older stable (see the note above).
-  if (app && ['build', 'clippy', 'test', 'run'].includes(args[0])) args = [args[0], '--ignore-rust-version', ...args.slice(1)];
   const vars = { ...env, DATABASE_URL: app ? APP_DATABASE_URL : DATABASE_URL, CARGO_TARGET_DIR: TARGET, CARGO_TERM_COLOR: 'never' };
   for (const [k, v] of Object.entries(extra)) { if (v === null) delete vars[k]; else vars[k] = v; }
   return spawnSync('cargo', args, { cwd, input, encoding: 'utf8', env: vars, timeout: 600_000 });

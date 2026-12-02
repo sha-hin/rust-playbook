@@ -112,7 +112,7 @@ fn main() {
 }`,
           run: true,
           after: [
-            'Same result, from the same chain, with `par_` in front. Timed with `--release` on the 2-core machine this site is built on, the sequential sum took 139 ms and the parallel one 78 ms: 1.8 times faster, not 2, because splitting and combining cost something. With more cores the gap grows; the exercise below measures it on yours.',
+            'Same result, from the same chain, with `par_` in front. Timed with `--release` on the 2-core machine this site is built on, the sequential sum took about 155 ms and the parallel one 86 ms (Rust 1.100.1): 1.8 times faster, not 2, because splitting and combining cost something. With more cores the gap grows; the exercise below measures it on yours.',
             '`normalise` checks `is_alphanumeric()`, which is true for Arabic and other letters too, and turns **any** other character into a space, including non-ASCII punctuation like the Arabic comma `،`. A rule that only knew ASCII punctuation would silently glue two Arabic words together. Free text from real surveys is not ASCII.',
           ],
         },

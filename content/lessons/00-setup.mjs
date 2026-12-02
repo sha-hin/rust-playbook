@@ -4,7 +4,7 @@ export default {
   description: 'Install Rust with rustup, set up rust-analyzer in VS Code or RustRover, and install Rustlings, the official exercises used every day of the Rust Playbook course.',
   intro: [
     'Three things to install, about 30 minutes in total: **rustup** (it installs the compiler and cargo, and keeps them updated), an **editor that understands Rust**, and **Rustlings**, the small exercises you will do every day next to the lessons.',
-    'Every program in this course was compiled with **Rust 1.97** and the **2024 edition**. Anything newer works the same.',
+    'Every program in this course was compiled with **Rust 1.100** and the **2024 edition**, and every compiler message and program output on the site was recorded from it. A newer Rust compiles the same code; a compiler message may be worded a little differently.',
   ],
   sections: [
     {
@@ -27,7 +27,7 @@ export default {
           fragment: true,
           code: String.raw`rustc --version
 cargo --version`,
-          output: 'rustc 1.97.0 (2d8144b78 2026-07-07)\ncargo 1.97.0 (c980f4866 2026-06-30)',
+          output: 'rustc 1.100.1 (20ddd0171 2026-11-25)\ncargo 1.100.1 (3acc79c0c 2026-11-05)',
           after: [
             'You now have `rustc` (the compiler), `cargo` (the build tool and package manager, like Composer and Artisan in one), `rustfmt` (`cargo fmt`, the formatter) and `clippy` (`cargo clippy`, a linter that knows thousands of mistakes).',
             'Updating later is one command: `rustup update`.',

@@ -9,7 +9,7 @@ and an axum service Laravel calls over HTTP.
 - 5 weeks, 7 days each, 2 to 3 hours a day
 - Days 1–5 teach one small concept at a time, Day 6 builds the week's tool, Day 7 is the checkpoint
 - Every idea compared with the PHP you already know
-- Every program on the site is compiled with Rust 1.97 (2024 edition), and every compiler error and
+- Every program on the site is compiled with Rust 1.100.1 (2024 edition), and every compiler error and
   output on the site is exactly what cargo printed
 
 By [Mohamed Shahin](https://sha-hin.github.io).

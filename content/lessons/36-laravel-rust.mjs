@@ -52,7 +52,7 @@ export default {
       blocks: [
         {
           text: [
-            'Laravel Rust needs Rust 1.99 or later, newer than the toolchain [the setup page](S#install-rust) installed. `rustup update` brings it up to date. You also need Node.js (for the frontend that new applications come with) and Git.',
+            'Laravel Rust needs Rust 1.99 or later. [The setup page](S#install-rust) installed 1.100; if your Rust is older, `rustup update` brings it up to date. You also need Node.js (for the frontend that new applications come with) and Git.',
           ],
           lang: 'shell',
           code: String.raw`rustup update

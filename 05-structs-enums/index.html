@@ -93,7 +93,6 @@
 <span class="c">   |</span>               <span class="e">^^^^^^^^^ `LogEntry` cannot be formatted using `{:?}` because it doesn't implement `Debug`</span>
 <span class="c">   |</span>
 <span class="t">   = help</span>: the trait `Debug` is not implemented for `LogEntry`
-<span class="t">   = note</span>: add `#[derive(Debug)]` to `LogEntry` or manually `impl Debug for LogEntry`
 <span class="t">help</span>: consider annotating `LogEntry` with `#[derive(Debug)]`
 <span class="c">   |</span>
  1 + #[derive(Debug)]

@@ -55,7 +55,7 @@
 </header>
 <details class="toc scene-toc"><summary>On this page</summary><ol><li><a href="#1-install-the-laravel-cli">1. Install the Laravel CLI</a></li><li><a href="#2-a-new-application">2. A new application</a></li><li><a href="#3-every-folder-next-to-the-php-one">3. Every folder, next to the PHP one</a></li><li><a href="#4-src-app-rs-the-bootstrap-file">4. src/app.rs, the bootstrap file</a></li><li><a href="#5-migrations">5. Migrations</a></li><li><a href="#6-a-first-api-route">6. A first API route</a></li><li><a href="#7-what-is-underneath">7. What is underneath</a></li><li><a href="#php">artisan and the laravel command</a></li><li><a href="#practice">Practice</a></li><li><a href="#remember">Remember</a></li></ol></details>
 <section class="lead"><p>On 1 December 2026 Laravel released the first beta of <b>Laravel Rust</b>: the Laravel framework itself, written in Rust. It is not a bridge to your PHP application and not a way to speed it up. A Laravel Rust application is a Rust program from the first line, with routes, handlers, models, queues and tests organised the way a Laravel developer expects.</p><p>It is built on axum and tokio, so <a href="../29-axum-routing/">Week 5</a> was not a detour: the router, the extractors, the middleware layers and the async handlers are all still there, with Laravel’s conventions on top. This week builds the <a href="../34-service/">Week 5 service</a> again on it, and compares what the framework takes over.</p><p>It is a beta. The docs say releases before 1.0 may change APIs and configuration, and four releases came out in its first three days. Everything on these pages is pinned to <code>laravel-rust</code> <b>0.1.4</b> and the application skeleton of 1 December, and every output was recorded from them.</p></section>
-<section id="1-install-the-laravel-cli"><h2>1. Install the Laravel CLI</h2><div class="blocks"><div class="block"><p>Laravel Rust needs Rust 1.99 or later, newer than the toolchain <a href="../00-setup/#install-rust">the setup page</a> installed. <code>rustup update</code> brings it up to date. You also need Node.js (for the frontend that new applications come with) and Git.</p><div class="codebox">
+<section id="1-install-the-laravel-cli"><h2>1. Install the Laravel CLI</h2><div class="blocks"><div class="block"><p>Laravel Rust needs Rust 1.99 or later. <a href="../00-setup/#install-rust">The setup page</a> installed 1.100; if your Rust is older, <code>rustup update</code> brings it up to date. You also need Node.js (for the frontend that new applications come with) and Git.</p><div class="codebox">
 <div class="filehead"><span class="path">code</span></div>
 <pre class="code"><code><span class="f">rustup</span> update
 <span class="f">rustc</span> <span class="v">--version</span>          <span class="c"># 1.99 or later</span>
@@ -151,7 +151,7 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: be506df01e317f64de2af6c78e936fe1
+<span class="t">x-request-id</span>: b11720617c647074a5deac0749313130
 
 {<span class="s">&quot;service&quot;</span>:<span class="s">&quot;nordic&quot;</span>,<span class="s">&quot;laravel&quot;</span>:<span class="s">&quot;0.1.4&quot;</span>}</code></pre></div><div class="output failed"><span>$ curl -si http://127.0.0.1:3000/api/nothing-here</span><pre><code><span class="e">HTTP/1.1 404 Not Found</span>
 <span class="t">content-type</span>: application/json
@@ -160,17 +160,17 @@ pub fn routes(route: &amp;mut Router) {
 <span class="t">access-control-allow-origin</span>: *
 <span class="t">x-frame-options</span>: SAMEORIGIN
 <span class="t">x-content-type-options</span>: nosniff
-<span class="t">x-request-id</span>: ee8ff4e3d0662ec3d4914e02418fa00f
+<span class="t">x-request-id</span>: 584e9135c715eda74199698defc272c8
 
 {<span class="s">&quot;message&quot;</span>:<span class="s">&quot;Not Found&quot;</span>}</code></pre></div><div class="output"><span>$ curl -si http://127.0.0.1:3000/up</span><pre><code><span class="g">HTTP/1.1 200 OK</span>
 <span class="t">content-type</span>: text/html; charset=utf-8
-<span class="t">x-request-id</span>: 19be1ecd7f1b90284a1ea95e9627c48a
+<span class="t">x-request-id</span>: a44968f979a475ec26b69b6f8085c39d
 <span class="t">content-length</span>: 212
 
 &lt;!DOCTYPE html&gt;&lt;html lang=<span class="s">&quot;en&quot;</span>&gt;&lt;head&gt;&lt;meta charset=<span class="s">&quot;utf-8&quot;</span>&gt;&lt;title&gt;Application up&lt;/title&gt;
 &lt;style&gt;html{min-height:100%;background:linear-gradient(oklch(84.5% 0.143 164.978),#fff)}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;/body&gt;&lt;/html&gt;</code></pre></div><div class="output"><span>the server’s log (stderr), after Ctrl-C</span><pre><code>Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.
-GET     200  /api/status  1.5ms
-GET     404  /api/nothing-here  2.5ms
+GET     200  /api/status  1.2ms
+GET     404  /api/nothing-here  2.0ms
 Stopping. Waiting up to 20s for the work in progress.</code></pre></div><p>The route is defined as <code>/status</code> and answers at <code>/api/status</code>: the <code>api</code> group adds the prefix. The unknown URI reaches the fallback, whose <code>abort(404)</code> became <code>{&quot;message&quot;:&quot;Not Found&quot;}</code>, the shape Laravel gives API clients; a browser asking for a page gets an HTML error page instead. The other headers come from the default middleware: <code>x-frame-options</code> and <code>x-content-type-options</code> for security, and an <code>x-request-id</code> to find the request in the log.</p><p><code>access-control-allow-origin: *</code> deserves a look. The skeleton’s <code>src/config/cors.rs</code> lets <b>any</b> website call the <code>api/*</code> routes from a visitor’s browser, a convenient default for a public API. For an internal service, which only Laravel calls server to server, narrow it as the <a href="../33-axum-middleware/">middleware lesson</a> did: <code>origins: Allowed::only([…])</code>, or no paths at all.</p><p>The log has one line per request, with the status and the time it took: the framework’s request logging, the job <code>TraceLayer</code> did in Week 5. <code>/up</code> is missing from it, because the health route answers before any middleware runs, logging included. A load balancer that checks it every few seconds does not fill the log.</p></div></div></section>
 <section id="7-what-is-underneath"><h2>7. What is underneath</h2><div class="blocks"><div class="block"><p>The <code>Router</code> here wraps an axum router, the handlers are async functions whose arguments are extractors, and the server is tokio’s. Laravel adds the conventions: the route files and their middleware groups, the container that hands handlers their services, models, validation, sessions and the rest.</p><p>You can still reach the layer below when you need it. Any tower layer, such as <code>tower-http</code>’s compression, is added in <code>app.rs</code> with <code>middleware.append(layer(…))</code>, and the HTTP client and the database use the same tokio runtime. What Week 5 taught is what this framework runs on, so an error message that mentions axum, tower or sqlx will make sense.</p></div></div></section>
 <section id="php" class="laravel"><h2>artisan and the laravel command</h2><div class="blocks"><div class="block"><div class="tablewrap"><table><thead><tr><th scope="col">PHP Laravel</th><th scope="col">Laravel Rust</th><th scope="col">The difference</th></tr></thead>
