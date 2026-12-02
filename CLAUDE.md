@@ -42,3 +42,12 @@
 - A build day opens with a realistic request from a teammate (`task`), with a believable need.
 - Short sentences, plain words, no filler, no motivational wrap-ups. Facts about tools (versions, crate
   APIs, Rustlings exercise names) are checked against the real thing before they are written.
+
+## Week 6: Laravel Rust
+- Pinned to `laravel-rust` 0.1.4 and the skeleton in `build/fixtures/laravel-app` (see its SOURCE.md). Never
+  write a Laravel Rust API from memory: check it in the crate's bundled docs
+  (`~/.cargo/registry/src/*/laravel-rust-0.1.4/docs`) or its source.
+- Blocks use `app: true` (and `crate: 'nordic'`): built inside the skeleton, formatted at width 120, with
+  `run.commands` / `run.setup` for `laravel …` commands. The app listens on 3000 (`SERVER_PORT`).
+- Laravel Rust needs Rust 1.99; until this machine has it, the checker builds app blocks with
+  `--ignore-rust-version` on 1.97. Re-run `node build/check-rust.mjs --all` once 1.99 is installed.

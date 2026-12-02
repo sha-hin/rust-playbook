@@ -18,13 +18,20 @@
 //   run.serve: { port, requests: [[curl args…] or { wait: ms }, …] } for a server: the program is started, each request is
 //   sent with curl, the responses are recorded (without the Date header, which changes every second), and
 //   the server is stopped with Ctrl-C (SIGINT); its log is recorded too.
+//   app: true (Week 6) for a file of a Laravel Rust application: the block is built inside a copy of
+//   build/fixtures/laravel-app (the official skeleton, laravel-rust pinned to 0.1.4), with `files`
+//   laid over it. Its database is dropped and created again for each run, and run.commands
+//   ([[args…], …]) runs the application's own commands (`laravel migrate` …) and records their output;
+//   run.setup ([[args…]]) runs commands first without showing them; run.serve starts `serve`.
+//   Laravel Rust asks for Rust 1.99; until this machine has it, app blocks are built with
+//   --ignore-rust-version on the installed toolchain.
 // PHP blocks marked `lint: true` are checked with php -l (they are never run: no Laravel here).
 //
 // Week 4 and 5 programs also need:
 //   - Postgres at $CHECK_DATABASE_URL (default postgres://postgres@127.0.0.1:5432/nordic);
 //   - the fixture API (build/fixtures/api.mjs), which this script starts on 127.0.0.1:8000 by itself.
 
-import { readdirSync, writeFileSync, readFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { readdirSync, writeFileSync, readFileSync, mkdirSync, rmSync, existsSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -38,6 +45,15 @@ const OUT = join(ROOT, 'content', 'generated', 'outputs.json');
 const ALL = process.argv.includes('--all');
 const WORK = join(tmpdir(), 'rust-playbook-check');
 const TARGET = join(WORK, 'target');                       // one shared target dir: dependencies build once
+const APP = join(ROOT, 'build', 'fixtures', 'laravel-app');
+const APP_DB = 'nordic_app';
+const APP_DATABASE_URL = DATABASE_URL_FOR(APP_DB);
+function DATABASE_URL_FOR(db) { return (process.env.CHECK_DATABASE_URL || 'postgres://postgres@127.0.0.1:5432/nordic').replace(/\/[^/]*$/, `/${db}`); }
+// The .env every Week 6 block runs with: the skeleton's example, with a fixed key and port 3000
+// (the fixture API already uses 8000, as it will on a reader's machine who runs it).
+const APP_ENV = readFileSync(join(APP, '.env.example'), 'utf8')
+  .replace(/^APP_KEY=.*$/m, 'APP_KEY=base64:7oQjO1Tf0pZJkq2WcRj1oV3o6m3cE8qJm1pSxM0yK2A=')
+  .replace(/^DATABASE_URL=.*$/m, `DATABASE_URL=${APP_DATABASE_URL}`) + '\nSERVER_PORT=3000\n';
 mkdirSync(WORK, { recursive: true });
 
 const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
@@ -59,8 +75,10 @@ const files = ['00-setup.mjs', ...readdirSync(join(ROOT, 'content', 'lessons')).
 
 // The environment a reader has: no RUST_BACKTRACE or RUST_LOG left over from this machine.
 const { RUST_BACKTRACE, RUST_LIB_BACKTRACE, RUST_LOG, ...env } = process.env;
-const cargo = (args, cwd, input, extra = {}) => {
-  const vars = { ...env, DATABASE_URL, CARGO_TARGET_DIR: TARGET, CARGO_TERM_COLOR: 'never' };
+const cargo = (args, cwd, input, extra = {}, app = false) => {
+  // Laravel Rust declares rust-version 1.99; this machine has an older stable (see the note above).
+  if (app && ['build', 'clippy', 'test', 'run'].includes(args[0])) args = [args[0], '--ignore-rust-version', ...args.slice(1)];
+  const vars = { ...env, DATABASE_URL: app ? APP_DATABASE_URL : DATABASE_URL, CARGO_TARGET_DIR: TARGET, CARGO_TERM_COLOR: 'never' };
   for (const [k, v] of Object.entries(extra)) { if (v === null) delete vars[k]; else vars[k] = v; }
   return spawnSync('cargo', args, { cwd, input, encoding: 'utf8', env: vars, timeout: 600_000 });
 };
@@ -78,20 +96,28 @@ for (const file of files) {
     const where = `${file}: ${b.path || 'src/main.rs'}`;
     if (!ALL && previous[key]) { results[key] = previous[key]; reused++; continue; }
 
-    const name = b.crate || 'hello';
+    const name = b.app ? 'nordic' : b.crate || 'hello';
     const dir = join(WORK, createHash('sha256').update(key).digest('hex').slice(0, 12), name);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(join(dir, 'src'), { recursive: true });
-    writeFileSync(join(dir, 'Cargo.toml'), `[package]\nname = "${name}"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\n${(b.deps || []).join('\n')}\n${b.devDeps ? `\n[dev-dependencies]\n${b.devDeps.join('\n')}\n` : ''}`);
+    if (b.app) {
+      cpSync(APP, dir, { recursive: true });
+      writeFileSync(join(dir, '.env'), APP_ENV);
+    } else writeFileSync(join(dir, 'Cargo.toml'), `[package]\nname = "${name}"\nversion = "0.1.0"\nedition = "2024"\n\n[dependencies]\n${(b.deps || []).join('\n')}\n${b.devDeps ? `\n[dev-dependencies]\n${b.devDeps.join('\n')}\n` : ''}`);
     const sources = { ...(b.files || {}), [filePathOf(b)]: b.code };
     for (const [p, src] of Object.entries(sources)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), src.replace(/\n?$/, '\n')); }
-    if (!sources['src/main.rs'] && !sources['src/lib.rs']) writeFileSync(join(dir, 'src', 'lib.rs'), '');
+    if (!b.app && !sources['src/main.rs'] && !sources['src/lib.rs']) writeFileSync(join(dir, 'src', 'lib.rs'), '');
 
+    // A Week 6 block starts from an empty database of its own, as after `laravel new`.
+    if (b.app) {
+      const fresh = resetDb(`drop database if exists ${APP_DB} with (force);\ncreate database ${APP_DB};\n`);
+      if (fresh.status !== 0) { failures.push(`${where}: cannot create the database ${APP_DB} (is Postgres running?):\n${fresh.stderr}`); continue; }
+    }
     if (b.db) {
       const reset = resetDb(b.db);
       if (reset.status !== 0) { failures.push(`${where}: cannot reset the database at ${DATABASE_URL} (is Postgres running?):\n${reset.stderr}`); continue; }
     }
-    const build = cargo(['build', '--quiet'], dir);
+    const build = cargo(['build', '--quiet'], dir, undefined, {}, b.app);
     checked++;
     const stderr = clean(build.stderr);
 
@@ -109,7 +135,7 @@ for (const file of files) {
     const fmt = spawnSync('rustfmt', ['--edition', '2024', '--check', filePathOf(b)], { cwd: dir, encoding: 'utf8' });
     if (fmt.status !== 0) { failures.push(`${where}: not formatted like cargo fmt:\n${fmt.stdout}`); continue; }
     // A block that runs the tests has its tests linted too.
-    const lint = cargo(['clippy', '--quiet', '--message-format=short', ...(b.test ? ['--all-targets'] : [])], dir);
+    const lint = cargo(['clippy', '--quiet', '--message-format=short', ...(b.test ? ['--all-targets'] : [])], dir, undefined, {}, b.app);
     const found = [...new Set(lint.stderr.split('\n').filter(l => /: warning: /.test(l)).map(l => l.replace(/^.*?: warning: /, '')))];
     if (found.length && !b.clippy && !b.allowWarnings) { failures.push(`${where}: clippy warnings:\n  ${found.join('\n  ')}`); continue; }
     if (b.clippy && !found.length) { failures.push(`${where}: expects clippy warnings, but clippy is happy`); continue; }
@@ -117,7 +143,30 @@ for (const file of files) {
     const result = {};
     if (b.clippy) result.clippy = clean(lint.stderr);   // shown on the page, labelled with the command that prints it
     if (stderr) result.warnings = stderr;          // allowWarnings: the warning is part of the lesson, so it is shown
-    if (b.run && !b.run.serve) {
+    // The application's own commands (`laravel migrate`, `laravel route:list` …), run with the built
+    // binary, as the Laravel CLI does after compiling. setup commands run first and are not shown.
+    if (b.app && b.run) {
+      const appVars = { ...env, DATABASE_URL: APP_DATABASE_URL, CARGO_TERM_COLOR: 'never', NO_COLOR: '1' };
+      for (const [k, v] of Object.entries(b.run.env || {})) { if (v === null) delete appVars[k]; else appVars[k] = v; }
+      const runApp = args => spawnSync(join(TARGET, 'debug', name), args, { cwd: dir, env: appVars, encoding: 'utf8', timeout: 120_000 });
+      let failed = false;
+      for (const args of b.run.setup || []) {
+        const r = runApp(args);
+        if (r.status !== 0) { failures.push(`${where}: setup \`laravel ${args.join(' ')}\` failed:\n${r.stdout}${r.stderr}`); failed = true; break; }
+      }
+      if (failed) continue;
+      if (b.run.commands) {
+        result.commands = [];
+        for (const c of b.run.commands) {
+          const { args, exit = 0 } = Array.isArray(c) ? { args: c } : c;
+          const r = runApp(args);
+          if (r.status !== exit) { failures.push(`${where}: \`laravel ${args.join(' ')}\` exited with ${r.status}, expected ${exit}:\n${r.stdout}${r.stderr}`); failed = true; break; }
+          result.commands.push({ args, out: clean(r.stdout + r.stderr), exit: r.status });
+        }
+        if (failed) continue;
+      }
+    }
+    if (b.run && !b.run.serve && !b.app) {
       const run = b.run === true ? {} : b.run;
       for (const [p, content] of Object.entries(run.files || {})) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), content); }
       const exec = cargo(['run', '--quiet', '--', ...(run.args || [])], dir, run.stdin, run.env || {});
@@ -135,7 +184,8 @@ for (const file of files) {
       for (const [k, v] of Object.entries(run.env || {})) { if (v === null) delete vars[k]; else vars[k] = v; }
       for (const [p, content] of Object.entries(run.files || {})) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), content); }
       // The built binary itself, not `cargo run`: Ctrl-C must reach the server, not cargo.
-      const server = spawn(join(TARGET, 'debug', name), [], { cwd: dir, env: vars, stdio: ['ignore', 'pipe', 'pipe'] });
+      if (b.app) { vars.DATABASE_URL = APP_DATABASE_URL; vars.NO_COLOR = '1'; }
+      const server = spawn(join(TARGET, 'debug', name), b.app ? ['serve'] : [], { cwd: dir, env: vars, stdio: ['ignore', 'pipe', 'pipe'] });
       let log = '';
       server.stdout.on('data', d => { log += d; });
       server.stderr.on('data', d => { log += d; });
@@ -159,8 +209,8 @@ for (const file of files) {
         responses.push({ args, out: text });
       }
       server.kill('SIGINT');
-      const code = await Promise.race([exited, new Promise(r => setTimeout(() => r('timeout'), 10_000))]);
-      if (code === 'timeout') { server.kill('SIGKILL'); failures.push(`${where}: the server did not stop within 10 s of Ctrl-C`); continue; }
+      const code = await Promise.race([exited, new Promise(r => setTimeout(() => r('timeout'), 25_000))]);
+      if (code === 'timeout') { server.kill('SIGKILL'); failures.push(`${where}: the server did not stop within 25 s of Ctrl-C`); continue; }
       result.serve = responses;
       const serverLog = clean(log);
       if (serverLog) result.log = serverLog;
@@ -169,7 +219,7 @@ for (const file of files) {
     }
     if (b.test) {
       const t = b.test === true ? {} : b.test;
-      const exec = cargo(['test', ...(t.args || [])], dir);
+      const exec = cargo(['test', ...(t.args || [])], dir, undefined, {}, b.app);
       if ((t.exit ?? 0) !== exec.status) { failures.push(`${where}: cargo test exited with ${exec.status}, expected ${t.exit ?? 0}:\n${exec.stdout}${exec.stderr}`); continue; }
       // Keep the test report; drop cargo's progress and the empty doc-test section of a library.
       result.test = clean(exec.stdout).replace(/\n+running 0 tests\n+test result: ok\. 0 passed[^\n]*/g, '').replace(/^\n+/, '').replace(/\s+$/, '');

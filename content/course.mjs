@@ -19,6 +19,7 @@ export const WEEKS = [
   { n: 3, title: 'Iterators, real data, speed', tool: 'csv2json', blurb: 'Closures, iterator chains, serde, streaming CSV and rayon. You benchmark a Rust tool against the same thing in PHP.' },
   { n: 4, title: 'Async and plugging into Laravel', tool: 'laravel-rust-worker', blurb: 'tokio, reqwest, sqlx, config and logging, and a Rust binary that an artisan command runs end to end.' },
   { n: 5, title: 'Axum microservice', tool: 'laravel-rust-service', blurb: 'Routing, JSON and validation, shared state, errors as responses, middleware and tests. Laravel calls it with `Http::post()`.' },
+  { n: 6, title: 'Laravel Rust', tool: 'the service on Laravel Rust', blurb: 'Laravel’s own framework for Rust (beta, 0.1.4), built on the axum of Week 5: routes, typed input, models, queues and tests, the Laravel way.' },
 ];
 
 const L = (n, week, day, slug, title, learn, tags, kind = 'learn') => ({ n, week, day, slug, title, learn, tags, kind });
@@ -63,10 +64,18 @@ export const LESSONS = [
   L(33, 5, 5, '33-axum-middleware', 'Middleware', 'Tracing, timeouts, CORS, an API key check and graceful shutdown.', ['tower-http', 'middleware', 'graceful shutdown']),
   L(34, 5, 6, '34-service', 'Build the service', 'POST a batch, poll its status, and Laravel calls it with Http.', ['axum', 'tokio::spawn', 'Http facade'], 'build'),
   L(35, 5, 7, '35-checkpoint-5', 'Tests and the Week 5 checkpoint', 'Integration tests with oneshot and a fresh database per test, and the service’s exit check.', ['integration tests', 'oneshot'], 'checkpoint'),
+
+  L(36, 6, 1, '36-laravel-rust', 'Laravel Rust: install and the shape of an app', 'The CLI, a new application, and every folder next to the PHP Laravel one it stands for.', ['Laravel Rust', 'laravel CLI', 'app.rs', 'route:list']),
+  L(37, 6, 2, '37-lr-routes-input', 'Routes, handlers and typed input', 'Route files, parameters and route model binding, and validation declared on a struct.', ['Router', 'Params', '#[laravel::input]', 'Valid']),
+  L(38, 6, 3, '38-lr-models', 'Models and migrations', 'A #[model] on an existing table, typed queries the compiler checks, relationships and migrations in Rust.', ['#[model]', 'migrations', 'typed columns', 'relationships']),
+  L(39, 6, 4, '39-lr-errors-http', 'Errors, middleware and the HTTP client', 'laravel::Result and abort, a #[middleware] API key check, and the Http client with retries and fakes.', ['laravel::Result', '#[middleware]', 'Http client']),
+  L(40, 6, 5, '40-lr-queues', 'Queues and tasks', 'Jobs with #[job], retries and backoff, release and fail, and concurrent work with laravel::task.', ['Queueable', '#[job]', 'queue:work', 'laravel::task']),
+  L(41, 6, 6, '41-lr-service', 'Build the service on Laravel Rust', 'The Week 5 analysis service again: the queue takes over the background work, the retry rule stays yours.', ['Laravel Rust', 'queues', 'HTTP client'], 'build'),
+  L(42, 6, 7, '42-checkpoint-6', 'Tests and the Week 6 checkpoint', '#[laravel::test] with HTTP and queue fakes, and when to pick axum, Laravel Rust or PHP Laravel.', ['#[laravel::test]', 'queue::fake', 'Http fakes'], 'checkpoint'),
 ];
 
 // Published lessons. Everything else shows as "Soon" on the overview.
-const READY = new Set(Array.from({ length: 35 }, (_, i) => i + 1));
+const READY = new Set(Array.from({ length: 36 }, (_, i) => i + 1));
 for (const l of LESSONS) l.ready = READY.has(l.n);
 
 export const weekOf = lesson => WEEKS.find(w => w.n === lesson.week);

@@ -52,6 +52,9 @@ if (missing.length) throw new Error(`Run node build/check-rust.mjs first. No rec
 // A project followed through several lessons (logstat, csv2json…): when the same file appears again,
 // it is shown complete with the lines that changed since its last version marked.
 const lastSeen = new Map();
+// A Week 6 file starts as the skeleton's: its first appearance is shown as a change to the new application.
+const APP_DIR = join(ROOT, 'build', 'fixtures', 'laravel-app');
+const skeleton = path => { try { return readFileSync(join(APP_DIR, path), 'utf8'); } catch { return null; } };
 for (const [where, body] of [['Day 0', setup], ...ready.map(l => [`lesson ${l.n}`, BODY[l.slug]])]) {
   for (const b of codeBlocks(body)) {
     if (!b.crate || b.crate === 'hello' || b.noTrack || b.fragment || b.hideCode || langOf(b) !== 'rust') continue;
@@ -60,7 +63,8 @@ for (const [where, body] of [['Day 0', setup], ...ready.map(l => [`lesson ${l.n}
     if (!b.broken) {
       if (b.rewrite) b.isRewrite = true;
       else if (seen && seen.code !== b.code) { b.prev = seen.code; b.prevWhere = seen.where === where ? 'the version above' : seen.where; }
-      else if (!seen) b.isNew = true;
+      else if (!seen && b.app && skeleton(filePathOf(b)) !== null && skeleton(filePathOf(b)).replace(/\n$/, '') !== b.code.replace(/\n$/, '')) { b.prev = skeleton(filePathOf(b)); b.prevWhere = 'the new application'; }
+      else if (!seen && !(b.app && skeleton(filePathOf(b)) !== null)) b.isNew = true;
     }
     lastSeen.set(key, { code: b.code, where });
   }
@@ -177,8 +181,10 @@ function resultHtml(b) {
   if (b.output !== undefined) return outputBox(b.outputLabel || 'Output', esc(b.output), b.outputLang === 'rustc' ? 'compiler' : '');
   if (!r) return '';
   if (r.compiler) return outputBox('cargo build', codeHtml(r.compiler, 'rustc'), 'compiler');
-  const warnings = r.clippy ? outputBox('cargo clippy --message-format=short', codeHtml(r.clippy, 'rustc'), 'failed')
-    : r.warnings ? outputBox('cargo build', codeHtml(r.warnings, 'rustc'), 'failed') : '';
+  const warnings = (r.clippy ? outputBox('cargo clippy --message-format=short', codeHtml(r.clippy, 'rustc'), 'failed')
+    : r.warnings ? outputBox('cargo build', codeHtml(r.warnings, 'rustc'), 'failed') : '')
+    // A Week 6 application's own commands, as the Laravel CLI runs them.
+    + (r.commands || []).map(({ args, out, exit }) => outputBox(`$ laravel ${args.join(' ')}`, codeHtml(out, 'text') + (exit ? `\n<span class="exit">exit code ${exit}</span>` : ''), exit ? 'failed' : '')).join('');
   if (r.serve) {
     const quote = a => (/^[\w./:=@-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`);   // ? and & need quotes in a shell
     const boxes = r.serve.map(({ args, out, wait }) => wait ? `<p class="wait">${esc(`${wait / 1000} s later:`)}</p>` : outputBox(`$ curl ${args.map(quote).join(' ')}`, codeHtml(out, 'http'), /^HTTP\/[\d.]+ [45]/.test(out) ? 'failed' : ''));

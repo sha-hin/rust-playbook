@@ -23,7 +23,7 @@ for (const name of readdirSync(DIR).filter(f => f.endsWith('.mjs')).sort()) {
   for (const b of codeBlocks(lesson)) {
     // An indented fragment (a method shown inside its impl) keeps its indentation, so it is left as written.
     if (langOf(b) !== 'rust' || (b.fragment && /^\s/.test(b.code))) continue;
-    const fmt = spawnSync('rustfmt', ['--edition', '2024', '--emit', 'stdout', '--quiet'], { input: b.code.replace(/\n?$/, '\n'), encoding: 'utf8' });
+    const fmt = spawnSync('rustfmt', ['--edition', '2024', '--emit', 'stdout', '--quiet', ...(b.app ? ['--config', 'max_width=120'] : [])], { input: b.code.replace(/\n?$/, '\n'), encoding: 'utf8' });
     // A fragment is formatted only if it is made of whole items (a struct, an impl, functions);
     // a piece of a function body does not parse on its own and is left as written.
     if (fmt.status !== 0) { if (!b.fragment) problems.push(`${name}: rustfmt failed:\n${fmt.stderr}`); continue; }

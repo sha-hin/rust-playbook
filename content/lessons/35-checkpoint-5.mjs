@@ -426,5 +426,5 @@ final class AnalyseNowTest extends TestCase
       },
     ],
   },
-  next: 'Next: put the service next to your own Laravel app, behind the same Http client, and keep the tests running in CI. The Book’s chapters 16 (concurrency) and 17 (async) go deeper into what this week used.',
+  next: 'Tomorrow: Laravel Rust, Laravel’s own framework for Rust, built on the axum of this week.',
 };
