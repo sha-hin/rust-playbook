@@ -2254,5 +2254,175 @@
       }
     ],
     "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  11.6ms\nGET     200  /api/batches/2  2.9ms\nGET     200  /api/batches/2  3.1ms"
+  },
+  "bae30ae449d4da45": {},
+  "71906d4dcb3aa4ee": {},
+  "287decf07ddf088f": {},
+  "c2ad40f7e6583272": {},
+  "7f275793782ce938": {},
+  "853434449410e67a": {},
+  "60ce723d2d74f998": {},
+  "57269835a4a28ec0": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [2, 1, 1, 99]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 204\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: aacd3677f64299431fc1d4f39b54a3be\n\n{\"id\":2,\"reference\":\"dashboard-7f3e\",\"status\":\"queued\",\"evaluation_ids\":[1,2,99],\"analysed\":0,\"failed\":0,\"error\":null,\"created_at\":\"2026-12-02T01:52:38.163546Z\",\"updated_at\":\"2026-12-02T01:52:38.163546Z\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [2, 1, 1, 99]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 204\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 27235863e25ba57b2be39815b36b889c\n\n{\"id\":2,\"reference\":\"dashboard-7f3e\",\"status\":\"queued\",\"evaluation_ids\":[1,2,99],\"analysed\":0,\"failed\":0,\"error\":null,\"created_at\":\"2026-12-02T01:52:38.163546Z\",\"updated_at\":\"2026-12-02T01:52:38.163546Z\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 409 Conflict\ncontent-type: application/json\ncontent-length: 68\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 8778bf118f3f59023ce40bcdb0ad5f68\n\n{\"message\":\"This reference was already used for other evaluations.\"}"
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\nbatches.analyse  128.7ms\nbatches.analyse  1.7ms",
+        "exit": 0
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/2"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 344\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 5d8c19cbd30b0e555050bf63434c0b2f\n\n{\"id\":2,\"reference\":\"dashboard-7f3e\",\"status\":\"done\",\"evaluation_ids\":[1,2,99],\"analysed\":1,\"failed\":2,\"error\":null,\"created_at\":\"2026-12-02T01:52:38.163546Z\",\"updated_at\":\"2026-12-02T01:52:38.355974Z\",\"failures\":[{\"evaluation_id\":2,\"reason\":\"no answers\",\"retryable\":false},{\"evaluation_id\":99,\"reason\":\"no such evaluation\",\"retryable\":false}]}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  13.7ms\nPOST    200  /api/batches  3.2ms\nPOST    409  /api/batches  2.7ms\nGET     200  /api/batches/2  4.1ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "36e8bdfa00a7163e": {
+    "serve": [
+      {
+        "args": [
+          "-s",
+          "-Z",
+          "--parallel-immediate",
+          "-w",
+          "%{http_code}\\n",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"race-1\", \"evaluation_ids\": [1]}",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/batches",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/batches",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/batches",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/batches",
+          "-o",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "202\n200\n200\n200\n200"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/2"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 205\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: ed62bfe8971bfc7d2bbdbeff8eca02b1\n\n{\"id\":2,\"reference\":\"race-1\",\"status\":\"queued\",\"evaluation_ids\":[1],\"analysed\":0,\"failed\":0,\"error\":null,\"created_at\":\"2026-12-02T01:52:46.958352Z\",\"updated_at\":\"2026-12-02T01:52:46.958352Z\",\"failures\":[]}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  39.8ms\nPOST    200  /api/batches  36.9ms\nPOST    200  /api/batches  38.8ms\nPOST    200  /api/batches  41.4ms\nPOST    200  /api/batches  37.4ms\nGET     200  /api/batches/2  4.2ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "3258a26d50514970": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-91c2\", \"evaluation_ids\": [1]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 199\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: f75635319ab933f9327d8bb51002f48e\n\n{\"id\":2,\"reference\":\"dashboard-91c2\",\"status\":\"queued\",\"evaluation_ids\":[1],\"analysed\":0,\"failed\":0,\"error\":null,\"created_at\":\"2026-12-02T01:52:55.716422Z\",\"updated_at\":\"2026-12-02T01:52:55.716422Z\"}"
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\n2026-12-02T01:52:56.385093Z  WARN job{id=01a23474-6fa6-706c-903a-0279b7f6bc62 job=batches.analyse connection=\"database\" queue=\"default\" attempt=1}: app::jobs::analyse_batch: evaluation not analysed batch=2 evaluation_id=1 error=\"evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)\"\nbatches.analyse retrying  625.2ms\nbatch 2: the analysis API is unavailable",
+        "exit": 0
+      },
+      {
+        "wait": 5500
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\n2026-12-02T01:53:02.577209Z  WARN job{id=01a23474-6fa6-706c-903a-0279b7f6bc62 job=batches.analyse connection=\"database\" queue=\"default\" attempt=2}: app::jobs::analyse_batch: evaluation not analysed batch=2 evaluation_id=1 error=\"evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)\"\nbatches.analyse retrying  623.3ms\nbatch 2: the analysis API is unavailable",
+        "exit": 0
+      },
+      {
+        "wait": 31000
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\n2026-12-02T01:53:34.272736Z  WARN job{id=01a23474-6fa6-706c-903a-0279b7f6bc62 job=batches.analyse connection=\"database\" queue=\"default\" attempt=3}: app::jobs::analyse_batch: evaluation not analysed batch=2 evaluation_id=1 error=\"evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)\"\nbatches.analyse failed  629.0ms\nbatch 2: the analysis API is unavailable",
+        "exit": 0
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/2"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 262\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 0be6d1d1abd8e385267db8ad2a3fde79\n\n{\"id\":2,\"reference\":\"dashboard-91c2\",\"status\":\"failed\",\"evaluation_ids\":[1],\"analysed\":0,\"failed\":0,\"error\":\"The analysis API is unavailable. Nothing was saved.\",\"created_at\":\"2026-12-02T01:52:55.716422Z\",\"updated_at\":\"2026-12-02T01:53:34.278324Z\",\"failures\":[]}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  16.7ms\nGET     200  /api/batches/2  4.3ms\nStopping. Waiting up to 20s for the work in progress."
   }
 }
