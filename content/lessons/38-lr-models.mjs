@@ -583,6 +583,9 @@ const S7 = {
   'src/http/handlers/batches.rs': BATCHES,
 };
 
+// The application at the end of this lesson, where the next one starts.
+export const AFTER_MODELS = S7;
+
 // One file of the application as it stands at a step, built and checked with all the others.
 const at = (stage, path, extra = {}) => {
   const files = { ...stage };

@@ -2005,5 +2005,128 @@
       }
     ],
     "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  10.0ms\nPOST    422  /api/batches  2.9ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "f0e4fecd28e706cb": {
+    "commands": [
+      {
+        "args": [
+          "migrate"
+        ],
+        "out": "the environment is invalid:\n  - `SERVICE_API_KEY` is required, but isn't set\n  - `ANALYSIS_URL` is required, but isn't set",
+        "exit": 1
+      }
+    ]
+  },
+  "461127e1daca6820": {},
+  "8863602779d51ca4": {},
+  "84e1ab943f6ced59": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1, 2]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 401 Unauthorized\ncontent-type: application/json\ncontent-length: 26\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 54b60ad59f402d1513697e9f8f7d5f17\n\n{\"message\":\"Unauthorized\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: wrong",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1, 2]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 401 Unauthorized\ncontent-type: application/json\ncontent-length: 26\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 17502b57d795c1f870a2530192c390b4\n\n{\"message\":\"Unauthorized\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1, 2]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 164\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 97f5aa21be9117b93828e0b585aede4f\n\n{\"id\":1,\"reference\":\"dashboard-7f3e\",\"status\":\"queued\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:41:13.644328Z\",\"updated_at\":\"2026-12-02T01:41:13.644328Z\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    401  /api/batches  1.7ms\nPOST    401  /api/batches  8.5ms\nPOST    202  /api/batches  11.2ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "c6280e8464726a34": {},
+  "1cc1bb8f4e7866ba": {},
+  "08433ef980b10e4d": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/1/retry"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 168\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 41a692b40b7772ba80502a8546d722a8\n\n{\"id\":1,\"reference\":\"nightly-2026-12-01\",\"status\":\"queued\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:41:34.463756Z\",\"updated_at\":\"2026-12-02T01:41:34.695441Z\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/1/retry"
+        ],
+        "out": "HTTP/1.1 409 Conflict\ncontent-type: application/json\ncontent-length: 49\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 28c8d94877407c5938dd9ca1c00752a6\n\n{\"message\":\"Only a failed batch can be retried.\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    200  /api/batches/1/retry  9.7ms\nPOST    409  /api/batches/1/retry  2.9ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "90e2ffbd2db44aa4": {},
+  "989b39c0cbc1f653": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/evaluations/1/analyse"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 57\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 33f8a116ed029b34989341efdf648303\n\n{\"evaluation_id\":1,\"positive\":1,\"negative\":0,\"neutral\":0}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    200  /api/evaluations/1/analyse  124.9ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "aa133de4327c712a": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-X",
+          "POST",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/evaluations/1/analyse"
+        ],
+        "out": "HTTP/1.1 500 Internal Server Error\ncontent-type: application/json\ncontent-length: 26\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: fa5af2f91c2588d16d24491eddd5e7f6\n\n{\"message\":\"Server Error\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\n2026-12-02T01:41:57.861722Z ERROR request{id=fa5af2f91c2588d16d24491eddd5e7f6 method=POST path=/api/evaluations/1/analyse route=\"/api/evaluations/{evaluation}/analyse\"}: laravel::errors: evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111) type=\"laravel::http::client::error::Error\" location=src/http/handlers/evaluations.rs:77:10 causes=[\"the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)\",\"error sending request\",\"client error (Connect)\",\"tcp connect error\",\"Connection refused (os error 111)\"]\nPOST    500  /api/evaluations/1/analyse  625.3ms\nStopping. Waiting up to 20s for the work in progress."
   }
 }
