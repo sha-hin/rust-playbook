@@ -15,7 +15,7 @@
 //   files of the same project: { 'src/parse.rs': '...' }), fragment (not compiled: a piece of a file),
 //   db (SQL run against the local Postgres before the block is built and run, to reset its tables),
 //   run.env (environment variables for the run; null removes one),
-//   run.serve: { port, requests: [[curl args…] or { wait: ms }, …] } for a server: the program is started, each request is
+//   run.serve: { port, requests: [[curl args…] or { wait: ms } or { command: [laravel args…] }, …] } for a server: the program is started, each request is
 //   sent with curl, the responses are recorded (without the Date header, which changes every second), and
 //   the server is stopped with Ctrl-C (SIGINT); its log is recorded too.
 //   app: true (Week 6) for a file of a Laravel Rust application: the block is built inside a copy of
@@ -144,10 +144,10 @@ for (const file of files) {
     if (stderr) result.warnings = stderr;          // allowWarnings: the warning is part of the lesson, so it is shown
     // The application's own commands (`laravel migrate`, `laravel route:list` …), run with the built
     // binary, as the Laravel CLI does after compiling. setup commands run first and are not shown.
+    const appVars = { ...env, DATABASE_URL: APP_DATABASE_URL, CARGO_TERM_COLOR: 'never', NO_COLOR: '1' };
+    for (const [k, v] of Object.entries((b.run && b.run.env) || {})) { if (v === null) delete appVars[k]; else appVars[k] = v; }
+    const runApp = args => spawnSync(join(TARGET, 'debug', name), args, { cwd: dir, env: appVars, encoding: 'utf8', timeout: 120_000 });
     if (b.app && b.run) {
-      const appVars = { ...env, DATABASE_URL: APP_DATABASE_URL, CARGO_TERM_COLOR: 'never', NO_COLOR: '1' };
-      for (const [k, v] of Object.entries(b.run.env || {})) { if (v === null) delete appVars[k]; else appVars[k] = v; }
-      const runApp = args => spawnSync(join(TARGET, 'debug', name), args, { cwd: dir, env: appVars, encoding: 'utf8', timeout: 120_000 });
       let failed = false;
       for (const args of b.run.setup || []) {
         const r = runApp(args);
@@ -202,7 +202,21 @@ for (const file of files) {
       const responses = [];
       for (const args of run.serve.requests) {
         // { wait: ms } pauses between requests, to let background work finish before the next one.
-        if (!Array.isArray(args)) { await new Promise(r => setTimeout(r, args.wait)); responses.push({ wait: args.wait }); continue; }
+        if (!Array.isArray(args) && args.wait) { await new Promise(r => setTimeout(r, args.wait)); responses.push({ wait: args.wait }); continue; }
+        // { command: [args…] } runs one of the application's own commands while the server keeps running,
+        // such as a queue worker between two requests. spawnSync would block the server's log, so it is async.
+        if (!Array.isArray(args) && args.command) {
+          const r = await new Promise(resolve => {
+            const p = spawn(join(TARGET, 'debug', name), args.command, { cwd: dir, env: appVars, stdio: ['ignore', 'pipe', 'pipe'] });
+            let text = '';
+            p.stdout.on('data', d => { text += d; });
+            p.stderr.on('data', d => { text += d; });
+            p.on('exit', code => resolve({ code, text }));
+          });
+          if (r.code !== (args.exit ?? 0)) failures.push(`${where}: \`laravel ${args.command.join(' ')}\` exited with ${r.code}:\n${r.text}`);
+          responses.push({ command: args.command, out: clean(r.text), exit: r.code });
+          continue;
+        }
         const out = spawnSync('curl', args, { encoding: 'utf8', timeout: 30_000 });
         const text = (out.stdout + out.stderr).replace(/\r/g, '').split('\n').filter(l => !/^date: /i.test(l)).join('\n').replace(/\s+$/, '');
         responses.push({ args, out: text });

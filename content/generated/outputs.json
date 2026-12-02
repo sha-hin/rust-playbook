@@ -2128,5 +2128,131 @@
       }
     ],
     "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\n2026-12-02T01:41:57.861722Z ERROR request{id=fa5af2f91c2588d16d24491eddd5e7f6 method=POST path=/api/evaluations/1/analyse route=\"/api/evaluations/{evaluation}/analyse\"}: laravel::errors: evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111) type=\"laravel::http::client::error::Error\" location=src/http/handlers/evaluations.rs:77:10 causes=[\"the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)\",\"error sending request\",\"client error (Connect)\",\"tcp connect error\",\"Connection refused (os error 111)\"]\nPOST    500  /api/evaluations/1/analyse  625.3ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "5a03e1e78742f49c": {},
+  "f5612b3c7f06028a": {},
+  "fd8628990d30d047": {},
+  "627225b193896c9e": {},
+  "2fff7827ebbc9ba2": {},
+  "c9c6a6d96743f20a": {},
+  "04d85d3349f79736": {},
+  "47b454108173a10d": {},
+  "72ddd7f8f8cc8db5": {},
+  "f1636a67a5df4bc5": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-7f3e\", \"evaluation_ids\": [1, 2]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 164\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: b3dd4b4849df79026ab4aa1633457239\n\n{\"id\":2,\"reference\":\"dashboard-7f3e\",\"status\":\"queued\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:47:09.235247Z\",\"updated_at\":\"2026-12-02T01:47:09.235247Z\"}"
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\nbatches.analyse  130.5ms",
+        "exit": 0
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/2"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 162\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 31294a4f639d6cf5cbb50c3f2d397880\n\n{\"id\":2,\"reference\":\"dashboard-7f3e\",\"status\":\"done\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:47:09.235247Z\",\"updated_at\":\"2026-12-02T01:47:09.405071Z\"}"
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/evaluations/1"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 201\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 7ee8f4b621808734c2be67a16c91595f\n\n{\"id\":1,\"school\":\"Alexandria STEM\",\"status\":\"analysed\",\"average_tenths\":null,\"positive\":1,\"negative\":0,\"neutral\":0,\"created_at\":\"2026-12-02T01:47:08.981173Z\",\"updated_at\":\"2026-12-02T01:47:09.401662Z\"}"
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  13.7ms\nGET     200  /api/batches/2  2.5ms\nGET     200  /api/evaluations/1  2.0ms\nStopping. Waiting up to 20s for the work in progress."
+  },
+  "71be60cef08e800d": {
+    "serve": [
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "-H",
+          "content-type: application/json",
+          "-d",
+          "{\"reference\": \"dashboard-91c2\", \"evaluation_ids\": [1, 2]}",
+          "http://127.0.0.1:3000/api/batches"
+        ],
+        "out": "HTTP/1.1 202 Accepted\ncontent-type: application/json\ncontent-length: 164\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 3ad0e9260b383ab0ae3a590a67c32aed\n\n{\"id\":2,\"reference\":\"dashboard-91c2\",\"status\":\"queued\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:47:17.368571Z\",\"updated_at\":\"2026-12-02T01:47:17.368571Z\"}"
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\nbatches.analyse retrying  623.2ms\nevaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)",
+        "exit": 0
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/2"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 165\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 086de1059aca711f04568ed968a7baed\n\n{\"id\":2,\"reference\":\"dashboard-91c2\",\"status\":\"running\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:47:17.368571Z\",\"updated_at\":\"2026-12-02T01:47:17.422789Z\"}"
+      },
+      {
+        "wait": 5500
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\nbatches.analyse retrying  629.2ms\nevaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)",
+        "exit": 0
+      },
+      {
+        "wait": 31000
+      },
+      {
+        "command": [
+          "queue:work",
+          "--stop-when-empty"
+        ],
+        "out": "Processing jobs from `database:default`. Press Ctrl+C to stop.\nbatches.analyse failed  630.6ms\nevaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)",
+        "exit": 0
+      },
+      {
+        "args": [
+          "-si",
+          "-H",
+          "x-api-key: 9f2c4e1ab7d05e38a1c6",
+          "http://127.0.0.1:3000/api/batches/2"
+        ],
+        "out": "HTTP/1.1 200 OK\ncontent-type: application/json\ncontent-length: 164\nvary: access-control-request-method, access-control-request-headers\naccess-control-allow-origin: *\nx-frame-options: SAMEORIGIN\nx-content-type-options: nosniff\nx-request-id: 85e96a75a9fbd4be67f8638ce8d2356c\n\n{\"id\":2,\"reference\":\"dashboard-91c2\",\"status\":\"failed\",\"evaluation_ids\":[1,2],\"created_at\":\"2026-12-02T01:47:17.368571Z\",\"updated_at\":\"2026-12-02T01:47:55.974809Z\"}"
+      },
+      {
+        "command": [
+          "queue:failed"
+        ],
+        "out": "ID                                    Queue             Job              Failed at\n01a2346f-45fa-77ac-a53b-37f12e03bdf9  database:default  batches.analyse  2026-12-02 01:47:55",
+        "exit": 0
+      }
+    ],
+    "log": "Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.\nPOST    202  /api/batches  11.6ms\nGET     200  /api/batches/2  2.9ms\nGET     200  /api/batches/2  3.1ms"
   }
 }

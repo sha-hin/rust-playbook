@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>Queues and tasks: Rust for PHP developers, week 6 day 5 | Rust Playbook</title>
+<meta name="description" content="Week 6, Day 5 of Rust for PHP developers: queues in Laravel Rust 0.1.4. A job is a struct with #[derive(Queueable)] and a #[job] impl, dispatched from a handler and run by laravel queue:work; task::map makes the analysis calls eight at a time; tries, backoff and a timeout on the job; the failed hook; and queue workers in production.">
+<link rel="canonical" href="https://sha-hin.github.io/rust-playbook/40-lr-queues/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Mohamed Shahin">
+<meta name="theme-color" content="#f1f3f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1218" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Rust Playbook">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Queues and tasks: Rust for PHP developers, week 6 day 5 | Rust Playbook">
+<meta property="og:description" content="Week 6, Day 5 of Rust for PHP developers: queues in Laravel Rust 0.1.4. A job is a struct with #[derive(Queueable)] and a #[job] impl, dispatched from a handler and run by laravel queue:work; task::map makes the analysis calls eight at a time; tries, backoff and a timeout on the job; the failed hook; and queue workers in production.">
+<meta property="og:url" content="https://sha-hin.github.io/rust-playbook/40-lr-queues/">
+<meta property="og:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rust Playbook: Rust for Laravel developers in 5 weeks">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Queues and tasks: Rust for PHP developers, week 6 day 5 | Rust Playbook">
+<meta name="twitter:description" content="Week 6, Day 5 of Rust for PHP developers: queues in Laravel Rust 0.1.4. A job is a struct with #[derive(Queueable)] and a #[job] impl, dispatched from a handler and run by laravel queue:work; task::map makes the analysis calls eight at a time; tries, backoff and a timeout on the job; the failed hook; and queue workers in production.">
+<meta name="twitter:image" content="https://sha-hin.github.io/rust-playbook/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg?v=e2c88b3775" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css?v=5e0e7e3561">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="37b7903a-c779-475f-b20f-18fe98cd4d70" data-domains="sha-hin.github.io"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 6, Day 5: Queues and tasks","description":"Week 6, Day 5 of Rust for PHP developers: queues in Laravel Rust 0.1.4. A job is a struct with #[derive(Queueable)] and a #[job] impl, dispatched from a handler and run by laravel queue:work; task::map makes the analysis calls eight at a time; tries, backoff and a timeout on the job; the failed hook; and queue workers in production.","url":"https://sha-hin.github.io/rust-playbook/40-lr-queues/","mainEntityOfPage":"https://sha-hin.github.io/rust-playbook/40-lr-queues/","image":"https://sha-hin.github.io/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-02","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.github.io"},"isPartOf":{"@id":"https://sha-hin.github.io/rust-playbook/#website"},"about":["Queueable","#[job]","queue:work","laravel::task","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.github.io/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 6, Day 5: Queues and tasks","item":"https://sha-hin.github.io/rust-playbook/40-lr-queues/"}]}]}</script>
+</head>
+<body data-page="40-lr-queues" data-prefix="../">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#8a94a3"/></marker>
+<marker id="arx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#d1453b"/></marker>
+</defs></svg>
+<div class="wrap">
+<div class="topbar">
+<a class="brand" href="../">Rust Playbook</a>
+<div class="tools">
+<button type="button" class="searchbtn" aria-label="Search lessons and concepts (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span><span class="keys" aria-hidden="true"><kbd class="k-mod">Ctrl</kbd><kbd>K</kbd></span></button>
+<button type="button" class="iconbtn theme-toggle" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+</div>
+<main>
+<article class="chapter"><header class="chead">
+<p class="crumbs"><a href="../">Course</a> › Week 6 · Laravel Rust › Day 5 · lesson 40 of 42 · 25 min reading + 45 min practice</p>
+<h1>Queues and tasks</h1>
+<p class="subtitle">Jobs with #[job], retries and backoff, release and fail, and concurrent work with laravel::task.</p>
+<p class="tags"><span class="ptag">Queueable</span><span class="ptag">#[job]</span><span class="ptag">queue:work</span><span class="ptag">laravel::task</span></p>
+</header>
+<details class="toc scene-toc"><summary>On this page</summary><ol><li><a href="#1-one-function-for-the-call">1. One function for the call</a></li><li><a href="#2-a-job">2. A job</a></li><li><a href="#3-dispatching-and-the-worker">3. Dispatching, and the worker</a></li><li><a href="#4-retries-backoff-and-the-failed-hook">4. Retries, backoff and the failed hook</a></li><li><a href="#5-workers-in-production">5. Workers in production</a></li><li><a href="#php">The same job in PHP Laravel</a></li><li><a href="#practice">Practice</a></li><li><a href="#remember">Remember</a></li></ol></details>
+<section class="lead"><p>In <a href="../34-service/">the Week 5 service</a>, work after the response was a <code>tokio::spawn</code> with a semaphore, and the service had to resume batches a deploy cut off. Laravel Rust has queues, the same as PHP Laravel: a job is pushed to a table, a worker process takes it, and a job that fails is tried again later. A deploy that stops the worker leaves the job in the table.</p><p>This lesson moves the analysis of a batch into a job. The <code>POST /api/batches</code> from <a href="../38-lr-models/">the models lesson</a> answers <code>202</code> and pushes the job; a worker analyses the batch.</p></section>
+<section id="1-one-function-for-the-call"><h2>1. One function for the call</h2><div class="blocks"><div class="block"><p>The analyse route of <a href="../39-lr-errors-http/">the previous lesson</a> called the analysis API inside the handler. The job will make the same call, so it moves into a module of its own, <code>src/analysis.rs</code>, as a function that takes the settings and an evaluation with its answers loaded:</p><div class="codebox">
+<div class="filehead"><span class="path">src/analysis.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="c">//! The call to the analysis API, shared by the analyse route and the batch job.</span>
+
+<span class="k">use</span> laravel::http::client::{<span class="k">self</span>, <span class="t">Backoff</span>};
+<span class="k">use</span> laravel::prelude::*;
+<span class="k">use</span> serde::{<span class="t">Deserialize</span>, <span class="t">Serialize</span>};
+<span class="k">use</span> serde_json::json;
+
+<span class="k">use</span> <span class="k">crate</span>::config::services::<span class="t">Analysis</span>;
+<span class="k">use</span> <span class="k">crate</span>::models::<span class="t">Evaluation</span>;
+
+<span class="c">/// What the analysis API answers for one evaluation.</span>
+<span class="c">#[derive(Deserialize, Serialize)]</span>
+<span class="k">pub</span> <span class="k">struct</span> <span class="t">Sentiment</span> {
+    <span class="k">pub</span> evaluation_id: <span class="k">i64</span>,
+    <span class="k">pub</span> positive: <span class="k">i32</span>,
+    <span class="k">pub</span> negative: <span class="k">i32</span>,
+    <span class="k">pub</span> neutral: <span class="k">i32</span>,
+}
+
+<span class="c">/// Sends an evaluation's comments to the analysis API. The evaluation must have its answers loaded.</span>
+<span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">analyse</span>(analysis: &amp;<span class="t">Analysis</span>, evaluation: &amp;<span class="t">Evaluation</span>) -&gt; laravel::<span class="t">Result</span>&lt;<span class="t">Sentiment</span>&gt; {
+    <span class="k">let</span> comments: <span class="t">Vec</span>&lt;&amp;<span class="k">str</span>&gt; = evaluation.answers.<span class="f">iter</span>().<span class="f">filter_map</span>(|a| a.comment.<span class="f">as_deref</span>()).<span class="f">collect</span>();
+
+    <span class="k">let</span> sentiment: <span class="t">Sentiment</span> = client::<span class="f">post</span>(&amp;analysis.url)
+        .<span class="f">json</span>(<span class="f">json!</span>({ <span class="s">&quot;evaluation_id&quot;</span>: evaluation.id, <span class="s">&quot;comments&quot;</span>: comments }))
+        .<span class="f">timeout</span>(analysis.timeout)
+        .<span class="f">retry</span>(<span class="n">3</span>, <span class="t">Backoff</span>::<span class="f">exponential</span>(<span class="n">200</span>.<span class="f">milliseconds</span>()))
+        .<span class="k">await</span>
+        .<span class="f">with_context</span>(|| <span class="f">format!</span>(<span class="s">&quot;evaluation {} could not be analysed&quot;</span>, evaluation.id))?
+        .<span class="f">json</span>()?;
+    <span class="t">Ok</span>(sentiment)
+}</code></pre>
+</div></div><div class="block"><p>The handler keeps loading the evaluation and calls the function. Its answer is the same as before:</p><div class="codebox changed">
+<div class="filehead"><span class="path">src/http/handlers/evaluations.rs</span><span class="badge">changed since lesson 39: <span class="plus">+3</span> <span class="minus">−22</span></span></div>
+<pre class="code diff" data-copy="use laravel::config::Section;
+use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
+
+use crate::analysis::{self, Sentiment};
+use crate::config::services::Analysis;
+use crate::models::{Evaluation, Status};
+
+/// The formats an evaluation can be exported in. Any other value in the URI is a 404.
+#[derive(Clone, Copy, Deserialize, Serialize)]
+#[serde(rename_all = &quot;lowercase&quot;)]
+pub enum Format {
+    Csv,
+    Xlsx,
+}
+
+#[derive(Serialize)]
+pub struct Export {
+    evaluation: i64,
+    format: Format,
+    url: String,
+}
+
+pub async fn export(Params((id, format)): Params&lt;(i64, Format)&gt;) -&gt; Json&lt;Export&gt; {
+    let extension = match format {
+        Format::Csv =&gt; &quot;csv&quot;,
+        Format::Xlsx =&gt; &quot;xlsx&quot;,
+    };
+    Json(Export {
+        evaluation: id,
+        format,
+        url: format!(&quot;/exports/evaluation-{id}.{extension}&quot;),
+    })
+}
+
+/// One evaluation, found by the {evaluation} in the URI. An unknown id is a 404 before this runs.
+pub async fn show(evaluation: Evaluation) -&gt; Json&lt;Evaluation&gt; {
+    Json(evaluation)
+}
+
+/// Every evaluation still waiting for the analysis, oldest first.
+pub async fn pending() -&gt; laravel::Result&lt;Json&lt;Vec&lt;Evaluation&gt;&gt;&gt; {
+    let evaluations = Evaluation::query()
+        .filter(Evaluation::status.eq(Status::Pending))
+        .order_by(Evaluation::id)
+        .get()
+        .await?;
+    Ok(Json(evaluations))
+}
+
+/// One evaluation with its answers, in two queries whatever the number of answers.
+pub async fn with_answers(Params(id): Params&lt;i64&gt;) -&gt; laravel::Result&lt;Json&lt;Evaluation&gt;&gt; {
+    let evaluation = Evaluation::query().with(Evaluation::answers).find_or_fail(id).await?;
+    Ok(Json(evaluation))
+}
+
+/// Sends an evaluation's comments to the analysis API and answers with its result.
+pub async fn analyse(analysis: Section&lt;Analysis&gt;, Params(id): Params&lt;i64&gt;) -&gt; laravel::Result&lt;Json&lt;Sentiment&gt;&gt; {
+    let evaluation = Evaluation::query().with(Evaluation::answers).find_or_fail(id).await?;
+    Ok(Json(analysis::analyse(&amp;analysis, &amp;evaluation).await?))
+}"><code><span class="ln"><span class="k">use</span> laravel::config::<span class="t">Section</span>;</span><span class="ln del"><span class="k">use</span> laravel::http::client::{<span class="k">self</span>, <span class="t">Backoff</span>};</span><span class="ln"><span class="k">use</span> laravel::prelude::*;</span><span class="ln"><span class="k">use</span> serde::{<span class="t">Deserialize</span>, <span class="t">Serialize</span>};</span><span class="ln del"><span class="k">use</span> serde_json::json;</span><span class="ln del"> </span><span class="ln add"> </span><span class="ln add"><span class="k">use</span> <span class="k">crate</span>::analysis::{<span class="k">self</span>, <span class="t">Sentiment</span>};</span><span class="ln"><span class="k">use</span> <span class="k">crate</span>::config::services::<span class="t">Analysis</span>;</span><span class="ln"><span class="k">use</span> <span class="k">crate</span>::models::{<span class="t">Evaluation</span>, <span class="t">Status</span>};</span><span class="ln"> </span><details class="fold"><summary>45 unchanged lines</summary><span class="ln"><span class="c">/// The formats an evaluation can be exported in. Any other value in the URI is a 404.</span></span><span class="ln"><span class="c">#[derive(Clone, Copy, Deserialize, Serialize)]</span></span><span class="ln"><span class="c">#[serde(rename_all = &quot;lowercase&quot;)]</span></span><span class="ln"><span class="k">pub</span> <span class="k">enum</span> <span class="t">Format</span> {</span><span class="ln">    <span class="t">Csv</span>,</span><span class="ln">    <span class="t">Xlsx</span>,</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="c">#[derive(Serialize)]</span></span><span class="ln"><span class="k">pub</span> <span class="k">struct</span> <span class="t">Export</span> {</span><span class="ln">    evaluation: <span class="k">i64</span>,</span><span class="ln">    format: <span class="t">Format</span>,</span><span class="ln">    url: <span class="t">String</span>,</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">export</span>(<span class="t">Params</span>((id, format)): <span class="t">Params</span>&lt;(<span class="k">i64</span>, <span class="t">Format</span>)&gt;) -&gt; <span class="t">Json</span>&lt;<span class="t">Export</span>&gt; {</span><span class="ln">    <span class="k">let</span> extension = <span class="k">match</span> format {</span><span class="ln">        <span class="t">Format</span>::<span class="t">Csv</span> =&gt; <span class="s">&quot;csv&quot;</span>,</span><span class="ln">        <span class="t">Format</span>::<span class="t">Xlsx</span> =&gt; <span class="s">&quot;xlsx&quot;</span>,</span><span class="ln">    };</span><span class="ln">    <span class="t">Json</span>(<span class="t">Export</span> {</span><span class="ln">        evaluation: id,</span><span class="ln">        format,</span><span class="ln">        url: <span class="f">format!</span>(<span class="s">&quot;/exports/evaluation-{id}.{extension}&quot;</span>),</span><span class="ln">    })</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="c">/// One evaluation, found by the {evaluation} in the URI. An unknown id is a 404 before this runs.</span></span><span class="ln"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">show</span>(evaluation: <span class="t">Evaluation</span>) -&gt; <span class="t">Json</span>&lt;<span class="t">Evaluation</span>&gt; {</span><span class="ln">    <span class="t">Json</span>(evaluation)</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="c">/// Every evaluation still waiting for the analysis, oldest first.</span></span><span class="ln"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">pending</span>() -&gt; laravel::<span class="t">Result</span>&lt;<span class="t">Json</span>&lt;<span class="t">Vec</span>&lt;<span class="t">Evaluation</span>&gt;&gt;&gt; {</span><span class="ln">    <span class="k">let</span> evaluations = <span class="t">Evaluation</span>::<span class="f">query</span>()</span><span class="ln">        .<span class="f">filter</span>(<span class="t">Evaluation</span>::status.<span class="f">eq</span>(<span class="t">Status</span>::<span class="t">Pending</span>))</span><span class="ln">        .<span class="f">order_by</span>(<span class="t">Evaluation</span>::id)</span><span class="ln">        .<span class="f">get</span>()</span><span class="ln">        .<span class="k">await</span>?;</span><span class="ln">    <span class="t">Ok</span>(<span class="t">Json</span>(evaluations))</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="c">/// One evaluation with its answers, in two queries whatever the number of answers.</span></span><span class="ln"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">with_answers</span>(<span class="t">Params</span>(id): <span class="t">Params</span>&lt;<span class="k">i64</span>&gt;) -&gt; laravel::<span class="t">Result</span>&lt;<span class="t">Json</span>&lt;<span class="t">Evaluation</span>&gt;&gt; {</span><span class="ln">    <span class="k">let</span> evaluation = <span class="t">Evaluation</span>::<span class="f">query</span>().<span class="f">with</span>(<span class="t">Evaluation</span>::answers).<span class="f">find_or_fail</span>(id).<span class="k">await</span>?;</span></details><span class="ln">    <span class="t">Ok</span>(<span class="t">Json</span>(evaluation))</span><span class="ln">}</span><span class="ln"> </span><span class="ln del"><span class="c">/// What the analysis API answers for one evaluation.</span></span><span class="ln del"><span class="c">#[derive(Deserialize, Serialize)]</span></span><span class="ln del"><span class="k">pub</span> <span class="k">struct</span> <span class="t">Sentiment</span> {</span><span class="ln del">    evaluation_id: <span class="k">i64</span>,</span><span class="ln del">    positive: <span class="k">i32</span>,</span><span class="ln del">    negative: <span class="k">i32</span>,</span><span class="ln del">    neutral: <span class="k">i32</span>,</span><span class="ln del">}</span><span class="ln del"> </span><span class="ln"><span class="c">/// Sends an evaluation's comments to the analysis API and answers with its result.</span></span><span class="ln"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">analyse</span>(analysis: <span class="t">Section</span>&lt;<span class="t">Analysis</span>&gt;, <span class="t">Params</span>(id): <span class="t">Params</span>&lt;<span class="k">i64</span>&gt;) -&gt; laravel::<span class="t">Result</span>&lt;<span class="t">Json</span>&lt;<span class="t">Sentiment</span>&gt;&gt; {</span><span class="ln">    <span class="k">let</span> evaluation = <span class="t">Evaluation</span>::<span class="f">query</span>().<span class="f">with</span>(<span class="t">Evaluation</span>::answers).<span class="f">find_or_fail</span>(id).<span class="k">await</span>?;</span><span class="ln del">    <span class="k">let</span> comments: <span class="t">Vec</span>&lt;&amp;<span class="k">str</span>&gt; = evaluation.answers.<span class="f">iter</span>().<span class="f">filter_map</span>(|a| a.comment.<span class="f">as_deref</span>()).<span class="f">collect</span>();</span><span class="ln del"> </span><span class="ln del">    <span class="k">let</span> sentiment: <span class="t">Sentiment</span> = client::<span class="f">post</span>(&amp;analysis.url)</span><span class="ln del">        .<span class="f">json</span>(<span class="f">json!</span>({ <span class="s">&quot;evaluation_id&quot;</span>: evaluation.id, <span class="s">&quot;comments&quot;</span>: comments }))</span><span class="ln del">        .<span class="f">timeout</span>(analysis.timeout)</span><span class="ln del">        .<span class="f">retry</span>(<span class="n">3</span>, <span class="t">Backoff</span>::<span class="f">exponential</span>(<span class="n">200</span>.<span class="f">milliseconds</span>()))</span><span class="ln del">        .<span class="k">await</span></span><span class="ln del">        .<span class="f">with_context</span>(|| <span class="f">format!</span>(<span class="s">&quot;evaluation {id} could not be analysed&quot;</span>))?</span><span class="ln del">        .<span class="f">json</span>()?;</span><span class="ln del">    <span class="t">Ok</span>(<span class="t">Json</span>(sentiment))</span><span class="ln add">    <span class="t">Ok</span>(<span class="t">Json</span>(analysis::<span class="f">analyse</span>(&amp;analysis, &amp;evaluation).<span class="k">await</span>?))</span><span class="ln">}</span></code></pre>
+</div></div><div class="block"><p>The new module is declared in <code>lib.rs</code>, with the others:</p><div class="codebox changed">
+<div class="filehead"><span class="path">src/lib.rs</span><span class="badge">changed since the new application: <span class="plus">+1</span></span></div>
+<pre class="code diff" data-copy="pub mod analysis;
+mod app;
+pub mod config;
+mod console;
+pub mod events;
+pub mod http;
+pub mod listeners;
+pub mod models;
+pub mod routes;
+#[path = &quot;../database/seeders/mod.rs&quot;]
+pub mod seeders;
+pub mod testing;
+
+pub use app::{configure, create};"><code><span class="ln add"><span class="k">pub</span> <span class="k">mod</span> analysis;</span><span class="ln"><span class="k">mod</span> app;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> config;</span><span class="ln"><span class="k">mod</span> console;</span><details class="fold"><summary>10 unchanged lines</summary><span class="ln"><span class="k">pub</span> <span class="k">mod</span> events;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> http;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> listeners;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> models;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> routes;</span><span class="ln"><span class="c">#[path = &quot;../database/seeders/mod.rs&quot;]</span></span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> seeders;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> testing;</span><span class="ln"> </span><span class="ln"><span class="k">pub</span> <span class="k">use</span> app::{configure, create};</span></details></code></pre>
+</div></div></div></section>
+<section id="2-a-job"><h2>2. A job</h2><div class="blocks"><div class="block"><p>The job will store what the analysis API answers, so <code>evaluations</code> gets three columns, in a new migration as always:</p><div class="codebox">
+<div class="filehead"><span class="path">database/migrations/2026_12_07_000003_add_sentiment_to_evaluations_table.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="k">use</span> laravel::db::<span class="t">AnyTransaction</span>;
+
+<span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">migrate</span>(tx: &amp;<span class="k">mut</span> <span class="t">AnyTransaction</span>&lt;<span class="v">'_</span>&gt;) -&gt; laravel::<span class="t">Result</span>&lt;()&gt; {
+    tx.<span class="f">schema</span>()
+        .<span class="f">alter</span>(<span class="s">&quot;evaluations&quot;</span>, |table| {
+            table.<span class="f">integer</span>(<span class="s">&quot;positive&quot;</span>).<span class="f">nullable</span>();
+            table.<span class="f">integer</span>(<span class="s">&quot;negative&quot;</span>).<span class="f">nullable</span>();
+            table.<span class="f">integer</span>(<span class="s">&quot;neutral&quot;</span>).<span class="f">nullable</span>();
+        })
+        .<span class="k">await</span>
+}</code></pre>
+</div></div><div class="block"><div class="codebox changed">
+<div class="filehead"><span class="path">src/models/evaluation.rs</span><span class="badge">changed since lesson 38: <span class="plus">+3</span></span></div>
+<pre class="code diff" data-copy="use laravel::model::{HasMany, model};
+use laravel::prelude::*;
+use laravel::time::Timestamp;
+use serde::{Deserialize, Serialize};
+
+use crate::models::Answer;
+
+/// Where an evaluation is in the analysis.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = &quot;snake_case&quot;)]
+pub enum Status {
+    Pending,
+    Analysed,
+}
+
+#[model]
+pub struct Evaluation {
+    pub id: i64,
+    pub school: String,
+    #[default]
+    pub status: Status,
+    pub average_tenths: Option&lt;i32&gt;,
+    pub positive: Option&lt;i32&gt;,
+    pub negative: Option&lt;i32&gt;,
+    pub neutral: Option&lt;i32&gt;,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+
+    #[has_many]
+    pub answers: HasMany&lt;Answer&gt;,
+}"><code><details class="fold"><summary>19 unchanged lines</summary><span class="ln"><span class="k">use</span> laravel::model::{<span class="t">HasMany</span>, model};</span><span class="ln"><span class="k">use</span> laravel::prelude::*;</span><span class="ln"><span class="k">use</span> laravel::time::<span class="t">Timestamp</span>;</span><span class="ln"><span class="k">use</span> serde::{<span class="t">Deserialize</span>, <span class="t">Serialize</span>};</span><span class="ln"> </span><span class="ln"><span class="k">use</span> <span class="k">crate</span>::models::<span class="t">Answer</span>;</span><span class="ln"> </span><span class="ln"><span class="c">/// Where an evaluation is in the analysis.</span></span><span class="ln"><span class="c">#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]</span></span><span class="ln"><span class="c">#[serde(rename_all = &quot;snake_case&quot;)]</span></span><span class="ln"><span class="k">pub</span> <span class="k">enum</span> <span class="t">Status</span> {</span><span class="ln">    <span class="t">Pending</span>,</span><span class="ln">    <span class="t">Analysed</span>,</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="c">#[model]</span></span><span class="ln"><span class="k">pub</span> <span class="k">struct</span> <span class="t">Evaluation</span> {</span><span class="ln">    <span class="k">pub</span> id: <span class="k">i64</span>,</span><span class="ln">    <span class="k">pub</span> school: <span class="t">String</span>,</span></details><span class="ln">    <span class="c">#[default]</span></span><span class="ln">    <span class="k">pub</span> status: <span class="t">Status</span>,</span><span class="ln">    <span class="k">pub</span> average_tenths: <span class="t">Option</span>&lt;<span class="k">i32</span>&gt;,</span><span class="ln add">    <span class="k">pub</span> positive: <span class="t">Option</span>&lt;<span class="k">i32</span>&gt;,</span><span class="ln add">    <span class="k">pub</span> negative: <span class="t">Option</span>&lt;<span class="k">i32</span>&gt;,</span><span class="ln add">    <span class="k">pub</span> neutral: <span class="t">Option</span>&lt;<span class="k">i32</span>&gt;,</span><span class="ln">    <span class="k">pub</span> created_at: <span class="t">Timestamp</span>,</span><span class="ln">    <span class="k">pub</span> updated_at: <span class="t">Timestamp</span>,</span><span class="ln"> </span><span class="ln">    <span class="c">#[has_many]</span></span><span class="ln">    <span class="k">pub</span> answers: <span class="t">HasMany</span>&lt;<span class="t">Answer</span>&gt;,</span><span class="ln">}</span></code></pre>
+</div></div><div class="block"><p>A job is a struct that derives <code>Queueable</code>, and an <code>impl</code> marked <code>#[job]</code> with a <code>handle</code> method: the <code>handle()</code> of a PHP job class. The struct is what goes in the queue, serialised, so it carries plain data: the batch’s id, not a database connection. <code>handle</code> takes <code>self</code> and, like a handler, any services it needs, here the <code>Analysis</code> section.</p><p><code>task::map(evaluations, CONCURRENCY, …)</code> runs the closure for every evaluation, at most eight at a time, and returns the results in the input’s order. It is the <code>buffer_unordered</code> of <a href="../23-reqwest/">the reqwest lesson</a>, with the order kept. If one call fails, the others are cancelled and the error is returned.</p><p><code>name = &quot;batches.analyse&quot;</code> is the name stored with each queued job. Without it the name is the type’s path, <code>app::jobs::AnalyseBatch</code>, and moving the struct to another module would break the jobs already waiting.</p><div class="codebox">
+<div class="filehead"><span class="path">src/jobs/analyse_batch.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="k">use</span> laravel::config::<span class="t">Section</span>;
+<span class="k">use</span> laravel::model::update;
+<span class="k">use</span> laravel::queue::{<span class="t">Queueable</span>, job};
+<span class="k">use</span> laravel::task;
+
+<span class="k">use</span> <span class="k">crate</span>::analysis::{<span class="k">self</span>, <span class="t">Sentiment</span>};
+<span class="k">use</span> <span class="k">crate</span>::config::services::<span class="t">Analysis</span>;
+<span class="k">use</span> <span class="k">crate</span>::models::{<span class="t">AnalysisBatch</span>, <span class="t">BatchStatus</span>, <span class="t">Evaluation</span>, <span class="t">Status</span>};
+
+<span class="c">/// Analyses every evaluation of one batch. Only the id is queued; the job reads the batch when it runs.</span>
+<span class="c">#[derive(Queueable)]</span>
+<span class="k">pub</span> <span class="k">struct</span> <span class="t">AnalyseBatch</span> {
+    <span class="k">pub</span> batch_id: <span class="k">i64</span>,
+}
+
+<span class="c">/// How many calls to the analysis API one batch makes at the same time.</span>
+<span class="k">const</span> <span class="t">CONCURRENCY</span>: <span class="k">usize</span> = <span class="n">8</span>;
+
+<span class="c">#[job(name = &quot;batches.analyse&quot;, tries = 3, backoff = [5.seconds(), 30.seconds()]</span>, timeout = <span class="n">5</span>.<span class="f">minutes</span>())]
+<span class="k">impl</span> <span class="t">AnalyseBatch</span> {
+    <span class="k">async</span> <span class="k">fn</span> <span class="f">handle</span>(<span class="k">self</span>, analysis: <span class="t">Section</span>&lt;<span class="t">Analysis</span>&gt;) -&gt; laravel::<span class="t">Result</span>&lt;()&gt; {
+        <span class="k">let</span> <span class="k">mut</span> batch = <span class="t">AnalysisBatch</span>::<span class="f">find_or_fail</span>(<span class="k">self</span>.batch_id).<span class="k">await</span>?;
+        <span class="f">update!</span>(batch {
+            status: <span class="t">BatchStatus</span>::<span class="t">Running</span>
+        })
+        .<span class="k">await</span>?;
+
+        <span class="k">let</span> evaluations = <span class="t">Evaluation</span>::<span class="f">query</span>()
+            .<span class="f">filter</span>(<span class="t">Evaluation</span>::id.<span class="f">is_in</span>(batch.evaluation_ids.<span class="f">iter</span>().<span class="f">copied</span>()))
+            .<span class="f">with</span>(<span class="t">Evaluation</span>::answers)
+            .<span class="f">get</span>()
+            .<span class="k">await</span>?;
+        <span class="k">let</span> results = task::<span class="f">map</span>(evaluations, <span class="t">CONCURRENCY</span>, <span class="k">async</span> |evaluation| {
+            <span class="f">analyse_one</span>(&amp;analysis, evaluation).<span class="k">await</span>
+        })
+        .<span class="k">await</span>?;
+
+        <span class="k">for</span> (<span class="k">mut</span> evaluation, sentiment) <span class="k">in</span> results {
+            <span class="f">update!</span>(evaluation {
+                status: <span class="t">Status</span>::<span class="t">Analysed</span>,
+                positive: sentiment.positive,
+                negative: sentiment.negative,
+                neutral: sentiment.neutral,
+            })
+            .<span class="k">await</span>?;
+        }
+        <span class="f">update!</span>(batch {
+            status: <span class="t">BatchStatus</span>::<span class="t">Done</span>
+        })
+        .<span class="k">await</span>?;
+        <span class="t">Ok</span>(())
+    }
+
+    <span class="c">/// Runs once every attempt has failed: the batch must not stay &quot;running&quot; forever.</span>
+    <span class="k">async</span> <span class="k">fn</span> <span class="f">failed</span>(<span class="k">self</span>, _error: &amp;laravel::<span class="t">Error</span>) -&gt; laravel::<span class="t">Result</span>&lt;()&gt; {
+        <span class="k">let</span> <span class="k">mut</span> batch = <span class="t">AnalysisBatch</span>::<span class="f">find_or_fail</span>(<span class="k">self</span>.batch_id).<span class="k">await</span>?;
+        <span class="f">update!</span>(batch {
+            status: <span class="t">BatchStatus</span>::<span class="t">Failed</span>
+        })
+        .<span class="k">await</span>?;
+        <span class="t">Ok</span>(())
+    }
+}
+
+<span class="c">/// One evaluation and what the analysis API said about it.</span>
+<span class="k">async</span> <span class="k">fn</span> <span class="f">analyse_one</span>(analysis: &amp;<span class="t">Analysis</span>, evaluation: <span class="t">Evaluation</span>) -&gt; laravel::<span class="t">Result</span>&lt;(<span class="t">Evaluation</span>, <span class="t">Sentiment</span>)&gt; {
+    <span class="k">let</span> sentiment = analysis::<span class="f">analyse</span>(analysis, &amp;evaluation).<span class="k">await</span>?;
+    <span class="t">Ok</span>((evaluation, sentiment))
+}</code></pre>
+</div></div><div class="block"><p>A <code>jobs</code> module with the job, declared in <code>lib.rs</code>. Nothing else registers it: Laravel finds every <code>#[job]</code> by itself.</p><div class="codebox">
+<div class="filehead"><span class="path">src/jobs/mod.rs</span><span class="badge new">new file</span></div>
+<pre class="code"><code><span class="k">mod</span> analyse_batch;
+
+<span class="k">pub</span> <span class="k">use</span> analyse_batch::<span class="t">AnalyseBatch</span>;</code></pre>
+</div></div><div class="block"><div class="codebox changed">
+<div class="filehead"><span class="path">src/lib.rs</span><span class="badge">changed since the version above: <span class="plus">+1</span></span></div>
+<pre class="code diff" data-copy="pub mod analysis;
+mod app;
+pub mod config;
+mod console;
+pub mod events;
+pub mod http;
+pub mod jobs;
+pub mod listeners;
+pub mod models;
+pub mod routes;
+#[path = &quot;../database/seeders/mod.rs&quot;]
+pub mod seeders;
+pub mod testing;
+
+pub use app::{configure, create};"><code><span class="ln"><span class="k">pub</span> <span class="k">mod</span> analysis;</span><span class="ln"><span class="k">mod</span> app;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> config;</span><span class="ln"><span class="k">mod</span> console;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> events;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> http;</span><span class="ln add"><span class="k">pub</span> <span class="k">mod</span> jobs;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> listeners;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> models;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> routes;</span><span class="ln"><span class="c">#[path = &quot;../database/seeders/mod.rs&quot;]</span></span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> seeders;</span><span class="ln"><span class="k">pub</span> <span class="k">mod</span> testing;</span><span class="ln"> </span><span class="ln"><span class="k">pub</span> <span class="k">use</span> app::{configure, create};</span></code></pre>
+</div></div></div></section>
+<section id="3-dispatching-and-the-worker"><h2>3. Dispatching, and the worker</h2><div class="blocks"><div class="block"><p><code>AnalyseBatch { batch_id: stored.id }.dispatch().await?</code> pushes the job, the <code>AnalyseBatch::dispatch($batch-&gt;id)</code> of PHP. The handler gets a <code>show</code> too, for Laravel to poll the batch.</p><div class="codebox changed">
+<div class="filehead"><span class="path">src/http/handlers/batches.rs</span><span class="badge">changed since lesson 39: <span class="plus">+8</span> <span class="minus">−1</span></span></div>
+<pre class="code diff" data-copy="use laravel::db::Json as JsonColumn;
+use laravel::errors::Status;
+use laravel::model::{create, update};
+use laravel::prelude::*;
+
+use crate::jobs::AnalyseBatch;
+use crate::models::{AnalysisBatch, BatchStatus};
+
+/// A batch of evaluations to analyse, as Laravel posts it.
+#[laravel::input]
+#[validate(anyone)]
+pub struct NewBatch {
+    #[validate(required, max_length(100), unique(AnalysisBatch::reference))]
+    reference: String,
+    #[validate(required, max_items(500), distinct, each(min_value(1)))]
+    evaluation_ids: Vec&lt;i64&gt;,
+}
+
+/// Stores the batch as queued and hands it to a queue worker.
+pub async fn store(Valid(batch): Valid&lt;NewBatch&gt;) -&gt; laravel::Result&lt;(StatusCode, Json&lt;AnalysisBatch&gt;)&gt; {
+    let evaluation_ids = JsonColumn(batch.evaluation_ids);
+    let stored = create!(AnalysisBatch {
+        reference: batch.reference,
+        evaluation_ids
+    })
+    .await?;
+    AnalyseBatch { batch_id: stored.id }.dispatch().await?;
+    Ok((StatusCode::ACCEPTED, Json(stored)))
+}
+
+/// What can go wrong with a batch that is the caller's mistake, with the status each one answers.
+#[derive(Debug, thiserror::Error, Status)]
+pub enum BatchError {
+    #[error(&quot;Only a failed batch can be retried.&quot;)]
+    #[status(409)]
+    NotFailed,
+}
+
+/// Puts a failed batch back in the queue.
+pub async fn retry(mut batch: AnalysisBatch) -&gt; laravel::Result&lt;Json&lt;AnalysisBatch&gt;&gt; {
+    if batch.status != BatchStatus::Failed {
+        return Err(BatchError::NotFailed.into());
+    }
+    update!(batch {
+        status: BatchStatus::Queued
+    })
+    .await?;
+    Ok(Json(batch))
+}
+
+/// A batch, for Laravel to poll.
+pub async fn show(batch: AnalysisBatch) -&gt; Json&lt;AnalysisBatch&gt; {
+    Json(batch)
+}"><code><span class="ln"><span class="k">use</span> laravel::db::<span class="t">Json</span> <span class="k">as</span> <span class="t">JsonColumn</span>;</span><span class="ln"><span class="k">use</span> laravel::errors::<span class="t">Status</span>;</span><span class="ln"><span class="k">use</span> laravel::model::{create, update};</span><span class="ln"><span class="k">use</span> laravel::prelude::*;</span><span class="ln"> </span><span class="ln add"><span class="k">use</span> <span class="k">crate</span>::jobs::<span class="t">AnalyseBatch</span>;</span><span class="ln"><span class="k">use</span> <span class="k">crate</span>::models::{<span class="t">AnalysisBatch</span>, <span class="t">BatchStatus</span>};</span><span class="ln"> </span><span class="ln"><span class="c">/// A batch of evaluations to analyse, as Laravel posts it.</span></span><details class="fold"><summary>6 unchanged lines</summary><span class="ln"><span class="c">#[laravel::input]</span></span><span class="ln"><span class="c">#[validate(anyone)]</span></span><span class="ln"><span class="k">pub</span> <span class="k">struct</span> <span class="t">NewBatch</span> {</span><span class="ln">    <span class="c">#[validate(required, max_length(100), unique(AnalysisBatch::reference))]</span></span><span class="ln">    reference: <span class="t">String</span>,</span><span class="ln">    <span class="c">#[validate(required, max_items(500), distinct, each(min_value(1)))]</span></span></details><span class="ln">    evaluation_ids: <span class="t">Vec</span>&lt;<span class="k">i64</span>&gt;,</span><span class="ln">}</span><span class="ln"> </span><span class="ln del"><span class="c">/// Stores the batch as queued. The queue lesson gives it to a worker.</span></span><span class="ln add"><span class="c">/// Stores the batch as queued and hands it to a queue worker.</span></span><span class="ln"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">store</span>(<span class="t">Valid</span>(batch): <span class="t">Valid</span>&lt;<span class="t">NewBatch</span>&gt;) -&gt; laravel::<span class="t">Result</span>&lt;(<span class="t">StatusCode</span>, <span class="t">Json</span>&lt;<span class="t">AnalysisBatch</span>&gt;)&gt; {</span><span class="ln">    <span class="k">let</span> evaluation_ids = <span class="t">JsonColumn</span>(batch.evaluation_ids);</span><span class="ln">    <span class="k">let</span> stored = <span class="f">create!</span>(<span class="t">AnalysisBatch</span> {</span><span class="ln">        reference: batch.reference,</span><span class="ln">        evaluation_ids</span><span class="ln">    })</span><span class="ln">    .<span class="k">await</span>?;</span><span class="ln add">    <span class="t">AnalyseBatch</span> { batch_id: stored.id }.<span class="f">dispatch</span>().<span class="k">await</span>?;</span><span class="ln">    <span class="t">Ok</span>((<span class="t">StatusCode</span>::<span class="t">ACCEPTED</span>, <span class="t">Json</span>(stored)))</span><span class="ln">}</span><span class="ln"> </span><details class="fold"><summary>16 unchanged lines</summary><span class="ln"><span class="c">/// What can go wrong with a batch that is the caller's mistake, with the status each one answers.</span></span><span class="ln"><span class="c">#[derive(Debug, thiserror::Error, Status)]</span></span><span class="ln"><span class="k">pub</span> <span class="k">enum</span> <span class="t">BatchError</span> {</span><span class="ln">    <span class="c">#[error(&quot;Only a failed batch can be retried.&quot;)]</span></span><span class="ln">    <span class="c">#[status(409)]</span></span><span class="ln">    <span class="t">NotFailed</span>,</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="c">/// Puts a failed batch back in the queue.</span></span><span class="ln"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">retry</span>(<span class="k">mut</span> batch: <span class="t">AnalysisBatch</span>) -&gt; laravel::<span class="t">Result</span>&lt;<span class="t">Json</span>&lt;<span class="t">AnalysisBatch</span>&gt;&gt; {</span><span class="ln">    <span class="k">if</span> batch.status != <span class="t">BatchStatus</span>::<span class="t">Failed</span> {</span><span class="ln">        <span class="k">return</span> <span class="t">Err</span>(<span class="t">BatchError</span>::<span class="t">NotFailed</span>.<span class="f">into</span>());</span><span class="ln">    }</span><span class="ln">    <span class="f">update!</span>(batch {</span><span class="ln">        status: <span class="t">BatchStatus</span>::<span class="t">Queued</span></span><span class="ln">    })</span></details><span class="ln">    .<span class="k">await</span>?;</span><span class="ln">    <span class="t">Ok</span>(<span class="t">Json</span>(batch))</span><span class="ln">}</span><span class="ln add"> </span><span class="ln add"><span class="c">/// A batch, for Laravel to poll.</span></span><span class="ln add"><span class="k">pub</span> <span class="k">async</span> <span class="k">fn</span> <span class="f">show</span>(batch: <span class="t">AnalysisBatch</span>) -&gt; <span class="t">Json</span>&lt;<span class="t">AnalysisBatch</span>&gt; {</span><span class="ln add">    <span class="t">Json</span>(batch)</span><span class="ln add">}</span></code></pre>
+</div></div><div class="block"><p>The worker is the application’s own command, <code>laravel queue:work</code>. <code>--stop-when-empty</code> makes it exit when there is nothing left, which is what a page like this one needs; a real worker keeps running:</p><div class="codebox changed">
+<div class="filehead"><span class="path">src/routes/api.rs</span><span class="badge">changed since lesson 39: <span class="plus">+1</span></span></div>
+<pre class="code diff" data-copy="use laravel::prelude::*;
+use serde::Serialize;
+use serde_json::json;
+
+use crate::http::handlers::{batches, evaluations};
+use crate::http::middleware::require_api_key;
+
+/// What /api/status reports, for Laravel's health checks and for people.
+#[derive(Serialize)]
+struct Status {
+    service: &amp;'static str,
+    laravel: &amp;'static str,
+}
+
+pub fn routes(route: &amp;mut Router) {
+    route.get(&quot;/version&quot;, async || Json(json!({ &quot;laravel&quot;: laravel::VERSION })));
+    route.get(&quot;/status&quot;, async || {
+        Json(Status {
+            service: &quot;nordic&quot;,
+            laravel: laravel::VERSION,
+        })
+    });
+    route.get(&quot;/evaluations/pending&quot;, evaluations::pending);
+    route.get(&quot;/evaluations/{evaluation}&quot;, evaluations::show);
+    route.get(&quot;/evaluations/{evaluation}/answers&quot;, evaluations::with_answers);
+    route.get(&quot;/evaluations/{evaluation}/export/{format}&quot;, evaluations::export);
+    route.middleware(require_api_key).group(|route| {
+        route.post(&quot;/batches&quot;, batches::store);
+        route.get(&quot;/batches/{analysis_batch}&quot;, batches::show);
+        route.post(&quot;/batches/{analysis_batch}/retry&quot;, batches::retry);
+        route.post(&quot;/evaluations/{evaluation}/analyse&quot;, evaluations::analyse);
+    });
+
+    route.fallback(async || laravel::abort(404));
+}"><code><details class="fold"><summary>25 unchanged lines</summary><span class="ln"><span class="k">use</span> laravel::prelude::*;</span><span class="ln"><span class="k">use</span> serde::<span class="t">Serialize</span>;</span><span class="ln"><span class="k">use</span> serde_json::json;</span><span class="ln"> </span><span class="ln"><span class="k">use</span> <span class="k">crate</span>::http::handlers::{batches, evaluations};</span><span class="ln"><span class="k">use</span> <span class="k">crate</span>::http::middleware::require_api_key;</span><span class="ln"> </span><span class="ln"><span class="c">/// What /api/status reports, for Laravel's health checks and for people.</span></span><span class="ln"><span class="c">#[derive(Serialize)]</span></span><span class="ln"><span class="k">struct</span> <span class="t">Status</span> {</span><span class="ln">    service: &amp;<span class="v">'static</span> <span class="k">str</span>,</span><span class="ln">    laravel: &amp;<span class="v">'static</span> <span class="k">str</span>,</span><span class="ln">}</span><span class="ln"> </span><span class="ln"><span class="k">pub</span> <span class="k">fn</span> <span class="f">routes</span>(route: &amp;<span class="k">mut</span> <span class="t">Router</span>) {</span><span class="ln">    route.<span class="f">get</span>(<span class="s">&quot;/version&quot;</span>, <span class="k">async</span> || <span class="t">Json</span>(<span class="f">json!</span>({ <span class="s">&quot;laravel&quot;</span>: laravel::<span class="t">VERSION</span> })));</span><span class="ln">    route.<span class="f">get</span>(<span class="s">&quot;/status&quot;</span>, <span class="k">async</span> || {</span><span class="ln">        <span class="t">Json</span>(<span class="t">Status</span> {</span><span class="ln">            service: <span class="s">&quot;nordic&quot;</span>,</span><span class="ln">            laravel: laravel::<span class="t">VERSION</span>,</span><span class="ln">        })</span><span class="ln">    });</span><span class="ln">    route.<span class="f">get</span>(<span class="s">&quot;/evaluations/pending&quot;</span>, evaluations::pending);</span><span class="ln">    route.<span class="f">get</span>(<span class="s">&quot;/evaluations/{evaluation}&quot;</span>, evaluations::show);</span><span class="ln">    route.<span class="f">get</span>(<span class="s">&quot;/evaluations/{evaluation}/answers&quot;</span>, evaluations::with_answers);</span></details><span class="ln">    route.<span class="f">get</span>(<span class="s">&quot;/evaluations/{evaluation}/export/{format}&quot;</span>, evaluations::export);</span><span class="ln">    route.<span class="f">middleware</span>(require_api_key).<span class="f">group</span>(|route| {</span><span class="ln">        route.<span class="f">post</span>(<span class="s">&quot;/batches&quot;</span>, batches::store);</span><span class="ln add">        route.<span class="f">get</span>(<span class="s">&quot;/batches/{analysis_batch}&quot;</span>, batches::show);</span><span class="ln">        route.<span class="f">post</span>(<span class="s">&quot;/batches/{analysis_batch}/retry&quot;</span>, batches::retry);</span><span class="ln">        route.<span class="f">post</span>(<span class="s">&quot;/evaluations/{evaluation}/analyse&quot;</span>, evaluations::analyse);</span><span class="ln">    });</span><span class="ln"> </span><span class="ln">    route.<span class="f">fallback</span>(<span class="k">async</span> || laravel::<span class="f">abort</span>(<span class="n">404</span>));</span><span class="ln">}</span></code></pre>
+</div><div class="output"><span>$ curl -si -H 'x-api-key: 9f2c4e1ab7d05e38a1c6' -H 'content-type: application/json' -d '{&quot;reference&quot;: &quot;dashboard-7f3e&quot;, &quot;evaluation_ids&quot;: [1, 2]}' http://127.0.0.1:3000/api/batches</span><pre><code><span class="g">HTTP/1.1 202 Accepted</span>
+<span class="t">content-type</span>: application/json
+<span class="t">content-length</span>: 164
+<span class="t">vary</span>: access-control-request-method, access-control-request-headers
+<span class="t">access-control-allow-origin</span>: *
+<span class="t">x-frame-options</span>: SAMEORIGIN
+<span class="t">x-content-type-options</span>: nosniff
+<span class="t">x-request-id</span>: b3dd4b4849df79026ab4aa1633457239
+
+{<span class="s">&quot;id&quot;</span>:2,<span class="s">&quot;reference&quot;</span>:<span class="s">&quot;dashboard-7f3e&quot;</span>,<span class="s">&quot;status&quot;</span>:<span class="s">&quot;queued&quot;</span>,<span class="s">&quot;evaluation_ids&quot;</span>:[1,2],<span class="s">&quot;created_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:09.235247Z&quot;</span>,<span class="s">&quot;updated_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:09.235247Z&quot;</span>}</code></pre></div><div class="output"><span>$ laravel queue:work --stop-when-empty</span><pre><code>Processing jobs from `database:default`. Press Ctrl+C to stop.
+batches.analyse  130.5ms</code></pre></div><div class="output"><span>$ curl -si -H 'x-api-key: 9f2c4e1ab7d05e38a1c6' http://127.0.0.1:3000/api/batches/2</span><pre><code><span class="g">HTTP/1.1 200 OK</span>
+<span class="t">content-type</span>: application/json
+<span class="t">content-length</span>: 162
+<span class="t">vary</span>: access-control-request-method, access-control-request-headers
+<span class="t">access-control-allow-origin</span>: *
+<span class="t">x-frame-options</span>: SAMEORIGIN
+<span class="t">x-content-type-options</span>: nosniff
+<span class="t">x-request-id</span>: 31294a4f639d6cf5cbb50c3f2d397880
+
+{<span class="s">&quot;id&quot;</span>:2,<span class="s">&quot;reference&quot;</span>:<span class="s">&quot;dashboard-7f3e&quot;</span>,<span class="s">&quot;status&quot;</span>:<span class="s">&quot;done&quot;</span>,<span class="s">&quot;evaluation_ids&quot;</span>:[1,2],<span class="s">&quot;created_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:09.235247Z&quot;</span>,<span class="s">&quot;updated_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:09.405071Z&quot;</span>}</code></pre></div><div class="output"><span>$ curl -si -H 'x-api-key: 9f2c4e1ab7d05e38a1c6' http://127.0.0.1:3000/api/evaluations/1</span><pre><code><span class="g">HTTP/1.1 200 OK</span>
+<span class="t">content-type</span>: application/json
+<span class="t">content-length</span>: 201
+<span class="t">vary</span>: access-control-request-method, access-control-request-headers
+<span class="t">access-control-allow-origin</span>: *
+<span class="t">x-frame-options</span>: SAMEORIGIN
+<span class="t">x-content-type-options</span>: nosniff
+<span class="t">x-request-id</span>: 7ee8f4b621808734c2be67a16c91595f
+
+{<span class="s">&quot;id&quot;</span>:1,<span class="s">&quot;school&quot;</span>:<span class="s">&quot;Alexandria STEM&quot;</span>,<span class="s">&quot;status&quot;</span>:<span class="s">&quot;analysed&quot;</span>,<span class="s">&quot;average_tenths&quot;</span>:null,<span class="s">&quot;positive&quot;</span>:1,<span class="s">&quot;negative&quot;</span>:0,<span class="s">&quot;neutral&quot;</span>:0,<span class="s">&quot;created_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:08.981173Z&quot;</span>,<span class="s">&quot;updated_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:09.401662Z&quot;</span>}</code></pre></div><div class="output"><span>the server’s log (stderr), after Ctrl-C</span><pre><code>Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.
+POST    202  /api/batches  13.7ms
+GET     200  /api/batches/2  2.5ms
+GET     200  /api/evaluations/1  2.0ms
+Stopping. Waiting up to 20s for the work in progress.</code></pre></div><p>The <code>POST</code> answered at once with the batch <code>queued</code>. The worker ran the job in about 130 ms: two calls of 100 ms each, at the same time. The batch is <code>done</code>, and the evaluation holds its sentiment counts.</p><p>The application and the worker are two processes of one binary. The <code>QUEUE_CONNECTION=database</code> of the skeleton’s <code>.env</code> keeps jobs in the <code>jobs</code> table that the framework’s migration created; Redis and SQS are a Cargo feature and a line in <code>.env</code> away.</p></div></div></section>
+<section id="4-retries-backoff-and-the-failed-hook"><h2>4. Retries, backoff and the failed hook</h2><div class="blocks"><div class="block"><p>A job that returns an error is not retried by default. <code>tries = 3</code> allows three attempts, and <code>backoff = [5.seconds(), 30.seconds()]</code> sets the wait before the second and the third, the <code>$tries</code> and <code>$backoff</code> of a PHP job. <code>timeout = 5.minutes()</code> cancels an attempt that runs longer, at its next <code>.await</code>.</p><p>After the last attempt, the worker calls the job’s <code>failed</code> method and records the job in <code>failed_jobs</code>. Here <code>failed</code> marks the batch <code>failed</code>, so Laravel, polling, sees the end instead of a batch that stays <code>running</code>. The same application, with the analysis API down:</p><div class="output"><span>$ curl -si -H 'x-api-key: 9f2c4e1ab7d05e38a1c6' -H 'content-type: application/json' -d '{&quot;reference&quot;: &quot;dashboard-91c2&quot;, &quot;evaluation_ids&quot;: [1, 2]}' http://127.0.0.1:3000/api/batches</span><pre><code><span class="g">HTTP/1.1 202 Accepted</span>
+<span class="t">content-type</span>: application/json
+<span class="t">content-length</span>: 164
+<span class="t">vary</span>: access-control-request-method, access-control-request-headers
+<span class="t">access-control-allow-origin</span>: *
+<span class="t">x-frame-options</span>: SAMEORIGIN
+<span class="t">x-content-type-options</span>: nosniff
+<span class="t">x-request-id</span>: 3ad0e9260b383ab0ae3a590a67c32aed
+
+{<span class="s">&quot;id&quot;</span>:2,<span class="s">&quot;reference&quot;</span>:<span class="s">&quot;dashboard-91c2&quot;</span>,<span class="s">&quot;status&quot;</span>:<span class="s">&quot;queued&quot;</span>,<span class="s">&quot;evaluation_ids&quot;</span>:[1,2],<span class="s">&quot;created_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:17.368571Z&quot;</span>,<span class="s">&quot;updated_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:17.368571Z&quot;</span>}</code></pre></div><div class="output"><span>$ laravel queue:work --stop-when-empty</span><pre><code>Processing jobs from `database:default`. Press Ctrl+C to stop.
+batches.analyse retrying  623.2ms
+evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)</code></pre></div><div class="output"><span>$ curl -si -H 'x-api-key: 9f2c4e1ab7d05e38a1c6' http://127.0.0.1:3000/api/batches/2</span><pre><code><span class="g">HTTP/1.1 200 OK</span>
+<span class="t">content-type</span>: application/json
+<span class="t">content-length</span>: 165
+<span class="t">vary</span>: access-control-request-method, access-control-request-headers
+<span class="t">access-control-allow-origin</span>: *
+<span class="t">x-frame-options</span>: SAMEORIGIN
+<span class="t">x-content-type-options</span>: nosniff
+<span class="t">x-request-id</span>: 086de1059aca711f04568ed968a7baed
+
+{<span class="s">&quot;id&quot;</span>:2,<span class="s">&quot;reference&quot;</span>:<span class="s">&quot;dashboard-91c2&quot;</span>,<span class="s">&quot;status&quot;</span>:<span class="s">&quot;running&quot;</span>,<span class="s">&quot;evaluation_ids&quot;</span>:[1,2],<span class="s">&quot;created_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:17.368571Z&quot;</span>,<span class="s">&quot;updated_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:17.422789Z&quot;</span>}</code></pre></div><p class="wait">5.5 s later:</p><div class="output"><span>$ laravel queue:work --stop-when-empty</span><pre><code>Processing jobs from `database:default`. Press Ctrl+C to stop.
+batches.analyse retrying  629.2ms
+evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)</code></pre></div><p class="wait">31 s later:</p><div class="output"><span>$ laravel queue:work --stop-when-empty</span><pre><code>Processing jobs from `database:default`. Press Ctrl+C to stop.
+batches.analyse failed  630.6ms
+evaluation 1 could not be analysed: the HTTP request to http://127.0.0.1:8999/api/analyse failed: Connection refused (os error 111)</code></pre></div><div class="output"><span>$ curl -si -H 'x-api-key: 9f2c4e1ab7d05e38a1c6' http://127.0.0.1:3000/api/batches/2</span><pre><code><span class="g">HTTP/1.1 200 OK</span>
+<span class="t">content-type</span>: application/json
+<span class="t">content-length</span>: 164
+<span class="t">vary</span>: access-control-request-method, access-control-request-headers
+<span class="t">access-control-allow-origin</span>: *
+<span class="t">x-frame-options</span>: SAMEORIGIN
+<span class="t">x-content-type-options</span>: nosniff
+<span class="t">x-request-id</span>: 85e96a75a9fbd4be67f8638ce8d2356c
+
+{<span class="s">&quot;id&quot;</span>:2,<span class="s">&quot;reference&quot;</span>:<span class="s">&quot;dashboard-91c2&quot;</span>,<span class="s">&quot;status&quot;</span>:<span class="s">&quot;failed&quot;</span>,<span class="s">&quot;evaluation_ids&quot;</span>:[1,2],<span class="s">&quot;created_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:17.368571Z&quot;</span>,<span class="s">&quot;updated_at&quot;</span>:<span class="s">&quot;2026-12-02T01:47:55.974809Z&quot;</span>}</code></pre></div><div class="output"><span>$ laravel queue:failed</span><pre><code>ID                                    Queue             Job              Failed at
+01a2346f-45fa-77ac-a53b-37f12e03bdf9  database:default  batches.analyse  2026-12-02 01:47:55</code></pre></div><div class="output"><span>the server’s log (stderr), after Ctrl-C</span><pre><code>Server running at `http://127.0.0.1:3000`. Press Ctrl+C to stop.
+POST    202  /api/batches  11.6ms
+GET     200  /api/batches/2  2.9ms
+GET     200  /api/batches/2  3.1ms</code></pre></div><p>Each attempt took about 600 ms: the HTTP client’s own three tries with backoff, inside the job’s attempt. Between the attempts the batch shows <code>running</code>, because the first attempt set it and nothing reset it; a batch that is waiting for a retry is not finished, so Laravel keeps polling. After the third attempt, <code>failed</code> ran and the job is in <code>queue:failed</code>, from where <code>laravel queue:retry</code> can run it again once the API is back.</p><p>The first worker run exited while the job was still in the queue: a job waiting out its backoff is not available yet, so for <code>--stop-when-empty</code> the queue is empty. A worker without that flag picks it up the moment the wait is over.</p></div></div></section>
+<section id="5-workers-in-production"><h2>5. Workers in production</h2><div class="blocks"><div class="block"><p>A worker is a long-running process, kept alive by systemd, Supervisor, Docker or Laravel Cloud, as for <code>php artisan queue:work</code>:</p><div class="codebox">
+<div class="filehead"><span class="path">terminal</span></div>
+<pre class="code"><code><span class="f">laravel</span> queue:work <span class="v">--concurrency=4</span>   <span class="c"># four jobs at a time in one process</span>
+<span class="f">laravel</span> queue:restart                <span class="c"># after a deploy: workers finish their job, then exit to be restarted</span></code></pre>
+</div><p><code>--concurrency</code> runs several jobs in one process, which suits jobs that wait on the network, as this one does. A worker keeps running the binary it started with, so a deploy restarts the workers with <code>queue:restart</code>; each finishes the job in hand first.</p><p>This is what replaces Week 5’s <code>resume</code> on startup. A job a deploy interrupts was never removed from the <code>jobs</code> table, so a worker takes it again. What stays your job is the same as in PHP: a job that may run twice must be safe to run twice. This one is, because it writes the same counts each time.</p></div></div></section>
+<section id="php" class="laravel"><h2>The same job in PHP Laravel</h2><div class="blocks"><div class="block"><div class="codebox">
+<div class="filehead"><span class="path">app/Jobs/AnalyseBatch.php</span></div>
+<pre class="code"><code>&lt;?php
+
+<span class="k">namespace</span> <span class="t">App</span>\<span class="t">Jobs</span>;
+
+<span class="k">use</span> <span class="t">App</span>\<span class="t">Models</span>\<span class="t">AnalysisBatch</span>;
+<span class="k">use</span> <span class="t">App</span>\<span class="t">Services</span>\<span class="t">Analysis</span>;
+<span class="k">use</span> <span class="t">Illuminate</span>\<span class="t">Contracts</span>\<span class="t">Queue</span>\<span class="t">ShouldQueue</span>;
+<span class="k">use</span> <span class="t">Illuminate</span>\<span class="t">Foundation</span>\<span class="t">Queue</span>\<span class="t">Queueable</span>;
+<span class="k">use</span> <span class="t">Illuminate</span>\<span class="t">Support</span>\<span class="t">Facades</span>\<span class="t">Concurrency</span>;
+<span class="k">use</span> <span class="t">Throwable</span>;
+
+<span class="k">class</span> <span class="t">AnalyseBatch</span> <span class="k">implements</span> <span class="t">ShouldQueue</span>
+{
+    <span class="k">use</span> <span class="t">Queueable</span>;
+
+    <span class="k">public</span> <span class="k">int</span> <span class="v">$tries</span> = <span class="n">3</span>;
+
+    <span class="c">/** @var list&lt;int&gt; */</span>
+    <span class="k">public</span> <span class="k">array</span> <span class="v">$backoff</span> = [<span class="n">5</span>, <span class="n">30</span>];
+
+    <span class="k">public</span> <span class="k">int</span> <span class="v">$timeout</span> = <span class="n">300</span>;
+
+    <span class="k">public</span> <span class="k">function</span> <span class="f">__construct</span>(<span class="k">public</span> <span class="k">int</span> <span class="v">$batchId</span>) {}
+
+    <span class="k">public</span> <span class="k">function</span> <span class="f">handle</span>(<span class="t">Analysis</span> <span class="v">$analysis</span>): <span class="k">void</span>
+    {
+        <span class="v">$batch</span> = <span class="t">AnalysisBatch</span>::<span class="f">findOrFail</span>(<span class="k">$this</span>-&gt;batchId);
+        <span class="v">$batch</span>-&gt;<span class="f">update</span>([<span class="s">'status'</span> =&gt; <span class="s">'running'</span>]);
+
+        <span class="c">// ... the analysis, one evaluation after another, unless you reach for Concurrency::run()</span>
+
+        <span class="v">$batch</span>-&gt;<span class="f">update</span>([<span class="s">'status'</span> =&gt; <span class="s">'done'</span>]);
+    }
+
+    <span class="k">public</span> <span class="k">function</span> <span class="f">failed</span>(?<span class="t">Throwable</span> <span class="v">$exception</span>): <span class="k">void</span>
+    {
+        <span class="t">AnalysisBatch</span>::<span class="f">whereKey</span>(<span class="k">$this</span>-&gt;batchId)-&gt;<span class="f">update</span>([<span class="s">'status'</span> =&gt; <span class="s">'failed'</span>]);
+    }
+}</code></pre>
+</div><p>The same properties, the same <code>failed</code> hook. The real difference is inside <code>handle</code>: a PHP worker runs one request at a time, so eight calls at once need <code>Http::pool</code> or <code>Concurrency::run()</code> with child processes, while in Rust <code>task::map</code> makes them in one process, on one thread, while the others wait on the network.</p></div></div></section>
+<section class="tests" id="practice"><details><summary><span>Practice</span><small>The queues and tasks guides</small></summary>
+<div class="testbody"><p>Read <a href="https://laravel.com/rust/docs/queues">queues</a> up to “Job middleware”, and the first two parts of <a href="https://laravel.com/rust/docs/tasks">tasks</a>.</p><div class="blocks"><div class="block"><h3>Exercise: one failure is not the batch’s</h3><p>As written, one evaluation the API cannot analyse fails the whole batch. Change the closure so that it returns <code>Ok</code> with a <code>Result</code> inside (<code>Ok(analyse_one(…).await)</code>), save the evaluations that succeeded, and fail the job only when <b>none</b> did, as <a href="../27-worker/">the Week 4 worker</a> decided. The build day needs exactly this.</p></div></div></div></details></section>
+<section class="remember" id="remember"><h2>Remember</h2><ul><li>A job is a <code>Queueable</code> struct with a <code>#[job]</code> impl; give it a stable <code>name</code>, <code>tries</code> and <code>backoff</code>, and a <code>failed</code> hook that leaves no record half-done.</li><li><code>task::map(items, n, …)</code> makes n calls at a time and keeps the order.</li></ul>
+<button type="button" class="donebtn" data-scene="40" hidden>Mark this day as done</button></section>
+<section class="nextup"><p>Tomorrow: the build day. The Week 5 service, rebuilt on Laravel Rust: a retried POST returns the same batch, every result is saved in one transaction, and Laravel calls it as before.</p><nav class="pager" aria-label="Lessons">
+<a rel="prev" href="../39-lr-errors-http/"><small>← Week 6 · Day 4</small>Errors, middleware and the HTTP client</a>
+<span class="soon"><small>Week 6 · Day 6, coming soon</small>Build the service on Laravel Rust</span>
+</nav></section></article>
+</main>
+<footer class="credit">By <a href="https://sha-hin.github.io" data-umami-event="Visit portfolio">Mohamed Shahin</a> · PHP / Laravel developer · <a href="https://github.com/sha-hin/rust-playbook" data-umami-event="View source">Source on GitHub</a></footer>
+</div>
+<script id="course-data" type="application/json">{"lessons":[{"n":0,"title":"Day 0: Set up Rust","tags":["rustup","cargo","rust-analyzer","Rustlings"],"slug":"00-setup","ready":true,"label":"Day 0"},{"n":1,"title":"Cargo and your first program","tags":["cargo","Cargo.toml","println!"],"slug":"01-cargo","ready":true,"label":"Week 1 · Day 1"},{"n":2,"title":"Variables, types and functions","tags":["let","mut","shadowing","integer types","functions","if","loops"],"slug":"02-basics","ready":true,"label":"Week 1 · Day 2"},{"n":3,"title":"Ownership: who owns a value","tags":["ownership","move","String","Clone","Copy","drop"],"slug":"03-ownership","ready":true,"label":"Week 1 · Day 3"},{"n":4,"title":"Borrowing and slices","tags":["references","&mut","borrow checker","&str","slices"],"slug":"04-borrowing","ready":true,"label":"Week 1 · Day 4"},{"n":5,"title":"Structs, enums and match","tags":["struct","impl","enum","match","Option","if let"],"slug":"05-structs-enums","ready":true,"label":"Week 1 · Day 5"},{"n":6,"title":"Build logstat v1","tags":["std::env::args","std::fs","BufRead","process exit codes"],"slug":"06-logstat-v1","ready":true,"label":"Week 1 · Day 6"},{"n":7,"title":"Week 1 checkpoint","tags":["ownership","borrowing","match"],"slug":"07-checkpoint-1","ready":true,"label":"Week 1 · Day 7"},{"n":8,"title":"Modules and project layout","tags":["mod","pub","use","lib.rs","crates"],"slug":"08-modules","ready":true,"label":"Week 2 · Day 1"},{"n":9,"title":"Vec, String and HashMap","tags":["Vec","String","&str","HashMap","entry API"],"slug":"09-collections","ready":true,"label":"Week 2 · Day 2"},{"n":10,"title":"Result and the ? operator","tags":["Result","?","panic!","unwrap","error types"],"slug":"10-errors","ready":true,"label":"Week 2 · Day 3"},{"n":11,"title":"Generics and traits","tags":["generics","traits","impl Trait","trait bounds","derive"],"slug":"11-traits","ready":true,"label":"Week 2 · Day 4"},{"n":12,"title":"Lifetimes and tests","tags":["lifetimes","'a","#[test]","assert_eq!","cargo test"],"slug":"12-lifetimes-tests","ready":true,"label":"Week 2 · Day 5"},{"n":13,"title":"Build logstat v2","tags":["clap","thiserror","error enum","unit tests"],"slug":"13-logstat-v2","ready":true,"label":"Week 2 · Day 6"},{"n":14,"title":"Week 2 checkpoint","tags":["clippy","Result","traits"],"slug":"14-checkpoint-2","ready":true,"label":"Week 2 · Day 7"},{"n":15,"title":"Closures","tags":["closures","Fn","FnMut","FnOnce","move"],"slug":"15-closures","ready":true,"label":"Week 3 · Day 1"},{"n":16,"title":"Iterators","tags":["Iterator","map","filter","collect","fold"],"slug":"16-iterators","ready":true,"label":"Week 3 · Day 2"},{"n":17,"title":"serde and JSON","tags":["serde","serde_json","Serialize","Deserialize"],"slug":"17-serde","ready":true,"label":"Week 3 · Day 3"},{"n":18,"title":"Streaming CSV","tags":["csv","streaming","BufReader","error reports"],"slug":"18-csv","ready":true,"label":"Week 3 · Day 4"},{"n":19,"title":"Parallelism with rayon","tags":["rayon","par_iter","threads","Send","Sync"],"slug":"19-rayon","ready":true,"label":"Week 3 · Day 5"},{"n":20,"title":"Build csv2json","tags":["csv","serde","rayon","benchmark"],"slug":"20-csv2json","ready":true,"label":"Week 3 · Day 6"},{"n":21,"title":"Week 3 checkpoint","tags":["iterators","streaming"],"slug":"21-checkpoint-3","ready":true,"label":"Week 3 · Day 7"},{"n":22,"title":"async, await and tokio","tags":["async","await","tokio","spawn","join!"],"slug":"22-async","ready":true,"label":"Week 4 · Day 1"},{"n":23,"title":"HTTP with reqwest","tags":["reqwest","timeouts","buffer_unordered"],"slug":"23-reqwest","ready":true,"label":"Week 4 · Day 2"},{"n":24,"title":"Databases with sqlx","tags":["sqlx","PgPool","query_as!","transactions"],"slug":"24-sqlx","ready":true,"label":"Week 4 · Day 3"},{"n":25,"title":"Config and logging","tags":["dotenvy","tracing","exit codes"],"slug":"25-config-logging","ready":true,"label":"Week 4 · Day 4"},{"n":26,"title":"Calling Rust from Laravel","tags":["Process facade","stdin","stdout","stderr"],"slug":"26-laravel-process","ready":true,"label":"Week 4 · Day 5"},{"n":27,"title":"Build the Laravel worker","tags":["tokio","sqlx","Process"],"slug":"27-worker","ready":true,"label":"Week 4 · Day 6"},{"n":28,"title":"Week 4 checkpoint","tags":["failure handling"],"slug":"28-checkpoint-4","ready":true,"label":"Week 4 · Day 7"},{"n":29,"title":"Routing and handlers","tags":["axum","Router","Path","Query"],"slug":"29-axum-routing","ready":true,"label":"Week 5 · Day 1"},{"n":30,"title":"JSON in and out, with validation","tags":["Json","validator","422"],"slug":"30-axum-json","ready":true,"label":"Week 5 · Day 2"},{"n":31,"title":"Shared state","tags":["State","AppState","PgPool"],"slug":"31-axum-state","ready":true,"label":"Week 5 · Day 3"},{"n":32,"title":"Errors as responses","tags":["IntoResponse","AppError","status codes"],"slug":"32-axum-errors","ready":true,"label":"Week 5 · Day 4"},{"n":33,"title":"Middleware","tags":["tower-http","middleware","graceful shutdown"],"slug":"33-axum-middleware","ready":true,"label":"Week 5 · Day 5"},{"n":34,"title":"Build the service","tags":["axum","tokio::spawn","Http facade"],"slug":"34-service","ready":true,"label":"Week 5 · Day 6"},{"n":35,"title":"Tests and the Week 5 checkpoint","tags":["integration tests","oneshot"],"slug":"35-checkpoint-5","ready":true,"label":"Week 5 · Day 7"},{"n":36,"title":"Laravel Rust: install and the shape of an app","tags":["Laravel Rust","laravel CLI","app.rs","route:list"],"slug":"36-laravel-rust","ready":true,"label":"Week 6 · Day 1"},{"n":37,"title":"Routes, handlers and typed input","tags":["Router","Params","#[laravel::input]","Valid"],"slug":"37-lr-routes-input","ready":true,"label":"Week 6 · Day 2"},{"n":38,"title":"Models and migrations","tags":["#[model]","migrations","typed columns","relationships"],"slug":"38-lr-models","ready":true,"label":"Week 6 · Day 3"},{"n":39,"title":"Errors, middleware and the HTTP client","tags":["laravel::Result","#[middleware]","Http client"],"slug":"39-lr-errors-http","ready":true,"label":"Week 6 · Day 4"},{"n":40,"title":"Queues and tasks","tags":["Queueable","#[job]","queue:work","laravel::task"],"slug":"40-lr-queues","ready":true,"label":"Week 6 · Day 5"},{"n":41,"title":"Build the service on Laravel Rust","tags":["Laravel Rust","queues","HTTP client"],"slug":"41-lr-service","ready":false,"label":"Week 6 · Day 6"},{"n":42,"title":"Tests and the Week 6 checkpoint","tags":["#[laravel::test]","queue::fake","Http fakes"],"slug":"42-checkpoint-6","ready":false,"label":"Week 6 · Day 7"}],"concepts":[{"name":"cargo","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"Cargo.toml","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"println!","lesson":1,"title":"Cargo and your first program","slug":"01-cargo","ready":true},{"name":"let","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"mut","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"shadowing","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"integer types","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"functions","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"if","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"loops","lesson":2,"title":"Variables, types and functions","slug":"02-basics","ready":true},{"name":"ownership","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"move","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"String","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Clone","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"Copy","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"drop","lesson":3,"title":"Ownership: who owns a value","slug":"03-ownership","ready":true},{"name":"references","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&mut","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"borrow checker","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"&str","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"slices","lesson":4,"title":"Borrowing and slices","slug":"04-borrowing","ready":true},{"name":"struct","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"impl","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"enum","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"match","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"Option","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"if let","lesson":5,"title":"Structs, enums and match","slug":"05-structs-enums","ready":true},{"name":"mod","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"pub","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"use","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"lib.rs","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"crates","lesson":8,"title":"Modules and project layout","slug":"08-modules","ready":true},{"name":"Vec","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"HashMap","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"entry API","lesson":9,"title":"Vec, String and HashMap","slug":"09-collections","ready":true},{"name":"Result","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"?","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"panic!","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"unwrap","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"error types","lesson":10,"title":"Result and the ? operator","slug":"10-errors","ready":true},{"name":"generics","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"traits","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"impl Trait","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"trait bounds","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"derive","lesson":11,"title":"Generics and traits","slug":"11-traits","ready":true},{"name":"lifetimes","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"'a","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"#[test]","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"assert_eq!","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"cargo test","lesson":12,"title":"Lifetimes and tests","slug":"12-lifetimes-tests","ready":true},{"name":"closures","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"Fn","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"FnMut","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"FnOnce","lesson":15,"title":"Closures","slug":"15-closures","ready":true},{"name":"Iterator","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"map","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"filter","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"collect","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"fold","lesson":16,"title":"Iterators","slug":"16-iterators","ready":true},{"name":"serde","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"serde_json","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"Serialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"Deserialize","lesson":17,"title":"serde and JSON","slug":"17-serde","ready":true},{"name":"csv","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"streaming","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"BufReader","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"error reports","lesson":18,"title":"Streaming CSV","slug":"18-csv","ready":true},{"name":"rayon","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"par_iter","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"threads","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"Send","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"Sync","lesson":19,"title":"Parallelism with rayon","slug":"19-rayon","ready":true},{"name":"async","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"await","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"tokio","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"spawn","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"join!","lesson":22,"title":"async, await and tokio","slug":"22-async","ready":true},{"name":"reqwest","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":true},{"name":"timeouts","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":true},{"name":"buffer_unordered","lesson":23,"title":"HTTP with reqwest","slug":"23-reqwest","ready":true},{"name":"sqlx","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"PgPool","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"query_as!","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"transactions","lesson":24,"title":"Databases with sqlx","slug":"24-sqlx","ready":true},{"name":"dotenvy","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":true},{"name":"tracing","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":true},{"name":"exit codes","lesson":25,"title":"Config and logging","slug":"25-config-logging","ready":true},{"name":"Process facade","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"stdin","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"stdout","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"stderr","lesson":26,"title":"Calling Rust from Laravel","slug":"26-laravel-process","ready":true},{"name":"axum","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Router","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Path","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Query","lesson":29,"title":"Routing and handlers","slug":"29-axum-routing","ready":true},{"name":"Json","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":true},{"name":"validator","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":true},{"name":"422","lesson":30,"title":"JSON in and out, with validation","slug":"30-axum-json","ready":true},{"name":"State","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":true},{"name":"AppState","lesson":31,"title":"Shared state","slug":"31-axum-state","ready":true},{"name":"IntoResponse","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":true},{"name":"AppError","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":true},{"name":"status codes","lesson":32,"title":"Errors as responses","slug":"32-axum-errors","ready":true},{"name":"tower-http","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":true},{"name":"middleware","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":true},{"name":"graceful shutdown","lesson":33,"title":"Middleware","slug":"33-axum-middleware","ready":true},{"name":"Laravel Rust","lesson":36,"title":"Laravel Rust: install and the shape of an app","slug":"36-laravel-rust","ready":true},{"name":"laravel CLI","lesson":36,"title":"Laravel Rust: install and the shape of an app","slug":"36-laravel-rust","ready":true},{"name":"app.rs","lesson":36,"title":"Laravel Rust: install and the shape of an app","slug":"36-laravel-rust","ready":true},{"name":"route:list","lesson":36,"title":"Laravel Rust: install and the shape of an app","slug":"36-laravel-rust","ready":true},{"name":"Params","lesson":37,"title":"Routes, handlers and typed input","slug":"37-lr-routes-input","ready":true},{"name":"#[laravel::input]","lesson":37,"title":"Routes, handlers and typed input","slug":"37-lr-routes-input","ready":true},{"name":"Valid","lesson":37,"title":"Routes, handlers and typed input","slug":"37-lr-routes-input","ready":true},{"name":"#[model]","lesson":38,"title":"Models and migrations","slug":"38-lr-models","ready":true},{"name":"migrations","lesson":38,"title":"Models and migrations","slug":"38-lr-models","ready":true},{"name":"typed columns","lesson":38,"title":"Models and migrations","slug":"38-lr-models","ready":true},{"name":"relationships","lesson":38,"title":"Models and migrations","slug":"38-lr-models","ready":true},{"name":"laravel::Result","lesson":39,"title":"Errors, middleware and the HTTP client","slug":"39-lr-errors-http","ready":true},{"name":"#[middleware]","lesson":39,"title":"Errors, middleware and the HTTP client","slug":"39-lr-errors-http","ready":true},{"name":"Http client","lesson":39,"title":"Errors, middleware and the HTTP client","slug":"39-lr-errors-http","ready":true},{"name":"Queueable","lesson":40,"title":"Queues and tasks","slug":"40-lr-queues","ready":true},{"name":"#[job]","lesson":40,"title":"Queues and tasks","slug":"40-lr-queues","ready":true},{"name":"queue:work","lesson":40,"title":"Queues and tasks","slug":"40-lr-queues","ready":true},{"name":"laravel::task","lesson":40,"title":"Queues and tasks","slug":"40-lr-queues","ready":true}]}</script>
+<script src="../assets/site.js?v=d6f8148d61" defer></script>
+</body>
+</html>

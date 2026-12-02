@@ -187,7 +187,7 @@ function resultHtml(b) {
     + (r.commands || []).map(({ args, out, exit }) => outputBox(`$ laravel ${args.join(' ')}`, codeHtml(out, 'text') + (exit ? `\n<span class="exit">exit code ${exit}</span>` : ''), exit ? 'failed' : '')).join('');
   if (r.serve) {
     const quote = a => (/^[\w./:=@-]+$/.test(a) ? a : `'${a.replace(/'/g, "'\\''")}'`);   // ? and & need quotes in a shell
-    const boxes = r.serve.map(({ args, out, wait }) => wait ? `<p class="wait">${esc(`${wait / 1000} s later:`)}</p>` : outputBox(`$ curl ${args.map(quote).join(' ')}`, codeHtml(out, 'http'), /^HTTP\/[\d.]+ [45]/.test(out) ? 'failed' : ''));
+    const boxes = r.serve.map(({ args, out, wait, command, exit }) => command ? outputBox(`$ laravel ${command.join(' ')}`, codeHtml(out, 'text') + (exit ? `\n<span class="exit">exit code ${exit}</span>` : ''), exit ? 'failed' : '') : wait ? `<p class="wait">${esc(`${wait / 1000} s later:`)}</p>` : outputBox(`$ curl ${args.map(quote).join(' ')}`, codeHtml(out, 'http'), /^HTTP\/[\d.]+ [45]/.test(out) ? 'failed' : ''));
     return warnings + boxes.join('') + (r.log ? outputBox('the server’s log (stderr), after Ctrl-C', codeHtml(r.log, 'rustc'), '') : '');
   }
   if (r.test !== undefined) {

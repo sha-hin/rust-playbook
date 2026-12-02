@@ -41,4 +41,5 @@ export default {
   37: ['Rules live on the input struct (`#[laravel::input]` + `#[validate]`); a handler that takes `Valid<T>` only ever sees valid input.', 'A route parameter’s type is its constraint: a value that does not parse is a 404.'],
   38: ['A model is a struct with `#[model]`: every column a typed field, and typed columns in queries, so a wrong column or type does not compile.', 'Relationships are never lazy-loaded: ask with `with(…)`. Migrations only go forward.'],
   39: ['Settings are a `Section` with `#[env(…, required)]`: the application will not start without them.', 'An error type can carry its status (`#[derive(Status)]`); a 5xx shows the client `Server Error` and logs the cause with its context.'],
+  40: ['A job is a `Queueable` struct with a `#[job]` impl; give it a stable `name`, `tries` and `backoff`, and a `failed` hook that leaves no record half-done.', '`task::map(items, n, …)` makes n calls at a time and keeps the order.'],
 };
