@@ -75,7 +75,7 @@ export default {
             ['`i32`, `i64`', 'Signed whole numbers, 32 or 64 bits. `i32` is the default for a literal like `3`.', '`int`'],
             ['`u32`, `u64`', 'Unsigned: zero and up. Counts, IDs, cents.', '`int`'],
             ['`usize`', 'Unsigned, the size of a memory address. Lengths and indexes always use it.', '`int`'],
-            ['`f64`', 'A 64-bit float. Never for money ([Pattern Playbook’s first scene](https://sha-hin.github.io/pattern-playbook/01-money/) shows why).', '`float`'],
+            ['`f64`', 'A 64-bit float. Never for money ([Pattern Playbook’s first scene](https://sha-hin.dev/pattern-playbook/01-money/) shows why).', '`float`'],
             ['`bool`', '`true` or `false`', '`bool`'],
             ['`char`', 'One Unicode character, in single quotes: `\'é\'`', 'no equivalent'],
           ],

@@ -14,14 +14,14 @@ import { codeBlocks, langOf, blockKey, filePathOf } from './blocks.mjs';
 import { SETUP, WEEKS, LESSONS, weekOf } from '../content/course.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://sha-hin.github.io/rust-playbook/';
+const SITE = 'https://sha-hin.dev/rust-playbook/';
 const REPO = 'https://github.com/sha-hin/rust-playbook';
 const BRAND = 'Rust Playbook';
 const TODAY = new Date().toISOString().slice(0, 10);
 const PUBLISHED = '2026-12-01';
-const AUTHOR = { name: 'Mohamed Shahin', url: 'https://sha-hin.github.io' };
-// Umami Cloud website id (same account as the portfolio). Tracking only runs on sha-hin.github.io.
-// The tracker and its events go through the Cloudflare Worker "assets" (assets.sha-hin.workers.dev),
+const AUTHOR = { name: 'Mohamed Shahin', url: 'https://sha-hin.dev' };
+// Umami Cloud website id (same account as the portfolio). Tracking only runs on sha-hin.dev (and the old sha-hin.github.io).
+// The tracker and its events go through the Cloudflare Worker "assets" (static.sha-hin.dev),
 // so ad blockers that block cloud.umami.is do not drop visits.
 const UMAMI_ID = '37b7903a-c779-475f-b20f-18fe98cd4d70';
 
@@ -126,7 +126,7 @@ function page({ title, description, url, prefix, pageId, type, jsonld, main }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${prefix}assets/style.css?v=${V.css}">
-<script defer src="https://assets.sha-hin.workers.dev/a.js" data-host-url="https://assets.sha-hin.workers.dev" data-website-id="${UMAMI_ID}" data-domains="sha-hin.github.io"></script>
+<script defer src="https://static.sha-hin.dev/a.js" data-host-url="https://static.sha-hin.dev" data-website-id="${UMAMI_ID}" data-domains="sha-hin.dev,sha-hin.github.io"></script>
 <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 </head>
 <body data-page="${pageId}" data-prefix="${prefix}">

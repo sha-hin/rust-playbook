@@ -1,6 +1,6 @@
 # Rust Playbook: Rust in 6 weeks, for Laravel developers
 
-**Live course:** https://sha-hin.github.io/rust-playbook/
+**Live course:** https://sha-hin.dev/rust-playbook/
 
 A free, day-by-day Rust course for PHP and Laravel developers. Read and write Rust, build real
 command-line tools, and plug Rust into a Laravel app two ways: a worker binary an artisan command runs,
@@ -12,7 +12,7 @@ and an axum service Laravel calls over HTTP.
 - Every program on the site is compiled with Rust 1.100.1 (2024 edition), and every compiler error and
   output on the site is exactly what cargo printed
 
-By [Mohamed Shahin](https://sha-hin.github.io).
+By [Mohamed Shahin](https://sha-hin.dev).
 
 ## The tools you build
 
