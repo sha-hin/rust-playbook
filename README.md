@@ -14,6 +14,17 @@ and an axum service Laravel calls over HTTP.
 
 By [Mohamed Shahin](https://sha-hin.dev).
 
+## Agent skill
+
+The course's rules as a skill for Claude Code, Cursor, Codex, Copilot and other coding agents: what each day
+teaches, from the basics to Laravel Rust, with a link to the lesson behind every rule.
+
+```bash
+npx skills add sha-hin/rust-playbook
+```
+
+The skill is [`skills/rust-for-laravel-developers/SKILL.md`](skills/rust-for-laravel-developers/SKILL.md).
+
 ## The tools you build
 
 | Week | Tool | What it shows |
