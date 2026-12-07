@@ -352,7 +352,7 @@ for (const entry of readdirSync(ROOT)) {
 
 const hubDescription = 'Free 6-week Rust course for Laravel developers: CLI tools, a queue worker, an axum service, and Laravel Rust, with real compiler output.';
 writeFileSync(join(ROOT, 'index.html'), page({
-  title: 'Rust for Laravel Developers in 6 Weeks | Rust Playbook',
+  title: 'Rust for Laravel Developers, from Zero to Laravel Rust | Rust Playbook',
   description: hubDescription,
   url: SITE, prefix: '', pageId: 'hub', type: 'website',
   jsonld: {
@@ -409,7 +409,9 @@ for (const lesson of ready) {
   const next = after && after.ready ? after : null;
   const url = `${SITE}${lesson.slug}/`;
   write(lesson.slug, page({
-    title: `${lesson.title}: Rust for PHP developers, week ${lesson.week} day ${lesson.day} | ${BRAND}`, description: body.description, url,
+    title: lesson.week === 6
+      ? `Laravel Rust tutorial for PHP developers: ${lesson.title.replace(/^Laravel Rust: /, '')} | ${BRAND}`
+      : `${lesson.title}: Rust for PHP developers, week ${lesson.week} day ${lesson.day} | ${BRAND}`, description: body.description, url,
     prefix: '../', pageId: lesson.slug, type: 'article',
     jsonld: articleLd(`Week ${lesson.week}, Day ${lesson.day}: ${lesson.title}`, body.description, url, lesson.tags),
     main: lessonHtml(lesson, body, prev, next),

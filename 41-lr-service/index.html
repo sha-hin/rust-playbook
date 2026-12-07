@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<title>Build the service on Laravel Rust: Rust for PHP developers, week 6 day 6 | Rust Playbook</title>
+<title>Laravel Rust tutorial for PHP developers: Build the service on Laravel Rust | Rust Playbook</title>
 <meta name="description" content="Build day: the Week 5 analysis service rebuilt on Laravel Rust 0.1.4. A retried POST returns the same batch with first_or_create, which also settles two requests at the same moment; per-evaluation failures in their own table; every result saved in one db::transaction; a queued job that is safe to run twice; and the Laravel PHP client of Week 5, unchanged.">
 <link rel="canonical" href="https://sha-hin.dev/rust-playbook/41-lr-service/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0d1218" media="(prefers-color-scheme: dark)">
 <meta property="og:site_name" content="Rust Playbook">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Build the service on Laravel Rust: Rust for PHP developers, week 6 day 6 | Rust Playbook">
+<meta property="og:title" content="Laravel Rust tutorial for PHP developers: Build the service on Laravel Rust | Rust Playbook">
 <meta property="og:description" content="Build day: the Week 5 analysis service rebuilt on Laravel Rust 0.1.4. A retried POST returns the same batch with first_or_create, which also settles two requests at the same moment; per-evaluation failures in their own table; every result saved in one db::transaction; a queued job that is safe to run twice; and the Laravel PHP client of Week 5, unchanged.">
 <meta property="og:url" content="https://sha-hin.dev/rust-playbook/41-lr-service/">
 <meta property="og:image" content="https://sha-hin.dev/rust-playbook/assets/og.png">
@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="Rust Playbook: Rust for Laravel developers in 6 weeks">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Build the service on Laravel Rust: Rust for PHP developers, week 6 day 6 | Rust Playbook">
+<meta name="twitter:title" content="Laravel Rust tutorial for PHP developers: Build the service on Laravel Rust | Rust Playbook">
 <meta name="twitter:description" content="Build day: the Week 5 analysis service rebuilt on Laravel Rust 0.1.4. A retried POST returns the same batch with first_or_create, which also settles two requests at the same moment; per-evaluation failures in their own table; every result saved in one db::transaction; a queued job that is safe to run twice; and the Laravel PHP client of Week 5, unchanged.">
 <meta name="twitter:image" content="https://sha-hin.dev/rust-playbook/assets/og.png">
 <link rel="icon" href="../assets/favicon.svg?v=e2c88b3775" type="image/svg+xml">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css?v=9bafff9a62">
 <script defer src="https://static.sha-hin.dev/a.js" data-host-url="https://static.sha-hin.dev" data-website-id="37b7903a-c779-475f-b20f-18fe98cd4d70" data-domains="sha-hin.dev,sha-hin.github.io"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 6, Day 6: Build the service on Laravel Rust","description":"Build day: the Week 5 analysis service rebuilt on Laravel Rust 0.1.4. A retried POST returns the same batch with first_or_create, which also settles two requests at the same moment; per-evaluation failures in their own table; every result saved in one db::transaction; a queued job that is safe to run twice; and the Laravel PHP client of Week 5, unchanged.","url":"https://sha-hin.dev/rust-playbook/41-lr-service/","mainEntityOfPage":"https://sha-hin.dev/rust-playbook/41-lr-service/","image":"https://sha-hin.dev/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-05","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.dev"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.dev"},"isPartOf":{"@id":"https://sha-hin.dev/rust-playbook/#website"},"about":["Laravel Rust","queues","HTTP client","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.dev/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 6, Day 6: Build the service on Laravel Rust","item":"https://sha-hin.dev/rust-playbook/41-lr-service/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Week 6, Day 6: Build the service on Laravel Rust","description":"Build day: the Week 5 analysis service rebuilt on Laravel Rust 0.1.4. A retried POST returns the same batch with first_or_create, which also settles two requests at the same moment; per-evaluation failures in their own table; every result saved in one db::transaction; a queued job that is safe to run twice; and the Laravel PHP client of Week 5, unchanged.","url":"https://sha-hin.dev/rust-playbook/41-lr-service/","mainEntityOfPage":"https://sha-hin.dev/rust-playbook/41-lr-service/","image":"https://sha-hin.dev/rust-playbook/assets/og.png","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-07","author":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.dev"},"publisher":{"@type":"Person","name":"Mohamed Shahin","url":"https://sha-hin.dev"},"isPartOf":{"@id":"https://sha-hin.dev/rust-playbook/#website"},"about":["Laravel Rust","queues","HTTP client","Rust","PHP"],"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rust Playbook","item":"https://sha-hin.dev/rust-playbook/"},{"@type":"ListItem","position":2,"name":"Week 6, Day 6: Build the service on Laravel Rust","item":"https://sha-hin.dev/rust-playbook/41-lr-service/"}]}]}</script>
 </head>
 <body data-page="41-lr-service" data-prefix="../">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
